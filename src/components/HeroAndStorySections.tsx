@@ -7,12 +7,14 @@ interface HeroAndStorySectionsProps {
   onGetStarted: () => void;
   onExploreCourses: () => void;
   onVideoVisibilityChange: (isVisible: boolean) => void;
+  onGetStartedVisibilityChange: (isVisible: boolean) => void;
 }
 
 export function HeroAndStorySections({
   onGetStarted,
   onExploreCourses,
   onVideoVisibilityChange,
+  onGetStartedVisibilityChange,
 }: HeroAndStorySectionsProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -21,6 +23,7 @@ export function HeroAndStorySections({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const stickyStoryRef = useRef<HTMLDivElement>(null);
+  const getStartedRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,6 +63,12 @@ export function HeroAndStorySections({
           setStoryProgress(progress);
         }
       }
+
+      const btn = getStartedRef.current;
+      if (btn) {
+        const btnRect = btn.getBoundingClientRect();
+        onGetStartedVisibilityChange(btnRect.bottom > 72);
+      }
     };
 
     const handleScroll = () => {
@@ -75,7 +84,7 @@ export function HeroAndStorySections({
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [onVideoVisibilityChange]);
+  }, [onVideoVisibilityChange, onGetStartedVisibilityChange]);
 
   const jumpToPanel = (panel: 'about' | 'vision') => {
     const storyEl = stickyStoryRef.current;
@@ -219,6 +228,7 @@ export function HeroAndStorySections({
             {/* Primary CTA */}
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <button
+                ref={getStartedRef}
                 type="button"
                 onClick={onGetStarted}
                 className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"

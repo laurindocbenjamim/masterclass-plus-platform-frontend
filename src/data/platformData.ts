@@ -31,6 +31,7 @@ export interface Course {
   duration: string;
   lessons: number;
   level: 'Foundation' | 'Intermediate' | 'Executive';
+  price: number;
   rating: number;
   views: number;
   viewsLabel: string;
@@ -52,6 +53,7 @@ export interface TeamMember {
   rating: number;
   accentHex: string;
   motif: VisualMotif;
+  photoUrl: string;
 }
 
 export interface Testimonial {
@@ -64,6 +66,7 @@ export interface Testimonial {
   courseTaken: string;
   outcome: string;
   quote: string;
+  avatarVariant: 'daniel' | 'priya' | 'thomas' | 'hannah' | 'samuel' | 'rachel';
 }
 
 export const HERO_VIDEO_GIF_URL =
@@ -115,6 +118,7 @@ export const COURSES: Course[] = [
     duration: '6h 40m',
     lessons: 18,
     level: 'Executive',
+    price: 299,
     rating: 4.9,
     views: 34200,
     viewsLabel: '34.2k views',
@@ -139,6 +143,7 @@ export const COURSES: Course[] = [
     duration: '5h 15m',
     lessons: 14,
     level: 'Executive',
+    price: 249,
     rating: 4.9,
     views: 28700,
     viewsLabel: '28.7k views',
@@ -163,6 +168,7 @@ export const COURSES: Course[] = [
     duration: '7h 20m',
     lessons: 21,
     level: 'Intermediate',
+    price: 219,
     rating: 4.8,
     views: 24900,
     viewsLabel: '24.9k views',
@@ -187,6 +193,7 @@ export const COURSES: Course[] = [
     duration: '4h 50m',
     lessons: 15,
     level: 'Intermediate',
+    price: 189,
     rating: 4.9,
     views: 21400,
     viewsLabel: '21.4k views',
@@ -211,6 +218,7 @@ export const COURSES: Course[] = [
     duration: '4h 10m',
     lessons: 12,
     level: 'Executive',
+    price: 229,
     rating: 4.8,
     views: 19300,
     viewsLabel: '19.3k views',
@@ -235,6 +243,7 @@ export const COURSES: Course[] = [
     duration: '3h 55m',
     lessons: 11,
     level: 'Foundation',
+    price: 149,
     rating: 4.7,
     views: 16800,
     viewsLabel: '16.8k views',
@@ -259,6 +268,7 @@ export const COURSES: Course[] = [
     duration: '4h 45m',
     lessons: 13,
     level: 'Intermediate',
+    price: 199,
     rating: 4.8,
     views: 15200,
     viewsLabel: '15.2k views',
@@ -283,6 +293,7 @@ export const COURSES: Course[] = [
     duration: '5h 30m',
     lessons: 16,
     level: 'Intermediate',
+    price: 179,
     rating: 4.9,
     views: 14600,
     viewsLabel: '14.6k views',
@@ -307,6 +318,7 @@ export const COURSES: Course[] = [
     duration: '4h 25m',
     lessons: 12,
     level: 'Foundation',
+    price: 159,
     rating: 4.7,
     views: 12500,
     viewsLabel: '12.5k views',
@@ -331,6 +343,7 @@ export const COURSES: Course[] = [
     duration: '5h 05m',
     lessons: 15,
     level: 'Executive',
+    price: 259,
     rating: 4.9,
     views: 17900,
     viewsLabel: '17.9k views',
@@ -360,6 +373,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.9,
     accentHex: '#F59E0B',
     motif: 'orbit',
+    photoUrl: '/src/assets/images/team_elena_rostova_1797808895188.jpg',
   },
   {
     id: 'marcus-thorne',
@@ -372,6 +386,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.9,
     accentHex: '#D4A373',
     motif: 'monolith',
+    photoUrl: '/src/assets/images/team_marcus_thorne_1797808893889.jpg',
   },
   {
     id: 'claire-dubois',
@@ -384,6 +399,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.9,
     accentHex: '#E2E8F0',
     motif: 'prism',
+    photoUrl: '/src/assets/images/team_claire_dubois_1797808892777.jpg',
   },
   {
     id: 'kenji-takahashi',
@@ -396,6 +412,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.8,
     accentHex: '#60A5FA',
     motif: 'grid',
+    photoUrl: '/src/assets/images/team_kenji_takahashi_1797808893452.jpg',
   },
   {
     id: 'amara-okafor',
@@ -408,6 +425,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.8,
     accentHex: '#FBBF24',
     motif: 'wave',
+    photoUrl: '/src/assets/images/team_amara_okafor_1797808894879.jpg',
   },
   {
     id: 'sofia-mendoza',
@@ -420,6 +438,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     rating: 4.8,
     accentHex: '#F59E0B',
     motif: 'contour',
+    photoUrl: '/src/assets/images/team_sofia_mendoza_1797808895748.jpg',
   },
 ];
 
@@ -435,6 +454,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Cut model evaluation latency by 62% within 8 weeks',
     quote:
       'Every module read like an internal design review with a principal engineer. We applied Dr. Rostova’s governance blueprint directly to our Q3 rollout.',
+    avatarVariant: 'daniel',
   },
   {
     id: 't2',
@@ -447,6 +467,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Improved gross margin forecast accuracy from 78% to 96%',
     quote:
       'Marcus cuts through textbook clichés immediately. The board memo templates alone reshaped how our executive team evaluates capital requests.',
+    avatarVariant: 'priya',
   },
   {
     id: 't3',
@@ -459,6 +480,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Reduced component variants by 48% across four web apps',
     quote:
       'Rarely does a design course respect dark-mode typography and visual restraint at this level. Our entire product team adopted the spacing and token rubric.',
+    avatarVariant: 'thomas',
   },
   {
     id: 't4',
@@ -471,6 +493,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Shortened weekly executive review cycles from 90 to 30 minutes',
     quote:
       'Instead of presenting forty charts nobody read, my analysts now lead with decisive operational narratives that leadership acts on the same afternoon.',
+    avatarVariant: 'hannah',
   },
   {
     id: 't5',
@@ -483,6 +506,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Raised cross-team delivery predictability from 61% to 89%',
     quote:
       'Henrik’s framework for architectural RFCs ended months of circular debates and gave our staff engineers a clear path to influence company direction.',
+    avatarVariant: 'samuel',
   },
   {
     id: 't6',
@@ -495,6 +519,7 @@ export const TESTIMONIALS: Testimonial[] = [
     outcome: 'Grew qualified enterprise pipeline by 41% in two quarters',
     quote:
       'The positioning exercises forced us to strip away vague buzzwords and anchor every campaign around verifiable buyer outcomes. Immediate ROI.',
+    avatarVariant: 'rachel',
   },
 ];
 

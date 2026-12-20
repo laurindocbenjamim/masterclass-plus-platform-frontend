@@ -149,10 +149,18 @@ export function TopCoursesSection({ onOpenCourse }: TopCoursesSectionProps) {
                       </span>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-400 transition-colors group-hover:text-white">
-                      <span>Preview</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
+                    <div className="flex items-center gap-3 text-xs">
+                      <span className="font-mono font-medium text-zinc-200 tabular-nums">
+                        ${course.price}
+                      </span>
+                      <span aria-hidden="true" className="text-zinc-600">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-zinc-400 transition-colors group-hover:text-white">
+                        <span>Preview</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   </div>
                 </button>
               </article>

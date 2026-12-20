@@ -6,6 +6,10 @@ import {
   COURSES,
   SEARCH_QUICK_TAGS,
 } from '../data/platformData';
+import {
+  detectInjectionAttempt,
+  sanitizeSearchQuery,
+} from '../utils/security';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -22,16 +26,27 @@ export function SearchModal({
 }: SearchModalProps) {
   const [query, setQuery] = useState(initialQuery);
   const [activeTag, setActiveTag] = useState<CourseCategory>('All');
+  const [warning, setWarning] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setQuery(initialQuery);
+      setQuery(sanitizeSearchQuery(initialQuery));
       setActiveTag('All');
+      setWarning('');
       const id = window.setTimeout(() => inputRef.current?.focus(), 20);
       return () => window.clearTimeout(id);
     }
   }, [isOpen, initialQuery]);
+
+  const handleQueryChange = (rawValue: string) => {
+    if (detectInjectionAttempt(rawValue)) {
+      setWarning('Unsafe markup or script characters were automatically filtered.');
+    } else {
+      setWarning('');
+    }
+    setQuery(sanitizeSearchQuery(rawValue));
+  };
 
   const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -67,15 +82,19 @@ export function SearchModal({
           <input
             ref={inputRef}
             type="text"
+            maxLength={100}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search courses, instructors, or topics..."
             className="w-full bg-transparent text-base text-white placeholder:text-zinc-500 focus:outline-none"
           />
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                setWarning('');
+              }}
               className="whitespace-nowrap text-xs text-zinc-400 hover:text-white"
             >
               Clear
@@ -90,6 +109,12 @@ export function SearchModal({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {warning && (
+          <div className="border-b border-rose-500/20 bg-rose-500/10 px-5 py-2 text-xs text-rose-300">
+            {warning}
+          </div>
+        )}
 
         {/* Instant Filter Tags */}
         <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-5 py-3">
@@ -139,7 +164,7 @@ export function SearchModal({
                         {course.title}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-zinc-400">
-                        {course.category} · {course.instructor} · {course.duration}
+                        {course.category} · {course.instructor} · {course.duration} · ${course.price}
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3 text-xs tabular-nums">

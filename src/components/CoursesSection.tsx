@@ -1,4 +1,4 @@
-import { ArrowUpRight, Star } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Star } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
   Course,
@@ -11,12 +11,14 @@ interface CoursesSectionProps {
   selectedCategory: CourseCategory;
   onSelectCategory: (category: CourseCategory) => void;
   onOpenCourse: (course: Course) => void;
+  onStartCourse: (course: Course) => void;
 }
 
 export function CoursesSection({
   selectedCategory,
   onSelectCategory,
   onOpenCourse,
+  onStartCourse,
 }: CoursesSectionProps) {
   const filteredCourses =
     selectedCategory === 'All'
@@ -153,19 +155,28 @@ export function CoursesSection({
                   style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
                   className="animate-card-in group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#111114] transition-colors duration-200 hover:border-white/[0.18]"
                 >
-                  <button
-                    type="button"
+                  <div
                     onClick={() => onOpenCourse(course)}
-                    className="flex h-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenCourse(course);
+                      }
+                    }}
+                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400"
                   >
                     <EditorialArtwork
                       motif={course.motif}
                       accentHex={course.accentHex}
                       className="h-44 w-full"
                     />
+                  </div>
 
-                    <div className="flex flex-1 flex-col p-6">
-                      {/* Clean unboxed metadata kicker */}
+                  <div className="flex flex-1 flex-col p-6">
+                    {/* Metadata kicker & price */}
+                    <div className="flex items-start justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
                         <span className="font-medium text-zinc-300">{course.category}</span>
                         <span aria-hidden="true">·</span>
@@ -173,40 +184,63 @@ export function CoursesSection({
                         <span aria-hidden="true">·</span>
                         <span>{course.level}</span>
                       </div>
+                      <span className="shrink-0 font-mono text-base font-medium text-white tabular-nums">
+                        ${course.price}
+                      </span>
+                    </div>
 
-                      <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-amber-300">
+                    <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-amber-300">
+                      <button
+                        type="button"
+                        onClick={() => onOpenCourse(course)}
+                        className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                      >
                         {course.title}
-                      </h3>
+                      </button>
+                    </h3>
 
-                      <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-zinc-400">
-                        {course.description}
-                      </p>
+                    <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-zinc-400">
+                      {course.description}
+                    </p>
 
-                      <div className="mt-auto pt-6">
-                        <p className="text-xs text-zinc-500">
+                    <div className="mt-auto pt-5">
+                      <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+                        <span className="truncate">
                           {course.instructor} · {course.lessons} lessons
-                        </p>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-white/[0.07] pt-4 text-xs">
-                          <div className="flex items-center gap-3 text-zinc-300 tabular-nums">
-                            <span className="inline-flex items-center gap-1 font-mono font-medium text-white">
-                              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                              {course.rating.toFixed(1)}
-                            </span>
-                            <span aria-hidden="true" className="text-zinc-600">
-                              ·
-                            </span>
-                            <span className="font-mono text-zinc-400">{course.viewsLabel}</span>
-                          </div>
-
-                          <span className="inline-flex items-center gap-1 font-medium text-zinc-300 transition-colors group-hover:text-white">
-                            <span>Syllabus</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </span>
+                        <div className="flex shrink-0 items-center gap-2 tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-mono font-medium text-white">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            {course.rating.toFixed(1)}
                           </span>
+                          <span aria-hidden="true" className="text-zinc-600">
+                            ·
+                          </span>
+                          <span className="font-mono text-zinc-400">{course.viewsLabel}</span>
                         </div>
                       </div>
+
+                      {/* Syllabus + Start Now buttons side by side */}
+                      <div className="mt-4 flex items-center gap-2.5 border-t border-white/[0.07] pt-4">
+                        <button
+                          type="button"
+                          onClick={() => onOpenCourse(course)}
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-[#16161B] px-3.5 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        >
+                          <span>Syllabus</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onStartCourse(course)}
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3.5 text-xs font-semibold text-[#09090B] transition-colors duration-150 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        >
+                          <span>Start Now</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
-                  </button>
+                  </div>
                 </article>
               ))}
             </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { TESTIMONIALS } from '../data/platformData';
+import { AvatarPortrait } from './AvatarPortrait';
 
 export function TestimonialsSection() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -114,12 +115,11 @@ export function TestimonialsSection() {
               </div>
 
               <div className="mt-6 flex items-center gap-3.5">
-                <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#1B1B21] font-display text-xs font-semibold text-white"
-                  aria-hidden="true"
-                >
-                  {item.initials}
-                </div>
+                <AvatarPortrait
+                  variant={item.avatarVariant}
+                  name={item.name}
+                  className="h-12 w-12"
+                />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-white">{item.name}</p>
                   <p className="truncate text-xs text-zinc-400">

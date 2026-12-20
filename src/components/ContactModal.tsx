@@ -1,5 +1,11 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
+import {
+  validateEmail,
+  validateMessage,
+  validateName,
+  validateSubject,
+} from '../utils/security';
 
 interface ContactModalProps {
   isOpen: boolean;
@@ -38,14 +44,16 @@ export function ContactModal({
 
   const validate = (): boolean => {
     const next: FormErrors = {};
-    if (!name.trim()) next.name = 'Please enter your name.';
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Please enter a valid email address.';
-    }
-    if (!subject.trim()) next.subject = 'Please add a subject.';
-    if (message.trim().length < 10) {
-      next.message = 'Please include at least 10 characters in your message.';
-    }
+    const nameRes = validateName(name, 'Name');
+    const emailRes = validateEmail(email);
+    const subjectRes = validateSubject(subject);
+    const messageRes = validateMessage(message);
+
+    if (!nameRes.valid) next.name = nameRes.error;
+    if (!emailRes.valid) next.email = emailRes.error;
+    if (!subjectRes.valid) next.subject = subjectRes.error;
+    if (!messageRes.valid) next.message = messageRes.error;
+
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -119,6 +127,7 @@ export function ContactModal({
               <input
                 id="contact-name"
                 type="text"
+                maxLength={80}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Elena Rostova"
@@ -134,6 +143,7 @@ export function ContactModal({
               <input
                 id="contact-email"
                 type="email"
+                maxLength={160}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@company.com"
@@ -149,6 +159,7 @@ export function ContactModal({
               <input
                 id="contact-subject"
                 type="text"
+                maxLength={120}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Team enrollment inquiry"
@@ -164,6 +175,7 @@ export function ContactModal({
               <textarea
                 id="contact-message"
                 rows={4}
+                maxLength={2000}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Tell us about your learning goals or team size..."
@@ -180,6 +192,11 @@ export function ContactModal({
                 Submit
               </button>
             </div>
+
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
+              <span>Protected with datatype validation and script-injection filtering.</span>
+            </p>
           </form>
         )}
       </div>

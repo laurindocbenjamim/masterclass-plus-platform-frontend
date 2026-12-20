@@ -1,6 +1,8 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
+import { validateEmail } from '../utils/security';
 
 interface FooterProps {
   onOpenContact: () => void;
@@ -9,15 +11,18 @@ interface FooterProps {
 
 export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
   const [email, setEmail] = useState('');
+  const [errorText, setErrorText] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
 
   const handleSubscribe = (event: FormEvent) => {
     event.preventDefault();
-    const trimmed = email.trim();
-    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    const res = validateEmail(email);
+    if (!res.valid) {
+      setErrorText(res.error ?? 'Please enter a valid email address.');
       setStatus('error');
       return;
     }
+    setErrorText('');
     setStatus('subscribed');
     setEmail('');
   };
@@ -31,13 +36,13 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_0.9fr_0.9fr_1.4fr]">
           {/* Brand summary */}
           <div>
-            <a
-              href="#hero"
+            <Link
+              to="/"
               className="inline-flex items-center font-display text-xl font-semibold tracking-tight text-white"
             >
               <span className="mr-0.5 text-amber-400">+</span>
               <span>masterclass</span>
-            </a>
+            </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
               Summit-grade courses led by active engineers, designers, founders, and executive
               operators.
@@ -61,42 +66,32 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
             <h3 className="text-sm font-medium text-white">Platform</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
               <li>
-                <a href="#about" className="transition-colors hover:text-white">
-                  About Us
-                </a>
+                <Link to="/courses" className="transition-colors hover:text-white">
+                  All Courses
+                </Link>
               </li>
               <li>
-                <a href="#vision" className="transition-colors hover:text-white">
-                  Our Vision
-                </a>
+                <Link to="/dashboard" className="transition-colors hover:text-white">
+                  Course Dashboard
+                </Link>
               </li>
               <li>
-                <a href="#courses" className="transition-colors hover:text-white">
-                  Courses
-                </a>
+                <Link to="/login" className="transition-colors hover:text-white">
+                  Login
+                </Link>
               </li>
               <li>
-                <a href="#top-courses" className="transition-colors hover:text-white">
-                  Top Courses
-                </a>
+                <Link to="/register" className="transition-colors hover:text-white">
+                  Register
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Quick Links: Community */}
           <div>
-            <h3 className="text-sm font-medium text-white">Community</h3>
+            <h3 className="text-sm font-medium text-white">Resources</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
-              <li>
-                <a href="#team" className="transition-colors hover:text-white">
-                  Meet Our Team
-                </a>
-              </li>
-              <li>
-                <a href="#testimonials" className="transition-colors hover:text-white">
-                  Testimonials
-                </a>
-              </li>
               <li>
                 <button
                   type="button"
@@ -115,6 +110,21 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   Contact Us
                 </button>
               </li>
+              <li>
+                <Link to="/sitemap" className="transition-colors hover:text-white">
+                  Sitemap
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/sitemap.xml"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors hover:text-white"
+                >
+                  XML Map
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -132,10 +142,14 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                 <input
                   id="newsletter-email"
                   type="email"
+                  maxLength={160}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
-                    if (status !== 'idle') setStatus('idle');
+                    if (status !== 'idle') {
+                      setStatus('idle');
+                      setErrorText('');
+                    }
                   }}
                   placeholder="Enter your email"
                   className="w-full min-w-0 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
@@ -153,9 +167,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                 </button>
               </div>
               {status === 'error' && (
-                <p className="mt-2 pl-2 text-xs text-rose-400">
-                  Please enter a valid email address.
-                </p>
+                <p className="mt-2 pl-2 text-xs text-rose-400">{errorText}</p>
               )}
               {status === 'subscribed' && (
                 <p className="mt-2 pl-2 text-xs text-amber-400">
@@ -170,9 +182,9 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} +masterclass · kemetizlab. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <a href="#courses" className="transition-colors hover:text-zinc-300">
-              Curriculum
-            </a>
+            <Link to="/sitemap" className="transition-colors hover:text-zinc-300">
+              Sitemap
+            </Link>
             <button
               type="button"
               onClick={onOpenContact}

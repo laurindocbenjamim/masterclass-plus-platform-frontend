@@ -1,16 +1,19 @@
-import { ArrowRight, Eye, Star, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink, Eye, Star, X } from 'lucide-react';
 import { Course } from '../data/platformData';
 import { EditorialArtwork } from './EditorialArtwork';
 
 interface CoursePreviewModalProps {
   course: Course | null;
   onClose: () => void;
+  onStartCourse: (course: Course) => void;
   onRequestAccess: (courseTitle: string) => void;
 }
 
 export function CoursePreviewModal({
   course,
   onClose,
+  onStartCourse,
   onRequestAccess,
 }: CoursePreviewModalProps) {
   if (!course) return null;
@@ -43,14 +46,19 @@ export function CoursePreviewModal({
         </div>
 
         <div className="p-6 sm:p-7">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
-            <span className="font-medium text-amber-400">{course.category}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{course.duration}</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{course.lessons} lessons</span>
-            <span aria-hidden="true">·</span>
-            <span>{course.level}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
+              <span className="font-medium text-amber-400">{course.category}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{course.duration}</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{course.lessons} lessons</span>
+              <span aria-hidden="true">·</span>
+              <span>{course.level}</span>
+            </div>
+            <span className="font-mono text-lg font-medium text-white tabular-nums">
+              ${course.price}
+            </span>
           </div>
 
           <h2 className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-white">
@@ -62,15 +70,25 @@ export function CoursePreviewModal({
 
           <p className="mt-4 text-sm leading-relaxed text-zinc-300">{course.description}</p>
 
-          <div className="mt-5 flex items-center gap-5 border-y border-white/[0.08] py-3.5 text-xs tabular-nums">
-            <span className="inline-flex items-center gap-1.5 font-mono font-medium text-white">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              {course.rating.toFixed(1)} rating
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-zinc-300">
-              <Eye className="h-3.5 w-3.5 text-zinc-500" />
-              {course.viewsLabel}
-            </span>
+          <div className="mt-5 flex items-center justify-between border-y border-white/[0.08] py-3.5 text-xs tabular-nums">
+            <div className="flex items-center gap-5">
+              <span className="inline-flex items-center gap-1.5 font-mono font-medium text-white">
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                {course.rating.toFixed(1)} rating
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-zinc-300">
+                <Eye className="h-3.5 w-3.5 text-zinc-500" />
+                {course.viewsLabel}
+              </span>
+            </div>
+            <Link
+              to={`/courses/${course.id}`}
+              onClick={onClose}
+              className="inline-flex items-center gap-1 text-zinc-400 transition-colors hover:text-white"
+            >
+              <span>Full page</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
           </div>
 
           <div className="mt-5">
@@ -90,17 +108,20 @@ export function CoursePreviewModal({
           <div className="mt-7 flex flex-wrap items-center justify-end gap-3">
             <button
               type="button"
-              onClick={onClose}
-              className="rounded-full px-5 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:text-white"
+              onClick={() => onRequestAccess(course.title)}
+              className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/35 hover:text-white"
             >
-              Close
+              Team Inquiry
             </button>
             <button
               type="button"
-              onClick={() => onRequestAccess(course.title)}
+              onClick={() => {
+                onClose();
+                onStartCourse(course);
+              }}
               className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              <span>Request Access</span>
+              <span>Start Now</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>

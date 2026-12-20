@@ -1,10 +1,12 @@
 import { Search, Instagram, Linkedin, Youtube } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface FloatingChromeProps {
   onOpenSearch: () => void;
   onOpenContact: () => void;
   onScrollTop: () => void;
   isOverVideo: boolean;
+  showLoginButton: boolean;
 }
 
 function XSocialIcon({ className }: { className?: string }) {
@@ -71,11 +73,12 @@ export function FloatingChrome({
   onOpenContact,
   onScrollTop,
   isOverVideo,
+  showLoginButton,
 }: FloatingChromeProps) {
   return (
     <>
       {/* Minimal floating top controls — no standard navigation bar */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between px-5 py-5 sm:px-8 lg:px-12">
         <button
           type="button"
           onClick={onScrollTop}
@@ -86,23 +89,39 @@ export function FloatingChrome({
           <span>masterclass</span>
         </button>
 
-        <div className="pointer-events-auto flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/60 text-zinc-200 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            aria-label="Search courses and instructors"
-            title="Search (⌘K)"
+        <div className="pointer-events-auto flex flex-col items-end gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/60 text-zinc-200 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              aria-label="Search courses and instructors"
+              title="Search (⌘K)"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              Contact
+            </button>
+          </div>
+
+          {/* White Login button appears below Contact once hero Get Started scrolls away */}
+          <Link
+            to="/login"
+            tabIndex={showLoginButton ? 0 : -1}
+            aria-hidden={!showLoginButton}
+            className={`inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full bg-white px-5 text-sm font-semibold text-[#09090B] shadow-lg shadow-black/40 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              showLoginButton
+                ? 'pointer-events-auto translate-y-0 opacity-100'
+                : 'pointer-events-none -translate-y-2 opacity-0'
+            }`}
           >
-            <Search className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={onOpenContact}
-            className="inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-          >
-            Contact
-          </button>
+            Login
+          </Link>
         </div>
       </div>
 
