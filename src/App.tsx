@@ -7,6 +7,7 @@ import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
+import { IndividualCoursePage } from './pages/IndividualCoursePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { MyLearningPage } from './pages/MyLearningPage';
 import { SitemapPage } from './pages/SitemapPage';
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/courses/:courseId/module/:moduleId" element={<IndividualCoursePage />} />
           <Route path="/my-learning" element={<MyLearningPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/:courseId" element={<DashboardPage />} />

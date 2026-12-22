@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Award,
   Bell,
@@ -68,6 +68,7 @@ function PartnerLogo({
 
 export function CourseDetailPage() {
   const { courseId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
   const {
@@ -80,11 +81,20 @@ export function CourseDetailPage() {
     openLanguageModal,
   } = useLanguage();
 
+  const tabParam = searchParams.get('tab');
+  const initialTab: DetailTab =
+    tabParam === 'courses' ||
+    tabParam === 'outcomes' ||
+    tabParam === 'testimonials' ||
+    tabParam === 'reviews'
+      ? tabParam
+      : 'about';
+
   const [record, setRecord] = useState<DetailedCourseRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<DetailTab>('about');
+  const [activeTab, setActiveTab] = useState<DetailTab>(initialTab);
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
   const [showAllInstructors, setShowAllInstructors] = useState(false);
   const [featuredTestimonialIdx, setFeaturedTestimonialIdx] = useState(0);
@@ -109,7 +119,7 @@ export function CourseDetailPage() {
     const load = async () => {
       setLoading(true);
       setNotFound(false);
-      setActiveTab('about');
+      setActiveTab(initialTab);
       setShowAllSkills(false);
       setShowLanguages(false);
       setShowAllInstructors(false);
@@ -853,8 +863,14 @@ export function CourseDetailPage() {
                                 </div>
 
                                 <div className="min-w-0">
-                                  <h3 className="truncate font-display text-[16px] font-semibold text-white underline decoration-zinc-600 underline-offset-4 transition-colors group-hover:text-amber-300 group-hover:decoration-amber-400/70 sm:text-[17px]">
-                                    {topic.title}
+                                  <h3 className="truncate font-display text-[16px] font-semibold text-white sm:text-[17px]">
+                                    <Link
+                                      to={`/courses/${record.id}/module/${topic.id}`}
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="underline decoration-zinc-600 underline-offset-4 transition-colors hover:text-amber-300 hover:decoration-amber-400/70"
+                                    >
+                                      {topic.title}
+                                    </Link>
                                   </h3>
                                   <p className="mt-1.5 text-[12.5px] text-zinc-400 tabular-nums">
                                     {t('courseWord')} {topic.order} · {topic.hours} {t('hoursWord')}
@@ -911,14 +927,13 @@ export function CourseDetailPage() {
                                 </div>
 
                                 <div className="pt-1">
-                                  <button
-                                    type="button"
-                                    onClick={handleEnrollOrContinue}
+                                  <Link
+                                    to={`/courses/${record.id}/module/${topic.id}`}
                                     className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
                                   >
                                     <Play className="h-3.5 w-3.5 fill-current" />
                                     <span>{t('openInPlayer')}</span>
-                                  </button>
+                                  </Link>
                                 </div>
                               </div>
                             )}
