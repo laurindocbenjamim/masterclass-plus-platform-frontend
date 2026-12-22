@@ -262,7 +262,7 @@ export function buildAllModuleGroups(record: DetailedCourseRecord): {
   moduleTitle: string;
   groups: ModuleLessonGroup[];
 }[] {
-  return record.seriesCourses.slice(0, 4).map((mod, idx) => ({
+  return record.seriesCourses.map((mod, idx) => ({
     moduleIdx: idx,
     moduleTitle: mod.title,
     groups: buildModuleGroups(record.id, idx, mod.title, record.course.category),
@@ -273,18 +273,19 @@ export function buildInitialProgress(record: DetailedCourseRecord): LessonProgre
   const completed: Record<string, boolean> = {};
   const grades: Record<string, number | 'pending'> = {};
   const allModules = buildAllModuleGroups(record);
+  const startFresh = record.id === 'masterclass-data-engineering';
 
   allModules.forEach((mod, mIdx) => {
     mod.groups.forEach((group, gIdx) => {
       group.items.forEach((item, iIdx) => {
-        if (mIdx === 0) {
+        if (!startFresh && mIdx === 0) {
           if (gIdx === 0 && iIdx !== 3) completed[item.id] = true;
           else if (gIdx === 1 || gIdx === 2) completed[item.id] = true;
         }
         if (item.kind === 'practice') {
           grades[item.id] = 'pending';
         } else if (item.kind === 'graded' || item.kind === 'peer') {
-          grades[item.id] = 100;
+          grades[item.id] = startFresh ? 'pending' : 100;
         }
       });
     });

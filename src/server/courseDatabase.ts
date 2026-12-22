@@ -1,4 +1,13 @@
 import { COURSES, TEAM_MEMBERS, TESTIMONIALS, Course } from '../data/platformData';
+import {
+  DATA_ENGINEERING_COURSE_ID,
+  DATA_ENGINEERING_INSTRUCTORS,
+  DATA_ENGINEERING_OUTCOMES,
+  DATA_ENGINEERING_REVIEWS,
+  DATA_ENGINEERING_SERIES,
+  DATA_ENGINEERING_SKILLS,
+  DATA_ENGINEERING_TOOLS,
+} from '../data/dataEngineeringCertificate';
 
 export interface CourseSeriesItem {
   id: string;
@@ -552,6 +561,68 @@ function buildCourseRecord(course: Course, index: number): DetailedCourseRecord 
 
 export const STATIC_COURSE_DB: Record<string, DetailedCourseRecord> = COURSES.reduce(
   (acc, course, index) => {
+    if (course.id === DATA_ENGINEERING_COURSE_ID) {
+      acc[course.id] = {
+        id: course.id,
+        course,
+        partnerName: '+MASTERCLASS',
+        partnerStyle: 'mono',
+        categoryBreadcrumb: 'Information Technology',
+        subcategoryBreadcrumb: 'Data Engineering & AI',
+        seriesCount: DATA_ENGINEERING_SERIES.length,
+        enrolledCount: 192926,
+        reviewCount: 62827,
+        ratingBreakdown: [74, 19, 4, 1, 2],
+        scheduleLabel: '6 months at 10 hours a week',
+        paceLabel: 'Learn at your own pace',
+        trending: true,
+        heroSubtitle:
+          'Prepare for a career as a Data Engineer. Build job-ready skills — and must-have AI skills — for an in-demand career. Earn a credential from +Masterclass. No prior experience required.',
+        instructors: DATA_ENGINEERING_INSTRUCTORS,
+        additionalInstructorsCount: 8,
+        promoPriceYearly: '€171/year',
+        promoPriceMonthly: '€14/month, billed annually',
+        whatYouWillLearn: course.syllabus,
+        skills: DATA_ENGINEERING_SKILLS,
+        tools: DATA_ENGINEERING_TOOLS,
+        languagesCount: 18,
+        languages: [
+          'English',
+          'Spanish',
+          'Portuguese',
+          'French',
+          'German',
+          'Japanese',
+          'Korean',
+          'Italian',
+          'Dutch',
+          'Arabic',
+        ],
+        seriesCourses: DATA_ENGINEERING_SERIES,
+        outcomeMetrics: DATA_ENGINEERING_OUTCOMES,
+        targetRoles: ['Data Engineer', 'Analytics Engineer', 'Data Platform Engineer'],
+        reviews: DATA_ENGINEERING_REVIEWS,
+        advisor: {
+          hireabilityAnswer:
+            'This 16-course +Masterclass Professional Certificate prepares you for entry-level Data Engineer and Analytics Engineer roles with hands-on SQL, Python, ETL, NoSQL, Spark, and Generative AI projects.',
+          alternativesAnswer:
+            'Pair this certificate with Enterprise AI Systems & Production Architecture if you want deeper LLM serving and evaluation architecture after completing Course 15.',
+          backgroundAnswer:
+            'Beginner level — no prior engineering experience is required. Course 1 starts from first principles, and modules unlock sequentially as you complete each course.',
+          careerTargetAnswers: {
+            'Looking for my first job in this field':
+              'Start at Course 1 and follow the locked sequential path through Course 16 (Career Guide & Interview Preparation) to build a complete portfolio.',
+            'Switching careers into this field':
+              'At 10 hours per week, most learners finish all 16 courses (261 hours) in roughly 6 months.',
+            'Already working in this field':
+              'Use the hands-on SQL, Airflow, Kafka, Spark, and Generative AI labs to strengthen production platform fluency.',
+            'Exploring options':
+              'Enroll to open Course 1 (Introduction to Data Engineering) immediately and review the full 16-course roadmap.',
+          },
+        },
+      };
+      return acc;
+    }
     acc[course.id] = buildCourseRecord(course, index);
     return acc;
   },

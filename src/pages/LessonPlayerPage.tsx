@@ -639,16 +639,46 @@ export function LessonPlayerPage() {
   const isCompleted = Boolean(completedIds[currentLesson.id]);
   const progressPct = Math.min(100, Math.round((currentTime / totalDurationSec) * 100));
 
+  const isModuleCompleted = (modIdx: number) => {
+    const mod = allModules[modIdx];
+    if (!mod) return false;
+    const items = mod.groups.flatMap((g) => g.items);
+    return items.length > 0 && items.every((i) => Boolean(completedIds[i.id]));
+  };
+
+  const isModuleLocked = (modIdx: number) => {
+    if (modIdx <= 0) return false;
+    return !isModuleCompleted(modIdx - 1);
+  };
+
   const goToLesson = (modIdx: number, item: ModuleLessonItem) => {
+    if (isModuleLocked(modIdx)) {
+      triggerToast(t('lockedModuleToast'));
+      return;
+    }
     navigate(`/dashboard/${record.id}/module/${modIdx}/lesson/${item.id}`);
   };
 
   const handleGoNext = () => {
+    const nextCompleted = { ...completedIds, [currentLesson.id]: true };
     if (!completedIds[currentLesson.id]) {
-      setCompletedIds((prev) => ({ ...prev, [currentLesson.id]: true }));
+      setCompletedIds(nextCompleted);
       setDailyCompletedCount((prev) => prev + 1);
     }
-    goToLesson(nextEntry.moduleIdx, nextEntry.item);
+    const nextModLocked =
+      nextEntry.moduleIdx > 0 &&
+      !(
+        allModules[nextEntry.moduleIdx - 1]?.groups
+          .flatMap((g) => g.items)
+          .every((i) => Boolean(nextCompleted[i.id])) ?? true
+      );
+    if (nextModLocked) {
+      triggerToast(t('lockedModuleToast'));
+      return;
+    }
+    navigate(
+      `/dashboard/${record.id}/module/${nextEntry.moduleIdx}/lesson/${nextEntry.item.id}`
+    );
   };
 
   const toggleComplete = (itemId: string) => {
@@ -840,34 +870,60 @@ export function LessonPlayerPage() {
       <div className="flex-1 overflow-y-auto px-2.5 py-3">
         {allModules.map((mod) => {
           const isOpen = expandedModules[mod.moduleIdx] ?? false;
+          const modLocked = isModuleLocked(mod.moduleIdx);
+          const modDone = isModuleCompleted(mod.moduleIdx);
           return (
             <div key={mod.moduleIdx} className="mb-2 border-b border-white/[0.05] pb-2 last:border-b-0">
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  if (modLocked) {
+                    triggerToast(t('lockedModuleToast'));
+                    return;
+                  }
                   setExpandedModules((prev) => ({
                     ...prev,
                     [mod.moduleIdx]: !isOpen,
-                  }))
-                }
-                className="flex w-full items-start justify-between gap-2 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.04]"
+                  }));
+                }}
+                title={modLocked ? t('completePreviousHint') : mod.moduleTitle}
+                className={`flex w-full items-start justify-between gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
+                  modLocked ? 'text-zinc-500 hover:bg-white/[0.02]' : 'hover:bg-white/[0.04]'
+                }`}
               >
-                <div className="min-w-0">
-                  <p className="font-mono text-[11px] font-medium text-zinc-500">
-                    {t('moduleWord')} {mod.moduleIdx + 1}
-                  </p>
-                  <p className="mt-0.5 text-[13px] font-semibold leading-snug text-white">
-                    {mod.moduleTitle}
-                  </p>
+                <div className="flex min-w-0 items-start gap-2.5">
+                  {modLocked ? (
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                      <Lock className="h-3.5 w-3.5" />
+                    </span>
+                  ) : modDone ? (
+                    <CheckCircle2 className="mt-1 h-4.5 w-4.5 shrink-0 text-emerald-400" />
+                  ) : (
+                    <Circle className="mt-1 h-4.5 w-4.5 shrink-0 text-amber-400/80" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] font-medium text-zinc-500">
+                      {t('moduleWord')} {mod.moduleIdx + 1}
+                      {modLocked ? ` · ${t('moduleLockedLabel')}` : ''}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-[13px] font-semibold leading-snug ${
+                        modLocked ? 'text-zinc-400' : 'text-white'
+                      }`}
+                    >
+                      {mod.moduleTitle}
+                    </p>
+                  </div>
                 </div>
-                {isOpen ? (
-                  <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-zinc-400" />
-                ) : (
-                  <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-zinc-400" />
-                )}
+                {!modLocked &&
+                  (isOpen ? (
+                    <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-zinc-400" />
+                  ) : (
+                    <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-zinc-400" />
+                  ))}
               </button>
 
-              {isOpen && (
+              {isOpen && !modLocked && (
                 <div className="mt-1.5 space-y-3">
                   {mod.groups.map((group) => (
                     <div key={group.id}>

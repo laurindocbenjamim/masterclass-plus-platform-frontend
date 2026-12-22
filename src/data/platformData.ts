@@ -1,3 +1,5 @@
+import { DATA_ENGINEERING_BASE_COURSE } from './dataEngineeringCertificate';
+
 export type CourseCategory =
   | 'All'
   | 'Business'
@@ -109,6 +111,7 @@ export const COURSE_CATEGORIES: CourseCategory[] = [
 ];
 
 export const COURSES: Course[] = [
+  DATA_ENGINEERING_BASE_COURSE,
   {
     id: 'enterprise-ai-architecture',
     title: 'Enterprise AI Systems & Production Architecture',

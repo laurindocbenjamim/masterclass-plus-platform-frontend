@@ -16,6 +16,7 @@ import {
   Globe,
   HelpCircle,
   ListChecks,
+  Lock,
   MessageSquare,
   Play,
   PlayCircle,
@@ -138,35 +139,47 @@ export function DashboardPage() {
     return () => window.clearTimeout(timer);
   }, [record.id]);
 
-  // Seed default completed items so progress looks rich immediately
-  const moduleList = useMemo(() => record.seriesCourses.slice(0, 4), [record.seriesCourses]);
+  // Load ALL modules/courses from the static database (e.g., all 16 courses of the Data Engineering certificate)
+  const moduleList = useMemo(() => record.seriesCourses, [record.seriesCourses]);
   const activeModule = moduleList[activeModuleIdx] ?? moduleList[0];
 
-  const moduleGroups = useMemo(
+  const allModuleGroups = useMemo(
     () =>
-      buildModuleGroups(
-        record.id,
-        activeModuleIdx,
-        activeModule.title,
-        record.course.category
+      moduleList.map((mod, idx) =>
+        buildModuleGroups(record.id, idx, mod.title, record.course.category)
       ),
-    [record.id, activeModuleIdx, activeModule.title, record.course.category]
+    [record.id, record.course.category, moduleList]
   );
 
-  // Initialize first few items as completed for realistic learner view
+  const moduleGroups = allModuleGroups[activeModuleIdx] ?? [];
+
+  const isModuleCompleted = (idx: number) => {
+    const items = (allModuleGroups[idx] ?? []).flatMap((g) => g.items);
+    return items.length > 0 && items.every((i) => Boolean(completedItemIds[i.id]));
+  };
+
+  const isModuleLocked = (idx: number) => {
+    if (idx === 0) return false;
+    return !isModuleCompleted(idx - 1);
+  };
+
+  // Initialize first few items as completed for existing pre-seeded courses, keeping the Data Engineering certificate fresh so Modules 2-16 show locked
   useEffect(() => {
-    setCompletedItemIds((prev) => {
-      const next = { ...prev };
-      moduleGroups.forEach((group, gIdx) => {
-        group.items.forEach((item, iIdx) => {
-          if (next[item.id] === undefined) {
-            if (gIdx === 0 && iIdx !== 3) next[item.id] = true;
-            else if (gIdx === 1) next[item.id] = true;
-          }
+    if (record.id !== 'masterclass-data-engineering') {
+      setCompletedItemIds((prev) => {
+        const next = { ...prev };
+        const firstGroups = allModuleGroups[0] ?? [];
+        firstGroups.forEach((group, gIdx) => {
+          group.items.forEach((item, iIdx) => {
+            if (next[item.id] === undefined) {
+              if (gIdx === 0 && iIdx !== 3) next[item.id] = true;
+              else if (gIdx === 1) next[item.id] = true;
+            }
+          });
         });
+        return next;
       });
-      return next;
-    });
+    }
 
     setExpandedGroups((prev) => {
       const next = { ...prev };
@@ -175,7 +188,7 @@ export function DashboardPage() {
       });
       return next;
     });
-  }, [moduleGroups]);
+  }, [record.id, allModuleGroups, moduleGroups]);
 
   const helpfulCourses = useMemo(
     () => allRecords.filter((rec) => rec.id !== record.id).slice(0, 2),
@@ -456,33 +469,59 @@ export function DashboardPage() {
             </button>
 
             {materialOpen && (
-              <ul className="mt-1.5 space-y-1">
+              <ul className="mt-1.5 max-h-[420px] space-y-1 overflow-y-auto pr-1">
                 {moduleList.map((mod, idx) => {
                   const isActive =
                     sidebarSection === 'material' && activeModuleIdx === idx;
+                  const modDone = isModuleCompleted(idx);
+                  const modLocked = isModuleLocked(idx);
                   return (
                     <li key={mod.id}>
                       <button
                         type="button"
                         onClick={() => {
+                          if (modLocked) {
+                            triggerToast(t('lockedModuleToast'));
+                            return;
+                          }
                           setSidebarSection('material');
                           setActiveModuleIdx(idx);
                           setShowObjectives(false);
                         }}
+                        title={modLocked ? t('completePreviousHint') : mod.title}
                         className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13.5px] transition-colors ${
                           isActive
                             ? 'border border-amber-400/40 bg-amber-400/12 font-semibold text-white'
-                            : 'border border-transparent text-zinc-300 hover:bg-white/[0.05] hover:text-white'
+                            : modLocked
+                              ? 'border border-transparent text-zinc-500 hover:bg-white/[0.03] hover:text-zinc-300'
+                              : 'border border-transparent text-zinc-300 hover:bg-white/[0.05] hover:text-white'
                         }`}
                       >
-                        <CheckCircle2
-                          className={`h-4 w-4 shrink-0 ${
-                            isActive ? 'text-amber-400' : 'text-emerald-400'
-                          }`}
-                        />
-                        <span>
+                        {modLocked ? (
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                            <Lock className="h-3.5 w-3.5" />
+                          </span>
+                        ) : modDone ? (
+                          <CheckCircle2
+                            className={`h-5 w-5 shrink-0 ${
+                              isActive ? 'text-amber-400' : 'text-emerald-400'
+                            }`}
+                          />
+                        ) : (
+                          <Circle
+                            className={`h-5 w-5 shrink-0 ${
+                              isActive ? 'text-amber-400' : 'text-zinc-500'
+                            }`}
+                          />
+                        )}
+                        <span className="min-w-0 flex-1 truncate">
                           {t('moduleWord')} {idx + 1}
                         </span>
+                        {modLocked && (
+                          <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-wider text-zinc-600">
+                            {t('moduleLockedLabel')}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

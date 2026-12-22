@@ -422,6 +422,12 @@ const TRANSLATIONS = {
     skipLockedToast: 'Forward skip is locked on first watch. Watch ahead or toggle the lock icon.',
     videoCompletedToast: 'Lesson reached 99% and was marked complete.',
     firstWatchBadge: 'First watch',
+    // Locked sequential modules & certificate
+    lockedModuleToast: 'Complete the previous module to unlock this one.',
+    moduleLockedLabel: 'Locked',
+    completePreviousHint: 'Complete previous module to unlock',
+    courseSeriesUnit: 'Course',
+    masterclassCertBadge: '+Masterclass Certificate',
   },
   pt: {
     explore: 'Explorar',
@@ -785,6 +791,11 @@ const TRANSLATIONS = {
     skipLockedToast: 'Avançar vídeo está bloqueado na primeira vez. Assista até o ponto ou desbloqueie o cadeado.',
     videoCompletedToast: 'Lição atingiu 99% e foi marcada como concluída.',
     firstWatchBadge: 'Primeira vez',
+    lockedModuleToast: 'Conclua o módulo anterior para desbloquear este.',
+    moduleLockedLabel: 'Bloqueado',
+    completePreviousHint: 'Conclua o módulo anterior para liberar',
+    courseSeriesUnit: 'Curso',
+    masterclassCertBadge: 'Certificado +Masterclass',
   },
   es: {
     explore: 'Explorar',
@@ -1148,6 +1159,11 @@ const TRANSLATIONS = {
     skipLockedToast: 'El avance rápido está bloqueado en la primera visualización. Pulsa el candado para liberarlo.',
     videoCompletedToast: 'La lección alcanzó el 99% y se marcó como completada.',
     firstWatchBadge: 'Primer visionado',
+    lockedModuleToast: 'Completa el módulo anterior para desbloquear este.',
+    moduleLockedLabel: 'Bloqueado',
+    completePreviousHint: 'Completa el módulo anterior para liberar',
+    courseSeriesUnit: 'Curso',
+    masterclassCertBadge: 'Certificado +Masterclass',
   },
 } as const;
 
