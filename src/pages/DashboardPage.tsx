@@ -12,6 +12,7 @@ import {
   Circle,
   ClipboardCheck,
   FileText,
+  FlaskConical,
   Globe,
   HelpCircle,
   MessageSquare,
@@ -19,6 +20,7 @@ import {
   PlayCircle,
   Search,
   Star,
+  Users,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -28,6 +30,11 @@ import { EditorialArtwork } from '../components/EditorialArtwork';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
+import {
+  buildModuleGroups,
+  LessonItemKind,
+  ModuleLessonItem,
+} from '../utils/lessonData';
 
 type SidebarSection =
   | 'material'
@@ -36,22 +43,6 @@ type SidebarSection =
   | 'discussions'
   | 'messages'
   | 'info';
-
-type LessonItemKind = 'video' | 'reading' | 'practice' | 'graded';
-
-interface ModuleLessonItem {
-  id: string;
-  title: string;
-  kind: LessonItemKind;
-  durationMin: number;
-  gradeLabel?: string;
-}
-
-interface ModuleLessonGroup {
-  id: string;
-  title: string;
-  items: ModuleLessonItem[];
-}
 
 interface SavedNote {
   id: string;
@@ -66,111 +57,6 @@ interface DiscussionPost {
   role: string;
   message: string;
   timeAgo: string;
-}
-
-function buildModuleGroups(
-  courseId: string,
-  moduleIdx: number,
-  moduleTitle: string,
-  category: string
-): ModuleLessonGroup[] {
-  const base = `${courseId}-m${moduleIdx}`;
-  return [
-    {
-      id: `${base}-g1`,
-      title: `${moduleTitle} — Core Foundations`,
-      items: [
-        {
-          id: `${base}-l1`,
-          title: `Welcome to ${moduleTitle}`,
-          kind: 'video',
-          durationMin: 3,
-        },
-        {
-          id: `${base}-l2`,
-          title: `Modern ${category} Ecosystem`,
-          kind: 'video',
-          durationMin: 5,
-        },
-        {
-          id: `${base}-l3`,
-          title: `Key Patterns & Architecture Trade-offs`,
-          kind: 'video',
-          durationMin: 6,
-        },
-        {
-          id: `${base}-l4`,
-          title: `Deep-Dive Case Study: ${moduleTitle}`,
-          kind: 'video',
-          durationMin: 9,
-        },
-        {
-          id: `${base}-l5`,
-          title: 'Summary and Highlights',
-          kind: 'reading',
-          durationMin: 10,
-        },
-        {
-          id: `${base}-l6`,
-          title: 'Practice Quiz',
-          kind: 'practice',
-          durationMin: 8,
-          gradeLabel: '--',
-        },
-        {
-          id: `${base}-l7`,
-          title: 'Graded Quiz',
-          kind: 'graded',
-          durationMin: 15,
-          gradeLabel: '100%',
-        },
-      ],
-    },
-    {
-      id: `${base}-g2`,
-      title: 'Responsibilities, Workflows & Applied Lab',
-      items: [
-        {
-          id: `${base}-l8`,
-          title: `Operating Responsibilities in ${category}`,
-          kind: 'video',
-          durationMin: 5,
-        },
-        {
-          id: `${base}-l9`,
-          title: 'Viewpoints: Quality & Production Standards',
-          kind: 'video',
-          durationMin: 6,
-        },
-        {
-          id: `${base}-l10`,
-          title: 'A Day in the Life of a Lead Practitioner',
-          kind: 'video',
-          durationMin: 4,
-        },
-        {
-          id: `${base}-l11`,
-          title: 'Architecture Checklist & Templates',
-          kind: 'reading',
-          durationMin: 10,
-        },
-        {
-          id: `${base}-l12`,
-          title: 'Practice Quiz',
-          kind: 'practice',
-          durationMin: 8,
-          gradeLabel: '--',
-        },
-        {
-          id: `${base}-l13`,
-          title: 'Graded Quiz',
-          kind: 'graded',
-          durationMin: 15,
-          gradeLabel: '100%',
-        },
-      ],
-    },
-  ];
 }
 
 export function DashboardPage() {
@@ -202,7 +88,6 @@ export function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSearch, setActiveSearch] = useState('');
   const [completedItemIds, setCompletedItemIds] = useState<Record<string, boolean>>({});
-  const [activeLessonModal, setActiveLessonModal] = useState<ModuleLessonItem | null>(null);
   const [showCertModal, setShowCertModal] = useState(false);
   const [userRating, setUserRating] = useState(0);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -428,6 +313,12 @@ export function DashboardPage() {
     if (item.kind === 'reading') {
       return <BookOpen className="h-4.5 w-4.5 shrink-0 text-sky-400" />;
     }
+    if (item.kind === 'lab') {
+      return <FlaskConical className="h-4.5 w-4.5 shrink-0 text-cyan-400" />;
+    }
+    if (item.kind === 'peer') {
+      return <Users className="h-4.5 w-4.5 shrink-0 text-amber-300" />;
+    }
     return <ClipboardCheck className="h-4.5 w-4.5 shrink-0 text-zinc-400" />;
   };
 
@@ -435,6 +326,8 @@ export function DashboardPage() {
     if (kind === 'video') return t('videoType');
     if (kind === 'reading') return t('readingType');
     if (kind === 'practice') return t('practiceQuizType');
+    if (kind === 'lab') return t('labAppType');
+    if (kind === 'peer') return t('peerGradedAssignment');
     return t('gradedQuizType');
   };
 
@@ -520,9 +413,9 @@ export function DashboardPage() {
       </header>
 
       {/* MAIN 3-COLUMN WORKSPACE */}
-      <div className="mx-auto grid max-w-[1520px] grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[260px_1fr] xl:grid-cols-[260px_1fr_290px]">
+      <div className="mx-auto grid max-w-[1520px] grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_290px]">
         {/* LEFT NAVIGATION SIDEBAR */}
-        <aside className="rounded-2xl border border-white/[0.08] bg-[#111114] p-4 lg:sticky lg:top-[88px] lg:self-start">
+        <aside className="min-w-0 rounded-2xl border border-white/[0.08] bg-[#111114] p-4 lg:sticky lg:top-[88px] lg:row-span-2 lg:max-h-[calc(100vh-108px)] lg:self-start lg:overflow-y-auto xl:row-span-1">
           {/* Partner Emblem + Course Title */}
           <div className="flex items-center gap-2.5 px-2">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/12 bg-[#0B0B0F] font-display text-xs font-bold text-white">
@@ -901,7 +794,11 @@ export function DashboardPage() {
 
                                         <button
                                           type="button"
-                                          onClick={() => setActiveLessonModal(item)}
+                                          onClick={() =>
+                                            navigate(
+                                              `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${item.id}`
+                                            )
+                                          }
                                           className="min-w-0 text-left"
                                         >
                                           <p
@@ -916,7 +813,8 @@ export function DashboardPage() {
                                           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-zinc-400 tabular-nums">
                                             <span>{getKindLabel(item.kind)}</span>
                                             {item.kind === 'video' ||
-                                            item.kind === 'reading' ? (
+                                            item.kind === 'reading' ||
+                                            item.kind === 'lab' ? (
                                               <span>· {item.durationMin} min</span>
                                             ) : (
                                               <>
@@ -924,7 +822,8 @@ export function DashboardPage() {
                                                 <span>
                                                   · {t('gradeLabel')}: {item.gradeLabel}
                                                 </span>
-                                                {item.kind === 'graded' && (
+                                                {(item.kind === 'graded' ||
+                                                  item.kind === 'peer') && (
                                                   <span className="ml-1 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
                                                     {t('gradedBadge')}
                                                   </span>
@@ -938,7 +837,11 @@ export function DashboardPage() {
                                       {isResumeTarget && (
                                         <button
                                           type="button"
-                                          onClick={() => setActiveLessonModal(item)}
+                                          onClick={() =>
+                                            navigate(
+                                              `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${item.id}`
+                                            )
+                                          }
                                           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white px-4 py-1.5 text-xs font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
                                         >
                                           <Play className="h-3 w-3 fill-current" />
@@ -1177,8 +1080,8 @@ export function DashboardPage() {
           )}
         </main>
 
-        {/* RIGHT SIDEBAR: Helpful Courses + Rate This Course (Screenshots 2) */}
-        <aside className="space-y-5 xl:sticky xl:top-[88px] xl:self-start">
+        {/* RIGHT SIDEBAR: Helpful Courses + Rate This Course */}
+        <aside className="min-w-0 space-y-5 lg:col-start-2 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0 xl:sticky xl:top-[88px] xl:col-start-3 xl:block xl:max-h-[calc(100vh-108px)] xl:self-start xl:space-y-5 xl:overflow-y-auto">
           <div className="rounded-2xl border border-white/[0.08] bg-[#111114] p-5">
             <h3 className="font-display text-[15px] font-semibold text-white">
               {t('helpfulCoursesTitle')}
@@ -1252,75 +1155,6 @@ export function DashboardPage() {
           </div>
         </aside>
       </div>
-
-      {/* LESSON PLAYER MODAL */}
-      {activeLessonModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveLessonModal(null);
-          }}
-        >
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#111114] shadow-2xl">
-            <div className="relative aspect-[16/8.5] overflow-hidden bg-[#09090B]">
-              <EditorialArtwork
-                motif={activeModule.motif}
-                accentHex={activeModule.accentHex}
-                className="h-full w-full"
-              />
-              <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/40 to-transparent p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <span className="rounded-md border border-amber-400/35 bg-[#09090B]/70 px-2.5 py-1 font-mono text-[11px] font-medium text-amber-400">
-                    {getKindLabel(activeLessonModal.kind)} · {activeLessonModal.durationMin} min
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveLessonModal(null)}
-                    aria-label="Close lesson player"
-                    className="rounded-lg bg-[#09090B]/70 p-1.5 text-zinc-300 hover:text-white"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <p className="text-xs text-zinc-400">
-                      {t('moduleWord')} {activeModuleIdx + 1} · {activeModule.title}
-                    </p>
-                    <h2 className="mt-1 font-display text-2xl font-semibold text-white">
-                      {activeLessonModal.title}
-                    </h2>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      toggleItemComplete(activeLessonModal.id);
-                      setActiveLessonModal(null);
-                    }}
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
-                  >
-                    {completedItemIds[activeLessonModal.id] ? (
-                      <>
-                        <Circle className="h-4 w-4" />
-                        <span>{t('completedStatus')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>{t('markAsComplete')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* CAREER CERTIFICATE PREVIEW MODAL */}
       {showCertModal && (

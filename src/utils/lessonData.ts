@@ -1,0 +1,534 @@
+import type { DetailedCourseRecord } from '../server/courseDatabase';
+
+export type LessonItemKind =
+  | 'video'
+  | 'reading'
+  | 'practice'
+  | 'graded'
+  | 'lab'
+  | 'peer';
+
+export interface ModuleLessonItem {
+  id: string;
+  title: string;
+  kind: LessonItemKind;
+  durationMin: number;
+  durationSec?: number;
+  gradeLabel?: string;
+}
+
+export interface ModuleLessonGroup {
+  id: string;
+  title: string;
+  items: ModuleLessonItem[];
+}
+
+export interface TranscriptCue {
+  id: string;
+  timeSec: number;
+  timeLabel: string;
+  speaker: string;
+  text: string;
+}
+
+export interface LessonFileAsset {
+  id: string;
+  name: string;
+  format: string;
+  size: string;
+  description: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface PeerPromptItem {
+  id: string;
+  label: string;
+  context: string;
+  boldQuestion: string;
+  defaultAnswer: string;
+  rubricIntro: string;
+  rubricExamples: string[];
+  rubricNote: string;
+}
+
+export interface LabDetails {
+  intro: string;
+  launchNote: string;
+  appName: string;
+  steps: string[];
+  starterCode: string;
+  sampleOutput: string;
+}
+
+export interface LessonProgressSeed {
+  completed: Record<string, boolean>;
+  grades: Record<string, number | 'pending'>;
+}
+
+export function buildModuleGroups(
+  courseId: string,
+  moduleIdx: number,
+  moduleTitle: string,
+  category: string
+): ModuleLessonGroup[] {
+  const base = `${courseId}-m${moduleIdx}`;
+  return [
+    {
+      id: `${base}-g1`,
+      title: `${moduleTitle} — Core Foundations`,
+      items: [
+        {
+          id: `${base}-l1`,
+          title: `Welcome to ${moduleTitle}`,
+          kind: 'video',
+          durationMin: 3,
+          durationSec: 202,
+        },
+        {
+          id: `${base}-l2`,
+          title: `Modern ${category} Ecosystem`,
+          kind: 'video',
+          durationMin: 5,
+          durationSec: 294,
+        },
+        {
+          id: `${base}-l3`,
+          title: `Key Patterns & Architecture Trade-offs`,
+          kind: 'video',
+          durationMin: 6,
+          durationSec: 368,
+        },
+        {
+          id: `${base}-l4`,
+          title: `Deep-Dive Case Study: ${moduleTitle}`,
+          kind: 'video',
+          durationMin: 9,
+          durationSec: 542,
+        },
+        {
+          id: `${base}-l5`,
+          title: 'Summary and Highlights',
+          kind: 'reading',
+          durationMin: 10,
+          durationSec: 64,
+        },
+        {
+          id: `${base}-l6`,
+          title: 'Practice Quiz',
+          kind: 'practice',
+          durationMin: 8,
+          gradeLabel: 'Results pending',
+        },
+        {
+          id: `${base}-l7`,
+          title: 'Graded Quiz',
+          kind: 'graded',
+          durationMin: 15,
+          gradeLabel: '100%',
+        },
+      ],
+    },
+    {
+      id: `${base}-g2`,
+      title: 'Responsibilities, Workflows & Applied Lab',
+      items: [
+        {
+          id: `${base}-l8`,
+          title: `Operating Responsibilities in ${category}`,
+          kind: 'video',
+          durationMin: 5,
+          durationSec: 310,
+        },
+        {
+          id: `${base}-l9`,
+          title: 'Viewpoints: Quality & Production Standards',
+          kind: 'video',
+          durationMin: 6,
+          durationSec: 375,
+        },
+        {
+          id: `${base}-l10`,
+          title:
+            category === 'Data & AI'
+              ? 'Lab: Explore Your Dataset Using SQL Queries'
+              : category === 'Tech'
+                ? 'Lab: Trace Latency & Failover Scenarios'
+                : category === 'Design'
+                  ? 'Lab: Audit Token Contrast & Hierarchy'
+                  : category === 'Business'
+                    ? 'Lab: Model Unit Economics & Pricing Leverage'
+                    : 'Lab: Run an RFC Alignment Simulation',
+          kind: 'lab',
+          durationMin: 15,
+        },
+        {
+          id: `${base}-l11`,
+          title: 'Summary and Highlights',
+          kind: 'reading',
+          durationMin: 10,
+          durationSec: 78,
+        },
+        {
+          id: `${base}-l12`,
+          title: 'Practice Quiz',
+          kind: 'practice',
+          durationMin: 8,
+          gradeLabel: 'Results pending',
+        },
+        {
+          id: `${base}-l13`,
+          title: 'Graded Quiz',
+          kind: 'graded',
+          durationMin: 15,
+          gradeLabel: '100%',
+        },
+      ],
+    },
+    {
+      id: `${base}-g3`,
+      title: 'Final Assignment',
+      items: [
+        {
+          id: `${base}-l14`,
+          title: 'Peer Reviewed Assignment',
+          kind: 'peer',
+          durationMin: 25,
+          gradeLabel: '100%',
+        },
+      ],
+    },
+  ];
+}
+
+export function buildAllModuleGroups(record: DetailedCourseRecord): {
+  moduleIdx: number;
+  moduleTitle: string;
+  groups: ModuleLessonGroup[];
+}[] {
+  return record.seriesCourses.slice(0, 4).map((mod, idx) => ({
+    moduleIdx: idx,
+    moduleTitle: mod.title,
+    groups: buildModuleGroups(record.id, idx, mod.title, record.course.category),
+  }));
+}
+
+export function buildInitialProgress(record: DetailedCourseRecord): LessonProgressSeed {
+  const completed: Record<string, boolean> = {};
+  const grades: Record<string, number | 'pending'> = {};
+  const allModules = buildAllModuleGroups(record);
+
+  allModules.forEach((mod, mIdx) => {
+    mod.groups.forEach((group, gIdx) => {
+      group.items.forEach((item, iIdx) => {
+        if (mIdx === 0) {
+          if (gIdx === 0 && iIdx !== 3) completed[item.id] = true;
+          else if (gIdx === 1 || gIdx === 2) completed[item.id] = true;
+        }
+        if (item.kind === 'practice') {
+          grades[item.id] = 'pending';
+        } else if (item.kind === 'graded' || item.kind === 'peer') {
+          grades[item.id] = 100;
+        }
+      });
+    });
+  });
+
+  return { completed, grades };
+}
+
+export function buildTranscriptCues(
+  lessonTitle: string,
+  moduleTitle: string,
+  instructor: string,
+  partner: string,
+  category: string
+): TranscriptCue[] {
+  return [
+    {
+      id: 'c1',
+      timeSec: 0,
+      timeLabel: '0:00',
+      speaker: instructor,
+      text: `Welcome to "${lessonTitle}". In this briefing from ${partner}, we unpack how high-performing ${category.toLowerCase()} teams make decisions under real production constraints.`,
+    },
+    {
+      id: 'c2',
+      timeSec: 38,
+      timeLabel: '0:38',
+      speaker: instructor,
+      text: `Before jumping into tools, focus on the boundaries inside "${moduleTitle}". Clear ownership and observable feedback loops remove most rework before it starts.`,
+    },
+    {
+      id: 'c3',
+      timeSec: 86,
+      timeLabel: '1:26',
+      speaker: 'Faculty Panel',
+      text: `Across enterprise rollouts, the strongest operators pair repeatable checklists with lightweight metrics that leadership and engineers can read in under two minutes.`,
+    },
+    {
+      id: 'c4',
+      timeSec: 129,
+      timeLabel: '2:09',
+      speaker: instructor,
+      text: `Notice how each subject matter expert approaches trade-offs differently: latency versus reliability, autonomy versus governance, and speed versus maintainability.`,
+    },
+    {
+      id: 'c5',
+      timeSec: 168,
+      timeLabel: '2:48',
+      speaker: instructor,
+      text: `Next, review the Summary and Highlights reading and test your understanding in the Practice Quiz before submitting your Graded Quiz for this module.`,
+    },
+  ];
+}
+
+export function buildLessonFiles(
+  moduleTitle: string,
+  category: string
+): LessonFileAsset[] {
+  return [
+    {
+      id: 'f1',
+      name: `${category.replace(/\s+/g, '-')}-Reference-Playbook.pdf`,
+      format: 'PDF',
+      size: '2.4 MB',
+      description: `Annotated slide deck and architecture checklist for ${moduleTitle}.`,
+    },
+    {
+      id: 'f2',
+      name: 'Decision-Tradeoff-Matrix.xlsx',
+      format: 'XLSX',
+      size: '480 KB',
+      description: 'Editable rubric for comparing options across cost, latency, and risk.',
+    },
+    {
+      id: 'f3',
+      name: 'Applied-Review-Template.md',
+      format: 'MD',
+      size: '18 KB',
+      description: 'Team RFC and post-mortem checklist ready to drop into your repo.',
+    },
+  ];
+}
+
+export function buildReadingContent(
+  moduleTitle: string,
+  category: string,
+  tools: string[]
+) {
+  return {
+    intro: `The modern ${category.toLowerCase()} ecosystem combines interconnected systems, governance habits, and cross-functional teams that include:`,
+    bullets: [
+      `Core foundations across ${tools.slice(0, 3).join(', ')}—staged so raw inputs become trustworthy, actionable outputs.`,
+      `Operating environments inside "${moduleTitle}" where reliability, security, and clear ownership are built in from day one.`,
+      `Decision-makers such as product leaders, analysts, and principal engineers who consume outcomes to ship measurable impact.`,
+    ],
+    paragraphs: [
+      `Emerging practices including automation, cloud-native orchestration, and rigorous evaluation suites continue to reshape how organizations operate and what high-leverage teams deliver.`,
+      `Every role—practitioners, architects, analysts, and executives—plays a distinct part in translating strategy into repeatable production workflows.`,
+      `The goal of this module is to help you deliver dependable quality securely: framing the right problem, choosing proportionate trade-offs, verifying results objectively, and communicating conclusions concisely.`,
+    ],
+  };
+}
+
+export function buildQuizQuestions(
+  lessonTitle: string,
+  moduleTitle: string,
+  category: string,
+  kind: 'practice' | 'graded'
+): QuizQuestion[] {
+  const isGraded = kind === 'graded';
+  return [
+    {
+      id: 'q1',
+      prompt: isGraded
+        ? `When leading a production initiative in "${moduleTitle}", which factor should be established first?`
+        : `What is the primary goal of applying structured frameworks in "${lessonTitle}"?`,
+      options: [
+        'Selecting the newest vendor tool before defining constraints',
+        'Defining clear ownership, measurable outcomes, and quality boundaries',
+        'Eliminating documentation so teams move without reviews',
+        'Optimizing isolated metrics without stakeholder alignment',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Strong execution always starts with clear ownership boundaries, measurable targets, and observable quality criteria before selecting tools.',
+    },
+    {
+      id: 'q2',
+      prompt: `In modern ${category} teams, why do practitioners rely on lightweight trade-off matrices?`,
+      options: [
+        'To hide operational risk from executive reviews',
+        'To make costs, latency, and reliability assumptions explicit before building',
+        'To replace automated testing and peer feedback',
+        'To avoid revisiting architectural decisions quarterly',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Explicit trade-off matrices surface assumptions early, accelerate cross-functional alignment, and prevent costly rework.',
+    },
+    {
+      id: 'q3',
+      prompt: isGraded
+        ? `Which practice best sustains long-term quality across distributed ${category.toLowerCase()} workflows?`
+        : `After completing a video lesson and reading summary, what reinforces retention most effectively?`,
+      options: [
+        'Waiting until annual audits to check reliability',
+        'Pairing observable feedback loops with repeatable review checklists',
+        'Relying solely on tribal knowledge from one team lead',
+        'Skipping validation when deadlines feel tight',
+      ],
+      correctIndex: 1,
+      explanation:
+        'Observable feedback loops paired with concise checklists keep quality consistent as teams and systems scale.',
+    },
+  ];
+}
+
+export function buildPeerReviewData(
+  moduleTitle: string,
+  category: string
+): PeerPromptItem[] {
+  if (category === 'Data & AI') {
+    return [
+      {
+        id: 'p1',
+        label: '1',
+        context:
+          'There are two primary types of data repositories — Transactional and Analytical. Transactional systems (OLTP) are designed for real-time execution of a large number of simultaneous database transactions.',
+        boldQuestion:
+          'Give two examples of the kind of transactional data for which an OLTP system may be used.',
+        defaultAnswer:
+          'Banking transactions made from ATMs and airline booking confirmations processed through digital platforms are strong examples of OLTP workloads.',
+        rubricIntro:
+          'Transactional, or OLTP, systems are designed for handling high-frequency operational data generated in real time. Valid examples include:',
+        rubricExamples: [
+          'Online banking transactions',
+          'Online financial transfers',
+          'ATM transactions',
+          'Airline or rail bookings',
+          'Hotel reservations',
+          'Movie or event ticket purchases',
+          'eCommerce checkouts',
+          'In-store point-of-sale purchases',
+        ],
+        rubricNote:
+          'It is OK for your peer to answer in their own words. Responses outside this list are valid if they describe real-time, high-frequency transactional data.',
+      },
+      {
+        id: 'p2',
+        label: '2',
+        context: `Inside "${moduleTitle}", teams often pair operational repositories with analytical warehouses or lakehouses.`,
+        boldQuestion:
+          'Briefly explain one key trade-off when moving data from an operational store to an analytical environment.',
+        defaultAnswer:
+          'Batch ETL simplifies transformation logic and keeps costs predictable, whereas streaming pipelines lower data freshness latency at the expense of higher operational complexity.',
+        rubricIntro:
+          'Strong answers identify a concrete architectural trade-off and connect it to business or operational impact, such as:',
+        rubricExamples: [
+          'Latency vs. engineering complexity',
+          'Storage cost vs. query performance',
+          'Schema flexibility vs. governance consistency',
+          'Compute isolation from live customer traffic',
+        ],
+        rubricNote:
+          'Look for clear reasoning rather than memorizing specific vendor names.',
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'p1',
+      label: '1',
+      context: `Modern ${category} initiatives inside "${moduleTitle}" require balancing speed of delivery with sustainable operating standards.`,
+      boldQuestion:
+        'Give two concrete examples of high-impact decisions that benefit from a structured review rubric.',
+      defaultAnswer:
+        'Rolling out a major architectural change across distributed teams and prioritizing quarterly investments against measurable operational outcomes.',
+      rubricIntro:
+        'Strong responses highlight repeatable, high-leverage decisions where explicit criteria reduce ambiguity. Examples include:',
+      rubricExamples: [
+        'Quarterly roadmap or capital prioritization',
+        'System architecture and failover reviews',
+        'Production launch readiness checks',
+        'Cross-team ownership handoffs',
+        'Design system or brand guideline updates',
+      ],
+      rubricNote:
+        'Answers in the learner’s own words are valid as long as both examples reflect real practitioner decisions.',
+    },
+    {
+      id: 'p2',
+      label: '2',
+      context: `When communicating outcomes to executive stakeholders in ${category}, raw detail alone rarely drives alignment.`,
+      boldQuestion:
+        'Describe one leading indicator you would track during the first 30 days after launch.',
+      defaultAnswer:
+        'Tracking weekly adoption alongside defect or escalation rate ensures speed never masks downstream quality regressions.',
+      rubricIntro:
+        'Acceptable answers specify a measurable signal paired with clear intent:',
+      rubricExamples: [
+        'Task completion rate or cycle time',
+        'Incident mean time to recovery (MTTR)',
+        'Net retention or qualified conversion rate',
+        'Adoption paired with error or churn guardrails',
+      ],
+      rubricNote:
+        'Award full credit if the metric is clearly tied to the stated objective.',
+    },
+  ];
+}
+
+export function buildLabData(
+  lessonTitle: string,
+  moduleTitle: string,
+  category: string,
+  partner: string
+): LabDetails {
+  if (category === 'Data & AI') {
+    return {
+      intro: `In this lab you will explore your dataset with interactive SQL queries inside the ${partner} practice workspace.`,
+      launchNote:
+        'Clicking on the "Launch App" button opens the guided lab instructions and live sandbox side-by-side right inside your player.',
+      appName: `${partner} SQL Lab`,
+      steps: [
+        'Inspect the transactions and customers table schemas.',
+        'Run a grouped query to summarize high-volume daily activity.',
+        'Filter records for latency outliers and verify index coverage.',
+        'Document two optimization notes for your peer review.',
+      ],
+      starterCode: `SELECT region, COUNT(*) AS tx_count, ROUND(AVG(latency_ms), 1) AS avg_ms\nFROM transactions\nWHERE created_at >= '2026-01-01'\nGROUP BY region\nORDER BY tx_count DESC;`,
+      sampleOutput: `region    | tx_count | avg_ms\n----------+----------+-------\neu-west   | 148,920  | 18.4\nus-east   | 132,410  | 21.7\nap-south  |  89,145  | 24.2\n(3 rows · 12 ms execution)`,
+    };
+  }
+
+  return {
+    intro: `In this hands-on lab for "${moduleTitle}", you will walk through a realistic ${category.toLowerCase()} scenario inside the ${partner} practice environment.`,
+    launchNote:
+      'Clicking on the "Launch App" button opens the guided checklist and interactive sandbox directly inside your player without leaving +masterclass.',
+    appName: `${partner} Studio Lab`,
+    steps: [
+      `Load the starter baseline for "${lessonTitle}".`,
+      'Test two assumption changes and compare the resulting trade-offs.',
+      'Validate guardrails against the module quality checklist.',
+      'Export or note your final recommendation for peer review.',
+    ],
+    starterCode: `// ${partner} — ${category} Scenario Check\nconst scenario = {\n  module: "${moduleTitle}",\n  baselineTarget: 0.94,\n  guardrailLatencyMs: 250,\n  ownerAligned: true,\n};\n\nevaluateScenario(scenario);`,
+    sampleOutput: `CHECK PASS  • Target attainment: 96.2% (above 94.0% baseline)\nCHECK PASS  • Guardrail latency: 184 ms (< 250 ms limit)\nCHECK PASS  • Stakeholder ownership confirmed\nStatus: Ready for module wrap-up`,
+  };
+}
+
+export function formatTimeSec(totalSec: number): string {
+  const clamped = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
