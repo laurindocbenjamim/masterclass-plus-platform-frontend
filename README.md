@@ -42,6 +42,7 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   ├── components/
 │   │   ├── AvatarPortrait.tsx   # Bespoke studio portrait SVG avatars for testimonials
 │   │   ├── ContactModal.tsx     # Validated & sanitized contact form modal
+│   │   ├── CourseAdvisorSidebar.tsx # Sticky right-hand course advisor panel
 │   │   ├── CoursePreviewModal.tsx # Course syllabus preview modal with Start Now CTA
 │   │   ├── CoursesSection.tsx   # Sticky category sidebar + priced course cards
 │   │   ├── EditorialArtwork.tsx # Architectural SVG/CSS course artwork covers
@@ -56,12 +57,17 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   │   └── AuthContext.tsx      # In-memory demo session, enrollments & lesson completion
 │   ├── data/
 │   │   └── platformData.ts      # Courses, pricing, faculty, testimonials & hero slides
+│   ├── server/
+│   │   └── courseDatabase.ts    # Static mock database server with rich per-course records
+│   ├── services/
+│   │   └── courseApi.ts         # Async mock backend API client (GET courses, search, advisor)
 │   ├── pages/
 │   │   ├── AuthPage.tsx         # /login and /register views
-│   │   ├── CourseDetailPage.tsx # /courses/:courseId view with JSON-LD metadata
+│   │   ├── CourseDetailPage.tsx # /courses/:courseId +Masterclass layout backed by static DB
 │   │   ├── CoursesPage.tsx      # /courses standalone catalog view
 │   │   ├── DashboardPage.tsx    # /dashboard and /dashboard/:courseId workspace
 │   │   ├── HomePage.tsx         # / landing page view
+│   │   ├── MyLearningPage.tsx   # /my-learning hub with tabs, calendar & pagination
 │   │   └── SitemapPage.tsx      # /sitemap HTML directory view
 │   ├── utils/
 │   │   ├── security.ts          # Datatype validation, sanitization & injection filtering

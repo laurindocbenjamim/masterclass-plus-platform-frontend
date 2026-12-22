@@ -14,6 +14,7 @@ export function SitemapPage() {
   const primaryRoutes = [
     { path: '/', label: 'Home & Landing Experience' },
     { path: '/courses', label: 'All Courses Catalog' },
+    { path: '/my-learning', label: 'My Learning Hub' },
     { path: '/login', label: 'Member Login' },
     { path: '/register', label: 'Create Account / Register' },
     { path: '/dashboard', label: 'Course Dashboard (Demo)' },

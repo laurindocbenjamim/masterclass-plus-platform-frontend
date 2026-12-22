@@ -1,34 +1,56 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search } from 'lucide-react';
-import { Course, CourseCategory } from '../data/platformData';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Globe, Search } from 'lucide-react';
+import { COURSE_CATEGORIES, Course, CourseCategory } from '../data/platformData';
 import { CoursesSection } from '../components/CoursesSection';
 import { CoursePreviewModal } from '../components/CoursePreviewModal';
 import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { Footer } from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
 export function CoursesPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { loginDemoUser } = useAuth();
-  const [selectedCategory, setSelectedCategory] = useState<CourseCategory>('All');
+  const { t, shortCode, openLanguageModal } = useLanguage();
+
+  const initialCategoryParam = searchParams.get('category');
+  const validatedCategory: CourseCategory = COURSE_CATEGORIES.includes(
+    initialCategoryParam as CourseCategory
+  )
+    ? (initialCategoryParam as CourseCategory)
+    : 'All';
+  const initialQueryParam = sanitizeSearchQuery(searchParams.get('q') ?? '');
+
+  const [selectedCategory, setSelectedCategory] = useState<CourseCategory>(validatedCategory);
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(Boolean(initialQueryParam));
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [contactSubject, setContactSubject] = useState('');
 
+  useEffect(() => {
+    setSelectedCategory(validatedCategory);
+  }, [validatedCategory]);
+
   usePageSeo({
-    title: 'All Courses — +masterclass',
+    title: 'All Courses — +Masterclass',
     description:
-      'Browse the complete +masterclass catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
+      'Browse the complete +Masterclass catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
     path: '/courses',
   });
 
+  const handleOpenCoursePage = (course: Course) => {
+    loginDemoUser();
+    navigate(`/courses/${course.id}`);
+  };
+
   const handleStartCourse = (course: Course) => {
     loginDemoUser(course.id);
-    navigate(`/dashboard/${course.id}`);
+    navigate(`/courses/${course.id}`);
   };
 
   return (
@@ -48,11 +70,20 @@ export function CoursesPage() {
             className="hidden items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white sm:inline-flex"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Home</span>
+            <span>{t('home')}</span>
           </Link>
         </div>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={openLanguageModal}
+            aria-label={t('changeLanguage')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-[#121216] px-3 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-400"
+          >
+            <Globe className="h-3.5 w-3.5" />
+            <span className="font-mono">{shortCode}</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
@@ -65,7 +96,7 @@ export function CoursesPage() {
             to="/login"
             className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
           >
-            Login
+            {t('login')}
           </Link>
         </div>
       </header>
@@ -74,7 +105,7 @@ export function CoursesPage() {
         <CoursesSection
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
-          onOpenCourse={setActiveCourse}
+          onOpenCourse={handleOpenCoursePage}
           onStartCourse={handleStartCourse}
         />
       </main>
@@ -89,8 +120,9 @@ export function CoursesPage() {
 
       <SearchModal
         isOpen={isSearchOpen}
+        initialQuery={initialQueryParam}
         onClose={() => setIsSearchOpen(false)}
-        onSelectCourse={(course) => setActiveCourse(course)}
+        onSelectCourse={handleOpenCoursePage}
       />
 
       <ContactModal

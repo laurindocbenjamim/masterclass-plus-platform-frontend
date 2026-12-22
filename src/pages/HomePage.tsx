@@ -95,7 +95,15 @@ export function HomePage() {
   const handleStartCourse = useCallback(
     (course: Course) => {
       loginDemoUser(course.id);
-      navigate(`/dashboard/${course.id}`);
+      navigate(`/courses/${course.id}`);
+    },
+    [loginDemoUser, navigate]
+  );
+
+  const handleOpenCoursePage = useCallback(
+    (course: Course) => {
+      loginDemoUser();
+      navigate(`/courses/${course.id}`);
     },
     [loginDemoUser, navigate]
   );
@@ -121,11 +129,11 @@ export function HomePage() {
         <CoursesSection
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
-          onOpenCourse={setActiveCourse}
+          onOpenCourse={handleOpenCoursePage}
           onStartCourse={handleStartCourse}
         />
 
-        <TopCoursesSection onOpenCourse={setActiveCourse} />
+        <TopCoursesSection onOpenCourse={handleOpenCoursePage} />
 
         <TeamSection
           onSelectInstructor={(instructorName) => openSearch(instructorName)}
@@ -143,7 +151,7 @@ export function HomePage() {
         isOpen={isSearchOpen}
         initialQuery={searchInitialQuery}
         onClose={() => setIsSearchOpen(false)}
-        onSelectCourse={(course) => setActiveCourse(course)}
+        onSelectCourse={handleOpenCoursePage}
       />
 
       <ContactModal

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { TESTIMONIALS } from '../data/platformData';
 import { AvatarPortrait } from './AvatarPortrait';
+import { useLanguage } from '../context/LanguageContext';
 
 export function TestimonialsSection() {
+  const { t } = useLanguage();
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -44,7 +46,7 @@ export function TestimonialsSection() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Testimonials
+              {t('testimonials')}
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
               Verified outcomes from engineering leaders, founders, designers, and executives who

@@ -6,6 +6,7 @@ import {
   COURSES,
 } from '../data/platformData';
 import { EditorialArtwork } from './EditorialArtwork';
+import { useLanguage } from '../context/LanguageContext';
 
 interface CoursesSectionProps {
   selectedCategory: CourseCategory;
@@ -20,6 +21,7 @@ export function CoursesSection({
   onOpenCourse,
   onStartCourse,
 }: CoursesSectionProps) {
+  const { t, translateCategory, translateLevel } = useLanguage();
   const filteredCourses =
     selectedCategory === 'All'
       ? COURSES
@@ -40,7 +42,7 @@ export function CoursesSection({
           {/* Sticky left category sidebar */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Courses
+              {t('coursesTitle')}
             </h2>
             <p className="mt-3 max-w-[240px] text-sm leading-relaxed text-zinc-400">
               Focused masterclasses filtered by discipline. Select a category to browse the
@@ -75,7 +77,7 @@ export function CoursesSection({
                         }`}
                         aria-hidden="true"
                       />
-                      <span>{category === 'All' ? 'All Categories' : category}</span>
+                      <span>{translateCategory(category)}</span>
                     </span>
                     <span
                       className={`font-mono text-xs tabular-nums ${
@@ -109,7 +111,7 @@ export function CoursesSection({
                         : 'border border-white/10 bg-[#121216] text-zinc-300 hover:text-white'
                     }`}
                   >
-                    <span>{category}</span>
+                    <span>{translateCategory(category)}</span>
                     <span
                       className={`font-mono tabular-nums ${
                         isActive ? 'text-[#09090B]/70' : 'text-zinc-500'
@@ -132,7 +134,7 @@ export function CoursesSection({
                   {filteredCourses.length}
                 </span>{' '}
                 {filteredCourses.length === 1 ? 'course' : 'courses'}
-                {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+                {selectedCategory !== 'All' ? ` · ${translateCategory(selectedCategory)}` : ''}
               </p>
               {selectedCategory !== 'All' && (
                 <button
@@ -140,7 +142,7 @@ export function CoursesSection({
                   onClick={() => onSelectCategory('All')}
                   className="text-xs font-medium text-amber-400 transition-colors hover:text-amber-300"
                 >
-                  Show all
+                  {t('showAll')}
                 </button>
               )}
             </div>
@@ -178,11 +180,13 @@ export function CoursesSection({
                     {/* Metadata kicker & price */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400">
-                        <span className="font-medium text-zinc-300">{course.category}</span>
+                        <span className="font-medium text-zinc-300">
+                          {translateCategory(course.category)}
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{course.duration}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{course.level}</span>
+                        <span>{translateLevel(course.level)}</span>
                       </div>
                       <span className="shrink-0 font-mono text-base font-medium text-white tabular-nums">
                         ${course.price}
@@ -227,7 +231,7 @@ export function CoursesSection({
                           onClick={() => onOpenCourse(course)}
                           className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-white/12 bg-[#16161B] px-3.5 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                         >
-                          <span>Syllabus</span>
+                          <span>{t('syllabus')}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </button>
                         <button
@@ -235,7 +239,7 @@ export function CoursesSection({
                           onClick={() => onStartCourse(course)}
                           className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-3.5 text-xs font-semibold text-[#09090B] transition-colors duration-150 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                         >
-                          <span>Start Now</span>
+                          <span>{t('startNow')}</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>

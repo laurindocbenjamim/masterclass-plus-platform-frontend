@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { TEAM_MEMBERS } from '../data/platformData';
+import { useLanguage } from '../context/LanguageContext';
 
 interface TeamSectionProps {
   onSelectInstructor: (instructorName: string) => void;
 }
 
 export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
+  const { t } = useLanguage();
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
@@ -48,7 +50,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Meet Our Team
+              {t('meetTeam')}
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
               Practitioners, summit speakers, and faculty leads actively directing engineering,

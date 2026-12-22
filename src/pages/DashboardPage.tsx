@@ -6,13 +6,16 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Globe,
   LogOut,
   Play,
   Star,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { COURSES, TEAM_MEMBERS } from '../data/platformData';
 import { EditorialArtwork } from '../components/EditorialArtwork';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { usePageSeo } from '../utils/seo';
 
 export function DashboardPage() {
@@ -26,6 +29,7 @@ export function DashboardPage() {
     toggleLessonComplete,
     logout,
   } = useAuth();
+  const { t, shortCode, openLanguageModal } = useLanguage();
 
   // Auto-authenticate demo user if someone navigates directly to /dashboard
   useEffect(() => {
@@ -82,11 +86,18 @@ export function DashboardPage() {
           </Link>
           <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden="true" />
           <Link
+            to="/my-learning"
+            className="hidden whitespace-nowrap text-xs font-medium text-amber-400 transition-colors hover:text-amber-300 sm:inline-flex"
+          >
+            {t('myLearning')}
+          </Link>
+          <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden="true" />
+          <Link
             to="/courses"
             className="hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium text-zinc-400 transition-colors hover:text-white sm:inline-flex"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>All Courses</span>
+            <span>{t('allCourses')}</span>
           </Link>
         </div>
 
@@ -97,12 +108,17 @@ export function DashboardPage() {
               {activeUser.provider === 'demo' ? 'Demo Learner Session' : activeUser.email}
             </p>
           </div>
-          <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-400/40 bg-amber-400/15 font-display text-xs font-semibold text-amber-300"
-            aria-label={activeUser.name}
+          <button
+            type="button"
+            onClick={openLanguageModal}
+            aria-label={t('changeLanguage')}
+            title={t('changeLanguage')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-[#111114] px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-amber-400/50 hover:text-amber-400"
           >
-            {activeUser.initials}
-          </div>
+            <Globe className="h-4 w-4" />
+            <span className="font-mono">{shortCode}</span>
+          </button>
+          <ProfileMenu initials={activeUser.initials} userName={activeUser.name} />
           <button
             type="button"
             onClick={() => {
@@ -112,7 +128,7 @@ export function DashboardPage() {
             className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/12 bg-[#121216] px-3 text-xs font-medium text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <span className="hidden sm:inline">{t('logOut')}</span>
           </button>
         </div>
       </header>
@@ -121,7 +137,7 @@ export function DashboardPage() {
         {/* Left Sidebar: Enrolled Courses & Summary */}
         <aside className="space-y-6">
           <div className="rounded-xl border border-white/[0.08] bg-[#111114] p-5">
-            <p className="text-xs font-medium text-zinc-400">Active Profile</p>
+            <p className="text-xs font-medium text-zinc-400">{t('activeProfile')}</p>
             <p className="mt-1.5 font-display text-lg font-semibold text-white">
               {activeUser.name}
             </p>
@@ -132,19 +148,19 @@ export function DashboardPage() {
                 <p className="font-mono text-lg font-medium text-white tabular-nums">
                   {enrolledCourses.length}
                 </p>
-                <p className="text-zinc-500">Enrolled</p>
+                <p className="text-zinc-500">{t('enrolled')}</p>
               </div>
               <div>
                 <p className="font-mono text-lg font-medium text-amber-400 tabular-nums">
                   {progressPercent}%
                 </p>
-                <p className="text-zinc-500">Current track</p>
+                <p className="text-zinc-500">{t('currentTrack')}</p>
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-white/[0.08] bg-[#111114] p-4">
-            <p className="px-2 pb-3 text-xs font-medium text-zinc-400">Your Courses</p>
+            <p className="px-2 pb-3 text-xs font-medium text-zinc-400">{t('yourCourses')}</p>
             <ul className="space-y-1.5">
               {enrolledCourses.map((course) => {
                 const isSelected = course.id === activeCourse.id;
@@ -182,7 +198,7 @@ export function DashboardPage() {
               to="/courses"
               className="mt-4 block rounded-lg border border-dashed border-white/15 py-2.5 text-center text-xs font-medium text-zinc-400 transition-colors hover:border-white/30 hover:text-white"
             >
-              Browse more courses
+              {t('browseMoreCourses')}
             </Link>
           </div>
         </aside>
@@ -226,12 +242,12 @@ export function DashboardPage() {
                     {completedList.includes(selectedLesson) ? (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Completed</span>
+                        <span>{t('completedStatus')}</span>
                       </>
                     ) : (
                       <>
                         <Play className="h-3.5 w-3.5 fill-current" />
-                        <span>Mark Complete</span>
+                        <span>{t('markComplete')}</span>
                       </>
                     )}
                   </button>
@@ -260,7 +276,7 @@ export function DashboardPage() {
               <div className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-amber-400" />
                 <h2 className="font-display text-lg font-semibold text-white">
-                  Course Modules
+                  {t('courseModules')}
                 </h2>
               </div>
 
@@ -315,7 +331,7 @@ export function DashboardPage() {
 
             {/* Instructor Panel */}
             <div className="rounded-xl border border-white/[0.08] bg-[#111114] p-6">
-              <p className="text-xs font-medium text-zinc-400">Instructor</p>
+              <p className="text-xs font-medium text-zinc-400">{t('instructor')}</p>
               <div className="mt-4 flex items-center gap-4">
                 {instructorInfo ? (
                   <img
@@ -346,7 +362,7 @@ export function DashboardPage() {
               </p>
 
               <div className="mt-5 flex items-center justify-between border-t border-white/[0.08] pt-4 text-xs">
-                <span className="text-zinc-500">Included access</span>
+                <span className="text-zinc-500">{t('includedAccess')}</span>
                 <span className="font-mono font-medium text-white tabular-nums">
                   ${activeCourse.price} USD
                 </span>

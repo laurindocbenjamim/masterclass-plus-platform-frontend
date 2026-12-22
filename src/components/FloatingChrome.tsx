@@ -1,5 +1,6 @@
 import { Search, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
 
 interface FloatingChromeProps {
   onOpenSearch: () => void;
@@ -75,6 +76,7 @@ export function FloatingChrome({
   isOverVideo,
   showLoginButton,
 }: FloatingChromeProps) {
+  const { t } = useLanguage();
   return (
     <>
       {/* Minimal floating top controls — no standard navigation bar */}
@@ -105,7 +107,7 @@ export function FloatingChrome({
               onClick={onOpenContact}
               className="inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              Contact
+              {t('contact')}
             </button>
           </div>
 
@@ -120,7 +122,7 @@ export function FloatingChrome({
                 : 'pointer-events-none -translate-y-2 opacity-0'
             }`}
           >
-            Login
+            {t('login')}
           </Link>
         </div>
       </div>

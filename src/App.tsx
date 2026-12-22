@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { LanguageModal } from './components/LanguageModal';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { MyLearningPage } from './pages/MyLearningPage';
 import { SitemapPage } from './pages/SitemapPage';
 
 function ScrollToTopOnRouteChange() {
@@ -44,19 +47,23 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ScrollToTopOnRouteChange />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<AuthPage mode="login" />} />
-        <Route path="/register" element={<AuthPage mode="register" />} />
-        <Route path="/courses" element={<CoursesPage />} />
-        <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/dashboard/:courseId" element={<DashboardPage />} />
-        <Route path="/sitemap" element={<SitemapPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <ScrollToTopOnRouteChange />
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path="/my-learning" element={<MyLearningPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard/:courseId" element={<DashboardPage />} />
+          <Route path="/sitemap" element={<SitemapPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+        <LanguageModal />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }

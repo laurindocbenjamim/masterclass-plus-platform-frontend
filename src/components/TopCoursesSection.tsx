@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, Eye, Star } from 'lucide-react';
 import { Course, COURSES } from '../data/platformData';
+import { useLanguage } from '../context/LanguageContext';
 
 interface TopCoursesSectionProps {
   onOpenCourse: (course: Course) => void;
@@ -9,6 +10,7 @@ interface TopCoursesSectionProps {
 type SortMode = 'rating' | 'views';
 
 export function TopCoursesSection({ onOpenCourse }: TopCoursesSectionProps) {
+  const { t } = useLanguage();
   const [sortMode, setSortMode] = useState<SortMode>('rating');
 
   const topCourses = useMemo(() => {
@@ -36,7 +38,7 @@ export function TopCoursesSection({ onOpenCourse }: TopCoursesSectionProps) {
           {/* Sticky left-aligned summary panel */}
           <aside className="lg:sticky lg:top-28 lg:self-start">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl [text-wrap:balance]">
-              Top Courses
+              {t('topCourses')}
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-zinc-400">
               Ranked by verified learner reviews and completed viewing sessions across our global

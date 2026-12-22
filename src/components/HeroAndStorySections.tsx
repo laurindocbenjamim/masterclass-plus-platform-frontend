@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { HERO_SLIDES, HERO_VIDEO_GIF_URL } from '../data/platformData';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
+import { useLanguage } from '../context/LanguageContext';
 
 interface HeroAndStorySectionsProps {
   onGetStarted: () => void;
@@ -16,6 +17,7 @@ export function HeroAndStorySections({
   onVideoVisibilityChange,
   onGetStartedVisibilityChange,
 }: HeroAndStorySectionsProps) {
+  const { t } = useLanguage();
   const [activeSlide, setActiveSlide] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [storyProgress, setStoryProgress] = useState(0);
@@ -154,7 +156,7 @@ export function HeroAndStorySections({
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="max-w-2xl">
             <h1 className="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
-              Learn directly from the people shaping modern industry.
+              {t('heroTitle')}
             </h1>
 
             {/* Dynamic 3-bullet benefit slideshow */}
@@ -233,7 +235,7 @@ export function HeroAndStorySections({
                 onClick={onGetStarted}
                 className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#09090B] transition-all duration-200 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]"
               >
-                <span>Get Started</span>
+                <span>{t('getStarted')}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -241,7 +243,7 @@ export function HeroAndStorySections({
                 onClick={() => jumpToPanel('about')}
                 className="inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-sm font-medium text-zinc-200 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
-                <span>About Us</span>
+                <span>{t('aboutUs')}</span>
                 <ChevronDown className="h-4 w-4 text-zinc-400" />
               </button>
             </div>
@@ -268,7 +270,7 @@ export function HeroAndStorySections({
           onClick={() => jumpToPanel('about')}
           className="absolute bottom-6 right-5 hidden items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:text-white sm:right-8 lg:right-12 md:inline-flex"
         >
-          <span>Scroll to explore</span>
+          <span>{t('scrollToExplore')}</span>
           <ChevronDown className="h-3.5 w-3.5" />
         </button>
       </section>
@@ -299,7 +301,7 @@ export function HeroAndStorySections({
                         : 'text-zinc-400 hover:text-zinc-200'
                     }`}
                   >
-                    About Us
+                    {t('aboutUs')}
                   </button>
                   <button
                     type="button"
@@ -312,7 +314,7 @@ export function HeroAndStorySections({
                         : 'text-zinc-400 hover:text-zinc-200'
                     }`}
                   >
-                    Our Vision
+                    {t('ourVision')}
                   </button>
                 </div>
 
@@ -334,7 +336,7 @@ export function HeroAndStorySections({
                   }}
                 >
                   <h2 className="font-display text-3xl font-semibold tracking-tight text-white [text-wrap:balance]">
-                    Built for operators who outgrew generic courses.
+                    {t('aboutHeading')}
                   </h2>
                   <p className="mt-4 text-[15px] leading-relaxed text-zinc-300">
                     +masterclass brings together engineering leaders, design directors, founders,
@@ -372,7 +374,7 @@ export function HeroAndStorySections({
                   }}
                 >
                   <h2 className="font-display text-3xl font-semibold tracking-tight text-white [text-wrap:balance]">
-                    Closing the gap between the summit stage and Monday morning.
+                    {t('visionHeading')}
                   </h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-zinc-300">
                     Our vision is a living curriculum where practical breakthroughs become
@@ -420,7 +422,7 @@ export function HeroAndStorySections({
                     onClick={onExploreCourses}
                     className="mt-7 inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-amber-400 transition-colors hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                   >
-                    <span>Explore full catalog</span>
+                    <span>{t('exploreCatalog')}</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
@@ -440,7 +442,7 @@ export function HeroAndStorySections({
         {/* Mobile / Tablet stacked glassmorphism panels for zero-latency readability */}
         <div className="space-y-6 px-5 pb-20 sm:px-8 lg:hidden">
           <div className="rounded-2xl border border-white/12 bg-[#0B0B0E]/78 p-6 backdrop-blur-2xl sm:p-8">
-            <p className="text-xs font-medium text-amber-400">01 · About Us</p>
+            <p className="text-xs font-medium text-amber-400">01 · {t('aboutUs')}</p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white">
               Built for operators who outgrew generic courses.
             </h2>
@@ -466,7 +468,7 @@ export function HeroAndStorySections({
           </div>
 
           <div className="rounded-2xl border border-white/12 bg-[#0B0B0E]/78 p-6 backdrop-blur-2xl sm:p-8">
-            <p className="text-xs font-medium text-amber-400">02 · Our Vision</p>
+            <p className="text-xs font-medium text-amber-400">02 · {t('ourVision')}</p>
             <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white">
               Closing the gap between the summit stage and Monday morning.
             </h2>

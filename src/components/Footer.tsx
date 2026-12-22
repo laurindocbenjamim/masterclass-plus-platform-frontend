@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check } from 'lucide-react';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
 import { validateEmail } from '../utils/security';
+import { useLanguage } from '../context/LanguageContext';
 
 interface FooterProps {
   onOpenContact: () => void;
@@ -10,6 +11,7 @@ interface FooterProps {
 }
 
 export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [errorText, setErrorText] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
@@ -44,8 +46,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               <span>masterclass</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
-              Summit-grade courses led by active engineers, designers, founders, and executive
-              operators.
+              {t('footerTagline')}
             </p>
             <div className="mt-6 flex items-center gap-2.5">
               {SOCIAL_LINKS.map((item) => (
@@ -63,26 +64,26 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
           {/* Quick Links: Platform */}
           <div>
-            <h3 className="text-sm font-medium text-white">Platform</h3>
+            <h3 className="text-sm font-medium text-white">{t('footerPlatform')}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
               <li>
                 <Link to="/courses" className="transition-colors hover:text-white">
-                  All Courses
+                  {t('allCourses')}
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard" className="transition-colors hover:text-white">
-                  Course Dashboard
+                <Link to="/my-learning" className="transition-colors hover:text-white">
+                  {t('myLearning')}
                 </Link>
               </li>
               <li>
                 <Link to="/login" className="transition-colors hover:text-white">
-                  Login
+                  {t('login')}
                 </Link>
               </li>
               <li>
                 <Link to="/register" className="transition-colors hover:text-white">
-                  Register
+                  {t('register')}
                 </Link>
               </li>
             </ul>
@@ -90,7 +91,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
           {/* Quick Links: Community */}
           <div>
-            <h3 className="text-sm font-medium text-white">Resources</h3>
+            <h3 className="text-sm font-medium text-white">{t('footerResources')}</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-zinc-400">
               <li>
                 <button
@@ -98,7 +99,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   onClick={onOpenSearch}
                   className="transition-colors hover:text-white"
                 >
-                  Search Catalog
+                  {t('footerSearchCatalog')}
                 </button>
               </li>
               <li>
@@ -107,12 +108,12 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   onClick={onOpenContact}
                   className="transition-colors hover:text-white"
                 >
-                  Contact Us
+                  {t('footerContactUs')}
                 </button>
               </li>
               <li>
                 <Link to="/sitemap" className="transition-colors hover:text-white">
-                  Sitemap
+                  {t('footerSitemap')}
                 </Link>
               </li>
               <li>
@@ -130,9 +131,9 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
           {/* Newsletter Signup */}
           <div>
-            <h3 className="text-sm font-medium text-white">Newsletter</h3>
+            <h3 className="text-sm font-medium text-white">{t('footerNewsletter')}</h3>
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">
-              Monthly briefings when new summit series and executive workshops go live.
+              {t('footerNewsletterDesc')}
             </p>
             <form onSubmit={handleSubscribe} noValidate className="mt-5">
               <div className="flex items-center gap-2 rounded-full border border-white/12 bg-[#111114] p-1.5 pl-4 focus-within:border-amber-400">
@@ -151,7 +152,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                       setErrorText('');
                     }
                   }}
-                  placeholder="Enter your email"
+                  placeholder={t('footerEmailPlaceholder')}
                   className="w-full min-w-0 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
                 />
                 <button
@@ -171,7 +172,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               )}
               {status === 'subscribed' && (
                 <p className="mt-2 pl-2 text-xs text-amber-400">
-                  Subscribed. Welcome to +masterclass briefings.
+                  {t('footerSubscribed')}
                 </p>
               )}
             </form>
@@ -180,17 +181,17 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
         {/* Bottom Copyright Row */}
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} +masterclass · kemetizlab. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} +masterclass · kemetizlab. {t('footerRights')}</p>
           <div className="flex items-center gap-6">
             <Link to="/sitemap" className="transition-colors hover:text-zinc-300">
-              Sitemap
+              {t('footerSitemap')}
             </Link>
             <button
               type="button"
               onClick={onOpenContact}
               className="transition-colors hover:text-zinc-300"
             >
-              Enterprise Inquiries
+              {t('footerEnterprise')}
             </button>
           </div>
         </div>
