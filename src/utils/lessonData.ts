@@ -6,7 +6,8 @@ export type LessonItemKind =
   | 'practice'
   | 'graded'
   | 'lab'
-  | 'peer';
+  | 'peer'
+  | 'text';
 
 export interface ModuleLessonItem {
   id: string;
@@ -67,6 +68,55 @@ export interface LabDetails {
   sampleOutput: string;
 }
 
+export interface OrderingActionCard {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export type SignalWaveform = 'steady' | 'dips' | 'nodata' | 'intermittent';
+
+export interface PatternMatchItem {
+  letter: 'A' | 'B' | 'C' | 'D';
+  title: string;
+  subtitle: string;
+  waveform: SignalWaveform;
+  accentHex: string;
+  meaningId: string;
+}
+
+export interface PatternMeaningOption {
+  id: string;
+  label: string;
+}
+
+export interface InteractiveTextLessonData {
+  eyebrow: string;
+  coachLineOrder: string;
+  coachLineMatch: string;
+  scenario: {
+    speaker: string;
+    role: string;
+    quote: string;
+  };
+  orderStep: {
+    title: string;
+    prompt: string;
+    initialCards: OrderingActionCard[];
+    correctOrderIds: string[];
+    explanation: string;
+  };
+  matchStep: {
+    title: string;
+    prompt: string;
+    graphColumnTitle: string;
+    meaningColumnTitle: string;
+    patterns: PatternMatchItem[];
+    meanings: PatternMeaningOption[];
+    explanation: string;
+  };
+}
+
 export interface LessonProgressSeed {
   completed: Record<string, boolean>;
   grades: Record<string, number | 'pending'>;
@@ -100,10 +150,10 @@ export function buildModuleGroups(
         },
         {
           id: `${base}-l3`,
-          title: `Key Patterns & Architecture Trade-offs`,
-          kind: 'video',
+          title: 'Interactive Check: Triage & Signal Reading',
+          kind: 'text',
           durationMin: 6,
-          durationSec: 368,
+          durationSec: 22,
         },
         {
           id: `${base}-l4`,
@@ -148,10 +198,10 @@ export function buildModuleGroups(
         },
         {
           id: `${base}-l9`,
-          title: 'Viewpoints: Quality & Production Standards',
-          kind: 'video',
+          title: 'Diagnostic Walkthrough: Live Signal Patterns',
+          kind: 'text',
           durationMin: 6,
-          durationSec: 375,
+          durationSec: 20,
         },
         {
           id: `${base}-l10`,
@@ -523,6 +573,174 @@ export function buildLabData(
     ],
     starterCode: `// ${partner} — ${category} Scenario Check\nconst scenario = {\n  module: "${moduleTitle}",\n  baselineTarget: 0.94,\n  guardrailLatencyMs: 250,\n  ownerAligned: true,\n};\n\nevaluateScenario(scenario);`,
     sampleOutput: `CHECK PASS  • Target attainment: 96.2% (above 94.0% baseline)\nCHECK PASS  • Guardrail latency: 184 ms (< 250 ms limit)\nCHECK PASS  • Stakeholder ownership confirmed\nStatus: Ready for module wrap-up`,
+  };
+}
+
+export function buildInteractiveTextLessonData(
+  moduleTitle: string,
+  category: string
+): InteractiveTextLessonData {
+  const isTechOrData = category === 'Data & AI' || category === 'Tech';
+  return {
+    eyebrow: isTechOrData ? 'TROUBLESHOOTING' : 'SCENARIO WORKFLOW',
+    coachLineOrder: isTechOrData
+      ? 'Question 1 of 2. Sequence the triage flow. Sarah says orders stopped flowing during peak traffic. Drag the action cards or use the arrows to put all five steps in operational order.'
+      : 'Question 1 of 2. Sequence the executive response. Stakeholders flagged a sudden drop in launch readiness. Drag the cards or use the arrows to order all five actions.',
+    coachLineMatch: isTechOrData
+      ? 'Question 2 of 2. Read the signal graph. The telemetry panel tracks the last 14 days of heartbeat pings. Select a pattern on the left, then select its matching diagnosis on the right.'
+      : 'Question 2 of 2. Read the KPI pulse graph. Compare four recurring metric trajectories over the last 2 weeks. Select a pattern on the left, then match it to its meaning.',
+    scenario: isTechOrData
+      ? {
+          speaker: 'SARAH · OPERATIONS PARTNER',
+          role: 'Peak Hour Escalation',
+          quote:
+            '"It is peak traffic hour and live updates have completely stopped coming through! Your platform appears frozen!"',
+        }
+      : {
+          speaker: 'MARIA · REGIONAL DIRECTOR',
+          role: 'Quarterly Review',
+          quote:
+            '"Adoption stalled right after our rollout milestone and teams are asking which priority comes first today!"',
+        },
+    orderStep: {
+      title: isTechOrData ? 'Fly the plane' : 'Stabilize the rollout',
+      prompt: isTechOrData
+        ? `Sarah thinks the system crashed during "${moduleTitle}". Put the five actions in the order you work through them on her contact.`
+        : `Your director escalated a blocker inside "${moduleTitle}". Put the five response steps in the exact order you execute them.`,
+      initialCards: isTechOrData
+        ? [
+            {
+              id: 'fix',
+              title: 'Implement the correct fix',
+              description:
+                'Correct the root issue, or trigger the formal escalation route if it cannot be restored live.',
+            },
+            {
+              id: 'pieces',
+              title: 'Identify the moving pieces',
+              description:
+                'Check hardware, network health, and software versions, and classify the symptom.',
+            },
+            {
+              id: 'continuity',
+              title: 'Ensure ongoing continuity',
+              description:
+                'Explain how to avoid recurrence, and move operations to the fallback route if needed.',
+            },
+            {
+              id: 'record',
+              title: 'Leave an actionable record',
+              description:
+                'Log what was tested, which runbooks you applied, and what was agreed with the partner.',
+            },
+            {
+              id: 'funnel',
+              title: 'Apply the questioning funnel',
+              description:
+                'Test step by step: if check A passes, move to check B, and isolate the underlying cause.',
+            },
+          ]
+        : [
+            {
+              id: 'fix',
+              title: 'Execute the targeted correction',
+              description:
+                'Ship the prioritized adjustment or escalate executive trade-offs immediately.',
+            },
+            {
+              id: 'pieces',
+              title: 'Map the affected stakeholders',
+              description:
+                'Confirm owners, active constraints, and baseline metrics before intervening.',
+            },
+            {
+              id: 'continuity',
+              title: 'Safeguard team continuity',
+              description:
+                'Establish interim guardrails so customer workflows remain uninterrupted.',
+            },
+            {
+              id: 'record',
+              title: 'Publish an actionable memo',
+              description:
+                'Document assumptions tested, decisions agreed, and follow-up review dates.',
+            },
+            {
+              id: 'funnel',
+              title: 'Narrow the root cause',
+              description:
+                'Validate hypotheses sequentially to separate symptoms from structural gaps.',
+            },
+          ],
+      correctOrderIds: ['pieces', 'funnel', 'fix', 'continuity', 'record'],
+      explanation:
+        'Start by identifying the moving pieces, narrow down with the questioning funnel, implement the correct fix, ensure ongoing continuity, and close with an actionable record.',
+    },
+    matchStep: {
+      title: isTechOrData ? 'Read the ping graph' : 'Read the pulse graph',
+      prompt: isTechOrData
+        ? 'In Telemetry › Node Health, the ping graph shows the last 2 weeks of connection status. Match each pattern to what it means.'
+        : 'In Workspace › Health Tracker, the pulse graph shows the last 2 weeks of signal cadence. Match each pattern to its diagnosis.',
+      graphColumnTitle: isTechOrData
+        ? 'PING GRAPH · NODE › TELEMETRY'
+        : 'PULSE GRAPH · WORKSPACE › HEALTH',
+      meaningColumnTitle: 'WHAT IT MEANS',
+      patterns: [
+        {
+          letter: 'A',
+          title: 'Pattern A',
+          subtitle: 'Last 2 weeks',
+          waveform: 'steady',
+          accentHex: '#38BDF8',
+          meaningId: 'online',
+        },
+        {
+          letter: 'B',
+          title: 'Pattern B',
+          subtitle: 'Last 2 weeks',
+          waveform: 'dips',
+          accentHex: '#F59E0B',
+          meaningId: 'missed',
+        },
+        {
+          letter: 'C',
+          title: 'Pattern C',
+          subtitle: 'Last 2 weeks',
+          waveform: 'nodata',
+          accentHex: '#34D399',
+          meaningId: 'first-login',
+        },
+        {
+          letter: 'D',
+          title: 'Pattern D',
+          subtitle: 'Last 2 weeks',
+          waveform: 'intermittent',
+          accentHex: '#A78BFA',
+          meaningId: 'offline',
+        },
+      ],
+      meanings: isTechOrData
+        ? [
+            { id: 'offline', label: 'Offline for the full 15-minute window' },
+            { id: 'online', label: 'The node is online and healthy' },
+            { id: 'missed', label: 'A few missed heartbeat pings' },
+            {
+              id: 'first-login',
+              label: 'The partner is connecting this device for the first time',
+            },
+          ]
+        : [
+            { id: 'offline', label: 'No reporting signal for the full cycle' },
+            { id: 'online', label: 'Steady healthy cadence across the sprint' },
+            { id: 'missed', label: 'Brief intermittent dips requiring a check-in' },
+            {
+              id: 'first-login',
+              label: 'Team onboarded to the tracker for the first time',
+            },
+          ],
+      explanation:
+        'A steady line signals healthy uptime (A), sharp brief dips indicate a few missed pings (B), no recorded data reflects first-time activation (C), and broken gaps show extended offline windows (D).',
+    },
   };
 }
 

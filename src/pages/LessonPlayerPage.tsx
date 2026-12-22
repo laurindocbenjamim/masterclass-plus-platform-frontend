@@ -18,9 +18,12 @@ import {
   Headphones,
   HelpCircle,
   Link2,
+  Loader2,
+  Lock,
   Maximize2,
   MessageSquare,
   Minimize2,
+  Unlock,
   PanelLeftOpen,
   Pause,
   PictureInPicture2,
@@ -47,6 +50,7 @@ import { ProfileMenu } from '../components/ProfileMenu';
 import {
   buildAllModuleGroups,
   buildInitialProgress,
+  buildInteractiveTextLessonData,
   buildLabData,
   buildLessonFiles,
   buildPeerReviewData,
@@ -57,6 +61,9 @@ import {
   LessonItemKind,
   ModuleLessonItem,
 } from '../utils/lessonData';
+import { InteractiveTextLesson } from '../components/InteractiveTextLesson';
+import { HighlightedNarrationText } from '../components/HighlightedNarrationText';
+import { useServerNarration } from '../hooks/useServerNarration';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
@@ -314,6 +321,8 @@ export function LessonPlayerPage() {
   const [showQuietPrompt, setShowQuietPrompt] = useState(true);
   const [audioBoostEnabled, setAudioBoostEnabled] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [skipLockEnabled, setSkipLockEnabled] = useState(true);
+  const [maxWatchedMap, setMaxWatchedMap] = useState<Record<string, number>>({});
 
   // Reactions & transcript search & notes
   const [reactionMap, setReactionMap] = useState<Record<string, 'like' | 'dislike' | null>>({});
@@ -376,7 +385,7 @@ export function LessonPlayerPage() {
   // Reset transient state when switching lessons
   useEffect(() => {
     setIsPlaying(false);
-    setCurrentTime(currentLesson.kind === 'reading' ? 5 : 129);
+    setCurrentTime(currentLesson.kind === 'reading' ? 5 : 0);
     setShowSettingsMenu(false);
     setQuizActive(false);
     setShowFeedbackPanel('none');
@@ -400,6 +409,14 @@ export function LessonPlayerPage() {
     currentLesson.durationSec ??
     (currentLesson.kind === 'reading' ? 64 : currentLesson.durationMin * 60);
 
+  const isCurrentCompleted = Boolean(completedIds[currentLesson.id]);
+  const maxWatchedForCurrent = Math.max(
+    maxWatchedMap[currentLesson.id] ?? 0,
+    isCurrentCompleted ? totalDurationSec : 0
+  );
+  const isFirstWatchLocked =
+    currentLesson.kind === 'video' && skipLockEnabled && !isCurrentCompleted;
+
   // Timer progression for video / reading audio narration
   useEffect(() => {
     if (!isPlaying) return;
@@ -416,6 +433,35 @@ export function LessonPlayerPage() {
     }, stepMs);
     return () => window.clearInterval(timer);
   }, [isPlaying, playbackSpeed, totalDurationSec, currentLesson.kind]);
+
+  // Track farthest watched second & auto-mark video complete at >= 99%
+  useEffect(() => {
+    if (currentLesson.kind !== 'video' || totalDurationSec <= 0) return;
+
+    setMaxWatchedMap((prev) => {
+      const existing = prev[currentLesson.id] ?? 0;
+      if (currentTime > existing) {
+        return { ...prev, [currentLesson.id]: currentTime };
+      }
+      return prev;
+    });
+
+    if (currentTime / totalDurationSec >= 0.99 && !completedIds[currentLesson.id]) {
+      setCompletedIds((prev) => ({ ...prev, [currentLesson.id]: true }));
+      setDailyCompletedCount((c) => c + 1);
+      triggerToast(t('videoCompletedToast'));
+    }
+  }, [currentTime, totalDurationSec, currentLesson.id, currentLesson.kind, completedIds, t]);
+
+  const handleVideoSeek = (targetSec: number) => {
+    const clampedTarget = Math.max(0, Math.min(totalDurationSec, targetSec));
+    if (isFirstWatchLocked && clampedTarget > maxWatchedForCurrent + 0.5) {
+      setCurrentTime(maxWatchedForCurrent);
+      triggerToast(t('skipLockedToast'));
+      return;
+    }
+    setCurrentTime(clampedTarget);
+  };
 
   // Keyboard shortcuts (Space, T for theater mode, Escape)
   useEffect(() => {
@@ -520,6 +566,39 @@ export function LessonPlayerPage() {
         record.tools
       ),
     [activeModuleTitle, record.course.category, record.tools]
+  );
+
+  const readingNarrationSegments = useMemo(() => {
+    const countWords = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+    const introOffset = 0;
+    let cursor = countWords(readingContent.intro);
+    const bulletOffsets = readingContent.bullets.map((b) => {
+      const start = cursor;
+      cursor += countWords(b);
+      return start;
+    });
+    const paraOffsets = readingContent.paragraphs.map((p) => {
+      const start = cursor;
+      cursor += countWords(p);
+      return start;
+    });
+    const fullText = [
+      readingContent.intro,
+      ...readingContent.bullets,
+      ...readingContent.paragraphs,
+    ].join(' ');
+    return { introOffset, bulletOffsets, paraOffsets, fullText };
+  }, [readingContent]);
+
+  const readingNarration = useServerNarration({
+    text: readingNarrationSegments.fullText,
+    language: locale,
+    voice: 'Kore',
+  });
+
+  const interactiveTextData = useMemo(
+    () => buildInteractiveTextLessonData(activeModuleTitle, record.course.category),
+    [activeModuleTitle, record.course.category]
   );
 
   const quizQuestions = useMemo(
@@ -657,6 +736,7 @@ export function LessonPlayerPage() {
   const getItemSubtitle = (item: ModuleLessonItem): string => {
     if (item.kind === 'video') return `${t('videoType')} · ${item.durationMin} min`;
     if (item.kind === 'reading') return `${t('readingType')} · ${item.durationMin} min`;
+    if (item.kind === 'text') return `${t('textLessonType')} · ${item.durationMin} min`;
     if (item.kind === 'lab') return `${t('labAppType')} · ${item.durationMin} min`;
     const grade = gradesMap[item.id];
     if (item.kind === 'peer') {
@@ -675,6 +755,7 @@ export function LessonPlayerPage() {
   const getKindBadgeColor = (kind: LessonItemKind) => {
     if (kind === 'video') return 'text-amber-400';
     if (kind === 'reading') return 'text-sky-400';
+    if (kind === 'text') return 'text-amber-300';
     if (kind === 'lab') return 'text-cyan-400';
     return 'text-emerald-400';
   };
@@ -1092,11 +1173,19 @@ export function LessonPlayerPage() {
 
                     {/* Video Bottom Control Bar */}
                     <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#09090B] via-[#09090B]/92 to-transparent px-4 pb-3 pt-7">
-                      {/* Interactive Scrubber */}
+                      {/* Interactive Scrubber with max-watched horizon when skip-locked */}
                       <div className="relative mb-2.5 flex items-center">
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-white/20">
+                        <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/20">
+                          {isFirstWatchLocked && maxWatchedForCurrent > 0 && (
+                            <div
+                              className="absolute inset-y-0 left-0 rounded-full bg-white/30"
+                              style={{
+                                width: `${Math.min(100, Math.round((maxWatchedForCurrent / totalDurationSec) * 100))}%`,
+                              }}
+                            />
+                          )}
                           <div
-                            className="h-full rounded-full bg-amber-400 transition-all"
+                            className="relative h-full rounded-full bg-amber-400 transition-all"
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
@@ -1105,9 +1194,11 @@ export function LessonPlayerPage() {
                           min={0}
                           max={totalDurationSec}
                           value={currentTime}
-                          onChange={(e) => setCurrentTime(Number(e.target.value))}
+                          onChange={(e) => handleVideoSeek(Number(e.target.value))}
                           aria-label="Seek video progress"
-                          className="absolute inset-0 h-4 w-full cursor-pointer opacity-0"
+                          className={`absolute inset-0 h-4 w-full opacity-0 ${
+                            isFirstWatchLocked ? 'cursor-not-allowed' : 'cursor-pointer'
+                          }`}
                         />
                       </div>
 
@@ -1139,7 +1230,7 @@ export function LessonPlayerPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setCurrentTime((tSec) => Math.max(0, tSec - 10))}
+                            onClick={() => handleVideoSeek(currentTime - 10)}
                             aria-label="Rewind 10 seconds"
                             className="rounded-lg p-1.5 hover:bg-white/10 hover:text-amber-400"
                           >
@@ -1150,17 +1241,69 @@ export function LessonPlayerPage() {
                           </span>
                           <button
                             type="button"
-                            onClick={() =>
-                              setCurrentTime((tSec) => Math.min(totalDurationSec, tSec + 10))
-                            }
+                            onClick={() => handleVideoSeek(currentTime + 10)}
                             aria-label="Forward 10 seconds"
-                            className="rounded-lg p-1.5 hover:bg-white/10 hover:text-amber-400"
+                            title={
+                              isFirstWatchLocked && currentTime >= maxWatchedForCurrent
+                                ? t('skipLockedToast')
+                                : 'Forward 10 seconds'
+                            }
+                            className={`rounded-lg p-1.5 transition-colors ${
+                              isFirstWatchLocked && currentTime >= maxWatchedForCurrent
+                                ? 'cursor-not-allowed text-zinc-600 hover:bg-white/5'
+                                : 'hover:bg-white/10 hover:text-amber-400'
+                            }`}
                           >
                             <RotateCw className="h-4 w-4" />
                           </button>
+                          <span
+                            className={`hidden font-mono text-[10px] tabular-nums sm:inline-block ${
+                              isCurrentCompleted ? 'text-emerald-400' : 'text-zinc-500'
+                            }`}
+                          >
+                            {progressPct}%
+                          </span>
                         </div>
 
                         <div className="relative flex items-center gap-1.5 sm:gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSkipLockEnabled((prev) => {
+                                const next = !prev;
+                                triggerToast(
+                                  next ? t('skipLockedLabel') : t('skipUnlockedLabel')
+                                );
+                                return next;
+                              });
+                            }}
+                            title={
+                              isFirstWatchLocked
+                                ? t('skipLockedTooltip')
+                                : t('skipUnlockedTooltip')
+                            }
+                            aria-label={
+                              isFirstWatchLocked
+                                ? t('skipLockedTooltip')
+                                : t('skipUnlockedTooltip')
+                            }
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                              isFirstWatchLocked
+                                ? 'border-amber-400/40 bg-amber-400/12 text-amber-300 hover:bg-amber-400/20'
+                                : 'border-white/10 bg-white/[0.04] text-zinc-400 hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {isFirstWatchLocked ? (
+                              <Lock className="h-3.5 w-3.5" />
+                            ) : (
+                              <Unlock className="h-3.5 w-3.5" />
+                            )}
+                            <span className="hidden lg:inline">
+                              {isFirstWatchLocked
+                                ? t('skipLockedLabel')
+                                : t('skipUnlockedLabel')}
+                            </span>
+                          </button>
                           <button
                             type="button"
                             onClick={cycleSpeed}
@@ -1311,21 +1454,46 @@ export function LessonPlayerPage() {
               {/* ============================================= */}
               {/* 2. SUMMARY / READING VIEW (Screenshot 3)      */}
               {/* ============================================= */}
+              {currentLesson.kind === 'text' && (
+                <InteractiveTextLesson
+                  lessonTitle={currentLesson.title}
+                  moduleTitle={activeModuleTitle}
+                  instructorName={record.course.instructor}
+                  instructorPhotoUrl={facultyExperts[0]?.photoUrl}
+                  data={interactiveTextData}
+                  onCompleteLesson={() => {
+                    if (!completedIds[currentLesson.id]) {
+                      setDailyCompletedCount((c) => c + 1);
+                    }
+                    setCompletedIds((prev) => ({
+                      ...prev,
+                      [currentLesson.id]: true,
+                    }));
+                    triggerToast(`${currentLesson.title}: ${t('completedStatus')}`);
+                    handleGoNext();
+                  }}
+                  onNotify={triggerToast}
+                />
+              )}
+
               {currentLesson.kind === 'reading' && (
                 <article className="mx-auto max-w-[780px] rounded-2xl border border-white/[0.08] bg-[#111114] p-6 sm:p-10">
                   <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                     {currentLesson.title}
                   </h1>
 
-                  {/* Compact Audio Narration Bar matching reference screenshot */}
+                  {/* Server-Powered Audio Narration Bar with live word highlighting */}
                   <div className="mt-7 flex items-center gap-3 rounded-2xl border border-amber-400/40 bg-[#0D0D12] px-4 py-3 sm:gap-4 sm:px-5">
                     <button
                       type="button"
-                      onClick={() => setIsPlaying((prev) => !prev)}
-                      aria-label={isPlaying ? 'Pause narration' : 'Play narration'}
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-[#16161C] text-white transition-colors hover:border-amber-400/60 hover:text-amber-400"
+                      disabled={readingNarration.isLoading}
+                      onClick={readingNarration.togglePlay}
+                      aria-label={readingNarration.isPlaying ? 'Pause narration' : 'Play narration'}
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-[#16161C] text-white transition-colors hover:border-amber-400/60 hover:text-amber-400 disabled:opacity-70"
                     >
-                      {isPlaying ? (
+                      {readingNarration.isLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-amber-400" />
+                      ) : readingNarration.isPlaying ? (
                         <Pause className="h-4 w-4" />
                       ) : (
                         <Play className="ml-0.5 h-4 w-4 fill-current" />
@@ -1333,22 +1501,33 @@ export function LessonPlayerPage() {
                     </button>
 
                     <span className="shrink-0 font-mono text-xs text-zinc-300 tabular-nums">
-                      {formatTimeSec(currentTime)} / {formatTimeSec(totalDurationSec)}
+                      {formatTimeSec(readingNarration.currentTime)} /{' '}
+                      {formatTimeSec(readingNarration.duration || totalDurationSec)}
                     </span>
 
                     <div className="relative flex flex-1 items-center">
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                         <div
                           className="h-full rounded-full bg-amber-400 transition-all"
-                          style={{ width: `${progressPct}%` }}
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              Math.round(
+                                (readingNarration.currentTime /
+                                  Math.max(1, readingNarration.duration || totalDurationSec)) *
+                                  100
+                              )
+                            )}%`,
+                          }}
                         />
                       </div>
                       <input
                         type="range"
                         min={0}
-                        max={totalDurationSec}
-                        value={currentTime}
-                        onChange={(e) => setCurrentTime(Number(e.target.value))}
+                        max={readingNarration.duration || totalDurationSec}
+                        step={0.1}
+                        value={readingNarration.currentTime}
+                        onChange={(e) => readingNarration.seek(Number(e.target.value))}
                         aria-label={t('audioNarration')}
                         className="absolute inset-0 h-5 w-full cursor-pointer opacity-0"
                       />
@@ -1356,18 +1535,18 @@ export function LessonPlayerPage() {
 
                     <button
                       type="button"
-                      onClick={cycleSpeed}
+                      onClick={readingNarration.cycleSpeed}
                       className="shrink-0 rounded-md px-1.5 py-1 font-mono text-xs font-semibold text-zinc-200 hover:text-amber-400"
                     >
-                      {playbackSpeed}x
+                      {readingNarration.playbackSpeed}x
                     </button>
                     <button
                       type="button"
-                      onClick={() => setMuted((prev) => !prev)}
-                      aria-label={muted ? 'Unmute' : 'Mute'}
+                      onClick={readingNarration.toggleMute}
+                      aria-label={readingNarration.muted ? 'Unmute' : 'Mute'}
                       className="shrink-0 text-zinc-300 hover:text-amber-400"
                     >
-                      {muted ? (
+                      {readingNarration.muted ? (
                         <VolumeX className="h-4 w-4 text-rose-400" />
                       ) : (
                         <Volume2 className="h-4 w-4" />
@@ -1375,7 +1554,11 @@ export function LessonPlayerPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => triggerToast(`${t('audioNarration')}: ${playbackSpeed}x studio voice.`)}
+                      onClick={() =>
+                        triggerToast(
+                          `${t('audioNarration')}: ${readingNarration.playbackSpeed}x server voice.`
+                        )
+                      }
                       aria-label="Audio settings"
                       className="hidden shrink-0 text-zinc-400 hover:text-white sm:inline-flex"
                     >
@@ -1383,18 +1566,50 @@ export function LessonPlayerPage() {
                     </button>
                   </div>
 
-                  {/* Reading Body Prose */}
-                  <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-zinc-200">
+                  {readingNarration.error && (
+                    <p className="mt-3 text-xs text-rose-400">{readingNarration.error}</p>
+                  )}
+
+                  {/* Reading Body Prose with real-time word-by-word highlight */}
+                  <div className="mt-8 space-y-5 text-[15px] leading-relaxed text-zinc-300">
                     <p className="font-medium text-white">{t('inThisLesson')}</p>
-                    <p className="text-zinc-300">{readingContent.intro}</p>
-                    <ul className="list-disc space-y-3 pl-6 text-zinc-200 marker:text-amber-400">
-                      {readingContent.bullets.map((bullet) => (
-                        <li key={bullet}>{bullet}</li>
+                    <p>
+                      <HighlightedNarrationText
+                        text={readingContent.intro}
+                        startOffset={readingNarrationSegments.introOffset}
+                        activeWordIndex={readingNarration.activeWordIndex}
+                        isActivePlayback={
+                          readingNarration.isPlaying || readingNarration.currentTime > 0
+                        }
+                        onWordClick={readingNarration.seekToWord}
+                      />
+                    </p>
+                    <ul className="list-disc space-y-3 pl-6 text-zinc-300 marker:text-amber-400">
+                      {readingContent.bullets.map((bullet, bIdx) => (
+                        <li key={bullet}>
+                          <HighlightedNarrationText
+                            text={bullet}
+                            startOffset={readingNarrationSegments.bulletOffsets[bIdx]}
+                            activeWordIndex={readingNarration.activeWordIndex}
+                            isActivePlayback={
+                              readingNarration.isPlaying || readingNarration.currentTime > 0
+                            }
+                            onWordClick={readingNarration.seekToWord}
+                          />
+                        </li>
                       ))}
                     </ul>
-                    {readingContent.paragraphs.map((para) => (
-                      <p key={para} className="text-zinc-300">
-                        {para}
+                    {readingContent.paragraphs.map((para, pIdx) => (
+                      <p key={para}>
+                        <HighlightedNarrationText
+                          text={para}
+                          startOffset={readingNarrationSegments.paraOffsets[pIdx]}
+                          activeWordIndex={readingNarration.activeWordIndex}
+                          isActivePlayback={
+                            readingNarration.isPlaying || readingNarration.currentTime > 0
+                          }
+                          onWordClick={readingNarration.seekToWord}
+                        />
                       </p>
                     ))}
                   </div>
@@ -2128,22 +2343,26 @@ export function LessonPlayerPage() {
                       </div>
 
                       <div className="mt-6 flex flex-wrap items-center gap-3">
-                        <button
-                          type="button"
-                          disabled={!labAgreed}
-                          onClick={() => {
-                            setLabSandboxOpen(true);
-                            triggerToast(t('labLaunchedToast'));
-                          }}
-                          className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
-                            labAgreed
-                              ? 'bg-white text-[#09090B] hover:bg-amber-400'
-                              : 'cursor-not-allowed border border-white/10 bg-white/[0.08] text-zinc-500'
-                          }`}
-                        >
-                          <span>{t('launchAppBtn')}</span>
-                          <ExternalLink className="h-4 w-4" />
-                        </button>
+                        {labAgreed ? (
+                          <a
+                            href={`/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${currentLesson.id}/lab`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
+                          >
+                            <span>{t('launchAppBtn')}</span>
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg border border-white/10 bg-white/[0.08] px-5 py-2.5 text-sm font-semibold text-zinc-500"
+                          >
+                            <span>{t('launchAppBtn')}</span>
+                            <ExternalLink className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -2277,7 +2496,7 @@ export function LessonPlayerPage() {
                               key={cue.id}
                               type="button"
                               onClick={() => {
-                                setCurrentTime(cue.timeSec);
+                                handleVideoSeek(cue.timeSec);
                                 setIsPlaying(true);
                               }}
                               className={`block w-full rounded-lg border p-3 text-left text-xs leading-relaxed transition-colors ${
@@ -2505,7 +2724,7 @@ export function LessonPlayerPage() {
                       key={cue.id}
                       type="button"
                       onClick={() => {
-                        setCurrentTime(cue.timeSec);
+                        handleVideoSeek(cue.timeSec);
                         setIsPlaying(true);
                         setRightRailTab(null);
                       }}

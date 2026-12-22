@@ -10,6 +10,7 @@ import { CourseDetailPage } from './pages/CourseDetailPage';
 import { IndividualCoursePage } from './pages/IndividualCoursePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LessonPlayerPage } from './pages/LessonPlayerPage';
+import { LabWorkspacePage } from './pages/LabWorkspacePage';
 import { MyLearningPage } from './pages/MyLearningPage';
 import { SitemapPage } from './pages/SitemapPage';
 
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/:courseId" element={<DashboardPage />} />
           <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
+          <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
           <Route path="/sitemap" element={<SitemapPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

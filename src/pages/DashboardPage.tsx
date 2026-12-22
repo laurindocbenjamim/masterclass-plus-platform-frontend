@@ -15,6 +15,7 @@ import {
   FlaskConical,
   Globe,
   HelpCircle,
+  ListChecks,
   MessageSquare,
   Play,
   PlayCircle,
@@ -313,6 +314,9 @@ export function DashboardPage() {
     if (item.kind === 'reading') {
       return <BookOpen className="h-4.5 w-4.5 shrink-0 text-sky-400" />;
     }
+    if (item.kind === 'text') {
+      return <ListChecks className="h-4.5 w-4.5 shrink-0 text-amber-300" />;
+    }
     if (item.kind === 'lab') {
       return <FlaskConical className="h-4.5 w-4.5 shrink-0 text-cyan-400" />;
     }
@@ -325,6 +329,7 @@ export function DashboardPage() {
   const getKindLabel = (kind: LessonItemKind) => {
     if (kind === 'video') return t('videoType');
     if (kind === 'reading') return t('readingType');
+    if (kind === 'text') return t('textLessonType');
     if (kind === 'practice') return t('practiceQuizType');
     if (kind === 'lab') return t('labAppType');
     if (kind === 'peer') return t('peerGradedAssignment');
@@ -814,6 +819,7 @@ export function DashboardPage() {
                                             <span>{getKindLabel(item.kind)}</span>
                                             {item.kind === 'video' ||
                                             item.kind === 'reading' ||
+                                            item.kind === 'text' ||
                                             item.kind === 'lab' ? (
                                               <span>· {item.durationMin} min</span>
                                             ) : (
