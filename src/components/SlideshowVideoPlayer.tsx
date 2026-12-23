@@ -1,23 +1,49 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
+  BarChart3,
+  Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
+  Cog,
+  Compass,
+  FileSpreadsheet,
+  FileText,
+  Filter,
+  Handshake,
+  Landmark,
+  Layers,
+  Leaf,
+  Lightbulb,
   Loader2,
   Lock,
   Maximize2,
+  Megaphone,
   Minimize2,
   Pause,
   Play,
   RectangleHorizontal,
+  RefreshCw,
   RotateCcw,
   RotateCw,
+  Scale,
   Settings,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  TrendingUp,
   Unlock,
+  Users,
   Volume2,
   VolumeX,
-  AlertCircle,
 } from 'lucide-react';
+import heroArt from '../assets/images/business_plan_hero_1798029423055.jpg';
+import blueprintArt from '../assets/images/business_blueprint_concept_1798029422036.jpg';
+import stakeholdersArt from '../assets/images/stakeholders_matrix_1798029422500.jpg';
+import executionArt from '../assets/images/execution_finance_1798029424026.jpg';
+import assignmentArt from '../assets/images/assignment_checklist_1798029423257.jpg';
 import type { BusinessPlanIntroSlide } from '../data/businessPlanIntroSlides';
 import type { WordTiming } from '../hooks/useServerNarration';
 import { formatTimeSec } from '../utils/lessonData';
@@ -546,7 +572,7 @@ export function SlideshowVideoPlayer({
   const renderSlideBody = (slide: BusinessPlanIntroSlide) => {
     if (slide.layout === 'title') {
       return (
-        <div className="flex h-full flex-col justify-between bg-white px-7 py-8 sm:px-14 sm:py-12">
+        <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-10">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0B87A6] sm:text-xs">
               {slide.sectionLabel} · {courseTitle}
@@ -555,16 +581,26 @@ export function SlideshowVideoPlayer({
               +MASTERCLASS
             </span>
           </div>
-          <div className="my-auto max-w-3xl">
-            <div className="mb-4 h-1 w-16 rounded-full bg-[#0B87A6]" />
-            <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-[#0B1220] sm:text-4xl md:text-[42px]">
-              {slide.title}
-            </h2>
-            {slide.accentNote && (
-              <p className="mt-3 text-sm font-medium text-[#334155] sm:text-base md:text-lg">
-                {slide.accentNote}
-              </p>
-            )}
+          <div className="my-auto grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
+            <div className="sm:col-span-7">
+              <div className="mb-3 h-1 w-16 rounded-full bg-[#0B87A6]" />
+              <h2 className="font-display text-2xl font-bold leading-tight tracking-tight text-[#0B1220] sm:text-4xl md:text-[40px]">
+                {slide.title}
+              </h2>
+              {slide.accentNote && (
+                <p className="mt-3 text-sm font-medium text-[#334155] sm:text-base">
+                  {slide.accentNote}
+                </p>
+              )}
+            </div>
+            <div className="hidden justify-end sm:col-span-5 sm:flex">
+              <img
+                src={heroArt}
+                alt="Strategic business plan blueprint turning into growth roadmap"
+                referrerPolicy="no-referrer"
+                className="max-h-[220px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[260px]"
+              />
+            </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-[11px] text-slate-500 sm:text-xs">
             <span className="font-medium text-slate-700">{instructorName}</span>
@@ -575,6 +611,7 @@ export function SlideshowVideoPlayer({
     }
 
     if (slide.layout === 'index') {
+      const indexIcons = [Compass, Target, Layers, FileSpreadsheet, Lightbulb, ClipboardCheck];
       return (
         <div className="grid h-full grid-cols-1 items-center gap-6 bg-white px-7 py-8 sm:grid-cols-12 sm:px-12 sm:py-10">
           {/* Left teal headline + accent bar matching user screenshot */}
@@ -584,36 +621,43 @@ export function SlideshowVideoPlayer({
             </h2>
             <div className="mt-4 -ml-7 h-1.5 w-36 rounded-r-full bg-[#0B87A6] sm:-ml-12 sm:w-52" />
           </div>
-          {/* Right numbered bold list */}
-          <ol className="space-y-2.5 sm:col-span-7 sm:space-y-3.5">
-            {(slide.indexItems ?? []).map((item, idx) => (
-              <li key={item}>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const jumpMap = [2, 3, 5, 7, 8, 9];
-                    goToSlide(jumpMap[idx] ?? idx + 2, true);
-                  }}
-                  className="group flex w-full items-start gap-3 text-left transition-colors hover:text-[#0B87A6]"
-                >
-                  <span className="font-display text-sm font-bold text-[#0B1220] tabular-nums group-hover:text-[#0B87A6] sm:text-base md:text-lg">
-                    {idx + 1}.
-                  </span>
-                  <span className="font-display text-sm font-bold leading-snug text-[#0B1220] group-hover:text-[#0B87A6] sm:text-base md:text-lg">
-                    {item}
-                  </span>
-                </button>
-              </li>
-            ))}
+          {/* Right numbered bold list with crisp teal icons */}
+          <ol className="space-y-2 sm:col-span-7 sm:space-y-3">
+            {(slide.indexItems ?? []).map((item, idx) => {
+              const Icon = indexIcons[idx] ?? FileText;
+              return (
+                <li key={item}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const jumpMap = [2, 3, 5, 7, 8, 9];
+                      goToSlide(jumpMap[idx] ?? idx + 2, true);
+                    }}
+                    className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-[#0B87A6]/6"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0B87A6]/10 text-[#0B87A6] transition-colors group-hover:bg-[#0B87A6] group-hover:text-white">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="font-display text-sm font-bold text-[#0B1220] tabular-nums group-hover:text-[#0B87A6] sm:text-base">
+                      {idx + 1}.
+                    </span>
+                    <span className="font-display text-sm font-bold leading-snug text-[#0B1220] group-hover:text-[#0B87A6] sm:text-base md:text-lg">
+                      {item}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </div>
       );
     }
 
     if (slide.layout === 'concept') {
+      const conceptIcons = [Compass, RefreshCw, Users, Filter];
       return (
-        <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
+        <div className="flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0B87A6]">
               {slide.sectionLabel}
@@ -623,25 +667,43 @@ export function SlideshowVideoPlayer({
             </h2>
             <div className="mt-2 h-1 w-20 rounded-full bg-[#0B87A6]" />
             {slide.subtitle && (
-              <p className="mt-2.5 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
+              <p className="mt-2 max-w-3xl text-xs leading-relaxed text-slate-600 sm:text-sm">
                 {slide.subtitle}
               </p>
             )}
           </div>
-          <div className="my-auto grid grid-cols-1 gap-2.5 py-3 sm:grid-cols-2 sm:gap-3.5">
-            {(slide.bulletItems ?? []).map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 sm:p-4"
-              >
-                <p className="font-display text-xs font-bold text-[#0B87A6] sm:text-sm">
-                  {item.label}
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-slate-700 sm:text-xs">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
+          <div className="my-auto grid grid-cols-1 items-center gap-4 py-2 sm:grid-cols-12">
+            <div className="grid grid-cols-1 gap-2.5 sm:col-span-7 sm:grid-cols-2">
+              {(slide.bulletItems ?? []).map((item, idx) => {
+                const Icon = conceptIcons[idx] ?? Compass;
+                return (
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <p className="font-display text-xs font-bold text-[#0B87A6]">
+                        {item.label}
+                      </p>
+                    </div>
+                    <p className="mt-1.5 text-[11px] leading-snug text-slate-700">
+                      {item.detail}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden justify-center sm:col-span-5 sm:flex">
+              <img
+                src={blueprintArt}
+                alt="Isometric business plan blueprint under magnifying glass"
+                referrerPolicy="no-referrer"
+                className="max-h-[200px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[220px]"
+              />
+            </div>
           </div>
           {slide.accentNote && (
             <p className="rounded-lg bg-[#0B87A6]/8 px-3.5 py-2 text-[11px] font-medium text-[#0B6F89] sm:text-xs">
@@ -653,6 +715,7 @@ export function SlideshowVideoPlayer({
     }
 
     if (slide.layout === 'pillars') {
+      const pillarIcons = [Target, ShieldCheck, Users];
       return (
         <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
           <div>
@@ -668,22 +731,30 @@ export function SlideshowVideoPlayer({
             )}
           </div>
           <div className="my-auto grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            {(slide.bulletItems ?? []).map((item) => (
-              <div
-                key={item.label}
-                className="flex flex-col rounded-xl border border-slate-200 border-t-4 border-t-[#0B87A6] bg-white p-4 shadow-sm"
-              >
-                <span className="font-mono text-lg font-bold text-[#0B87A6] sm:text-2xl">
-                  {item.tag}
-                </span>
-                <p className="mt-2 font-display text-sm font-bold text-[#0B1220] sm:text-base">
-                  {item.label}
-                </p>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 sm:text-xs">
-                  {item.detail}
-                </p>
-              </div>
-            ))}
+            {(slide.bulletItems ?? []).map((item, idx) => {
+              const Icon = pillarIcons[idx] ?? Target;
+              return (
+                <div
+                  key={item.label}
+                  className="flex flex-col rounded-xl border border-slate-200 border-t-4 border-t-[#0B87A6] bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-lg font-bold text-[#0B87A6] sm:text-xl">
+                      {item.tag}
+                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0B87A6]/10 text-[#0B87A6]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                  </div>
+                  <p className="mt-2.5 font-display text-sm font-bold text-[#0B1220] sm:text-base">
+                    {item.label}
+                  </p>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 sm:text-xs">
+                    {item.detail}
+                  </p>
+                </div>
+              );
+            })}
           </div>
           <div className="h-2" />
         </div>
@@ -691,8 +762,9 @@ export function SlideshowVideoPlayer({
     }
 
     if (slide.layout === 'matrix') {
+      const matrixIcons = [Compass, TrendingUp, Landmark, Handshake];
       return (
-        <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
+        <div className="flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0B87A6]">
               {slide.sectionLabel}
@@ -702,34 +774,54 @@ export function SlideshowVideoPlayer({
             </h2>
             <div className="mt-2 h-1 w-20 rounded-full bg-[#0B87A6]" />
           </div>
-          <div className="my-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(slide.matrixCells ?? []).map((cell) => (
-              <div
-                key={cell.title}
-                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-xs font-bold text-[#0B1220] sm:text-sm">
-                    {cell.title}
-                  </p>
-                  <span className="rounded bg-[#0B87A6]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#0B87A6]">
-                    {cell.audience}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[11px] leading-snug text-slate-700 sm:text-xs">
-                  {cell.focus}
-                </p>
-              </div>
-            ))}
+          <div className="my-auto grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+            <div className="grid grid-cols-1 gap-2.5 sm:col-span-7 sm:grid-cols-2">
+              {(slide.matrixCells ?? []).map((cell, idx) => {
+                const Icon = matrixIcons[idx] ?? Users;
+                return (
+                  <div
+                    key={cell.title}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="rounded bg-[#0B87A6]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#0B87A6]">
+                        {cell.audience}
+                      </span>
+                    </div>
+                    <p className="mt-2 font-display text-xs font-bold text-[#0B1220]">
+                      {cell.title}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-snug text-slate-700">
+                      {cell.focus}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden justify-center sm:col-span-5 sm:flex">
+              <img
+                src={stakeholdersArt}
+                alt="Stakeholders aligned around finance, strategy, banking, and partnerships"
+                referrerPolicy="no-referrer"
+                className="max-h-[220px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[245px]"
+              />
+            </div>
           </div>
-          <div className="h-2" />
+          <div className="h-1" />
         </div>
       );
     }
 
     if (slide.layout === 'components') {
+      const isPartB = slide.sectionLabel.includes('Part B');
+      const compIcons = isPartB
+        ? [Megaphone, Cog, TrendingUp, Leaf]
+        : [FileText, Building2, BarChart3, Sparkles];
       return (
-        <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
+        <div className="flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0B87A6]">
               {slide.sectionLabel}
@@ -742,32 +834,65 @@ export function SlideshowVideoPlayer({
               <p className="mt-2 text-xs text-slate-600 sm:text-sm">{slide.subtitle}</p>
             )}
           </div>
-          <div className="my-auto grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5">
-            {(slide.bulletItems ?? []).map((item) => (
-              <div
-                key={item.label}
-                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4"
-              >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0B87A6] font-mono text-xs font-bold text-white">
-                  {item.tag}
-                </span>
-                <div>
-                  <p className="font-display text-xs font-bold text-[#0B1220] sm:text-sm">
-                    {item.label}
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-600 sm:text-xs">
-                    {item.detail}
-                  </p>
-                </div>
+          <div
+            className={`my-auto grid grid-cols-1 items-center gap-3 ${
+              isPartB ? 'sm:grid-cols-12' : 'sm:grid-cols-2 sm:gap-3.5'
+            }`}
+          >
+            <div
+              className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${
+                isPartB ? 'sm:col-span-7' : 'sm:col-span-2'
+              }`}
+            >
+              {(slide.bulletItems ?? []).map((item, idx) => {
+                const Icon = compIcons[idx] ?? Layers;
+                return (
+                  <div
+                    key={item.label}
+                    className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm"
+                  >
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0B87A6] text-white">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-xs font-bold text-[#0B1220]">
+                        {item.tag}. {item.label}
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
+                        {item.detail}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {isPartB && (
+              <div className="hidden justify-center sm:col-span-5 sm:flex">
+                <img
+                  src={executionArt}
+                  alt="Growth chart, operations gears, risk shield, and sustainability leaf"
+                  referrerPolicy="no-referrer"
+                  className="max-h-[215px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[235px]"
+                />
               </div>
-            ))}
+            )}
           </div>
-          <div className="h-2" />
+          <div className="h-1" />
         </div>
       );
     }
 
     if (slide.layout === 'template') {
+      const rowIcons = [
+        FileText,
+        Building2,
+        BarChart3,
+        Sparkles,
+        Megaphone,
+        Cog,
+        TrendingUp,
+        ShieldCheck,
+      ];
       return (
         <div className="flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
           <div>
@@ -780,20 +905,28 @@ export function SlideshowVideoPlayer({
             <div className="mt-1.5 h-1 w-20 rounded-full bg-[#0B87A6]" />
           </div>
           <div className="my-auto grid grid-cols-1 gap-x-6 gap-y-1.5 overflow-hidden py-2 sm:grid-cols-2">
-            {(slide.templateRows ?? []).map((row) => (
-              <div
-                key={row.section}
-                className="flex items-center justify-between gap-2 border-b border-slate-200 py-1.5 text-[11px] sm:text-xs"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-[#0B1220]">{row.section}</p>
-                  <p className="truncate text-[10.5px] text-slate-500">{row.purpose}</p>
+            {(slide.templateRows ?? []).map((row, idx) => {
+              const Icon = rowIcons[idx] ?? FileText;
+              return (
+                <div
+                  key={row.section}
+                  className="flex items-center justify-between gap-2 border-b border-slate-200 py-1.5 text-[11px] sm:text-xs"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/10 text-[#0B87A6]">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-[#0B1220]">{row.section}</p>
+                      <p className="truncate text-[10.5px] text-slate-500">{row.purpose}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded bg-[#0B87A6]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0B87A6]">
+                    {row.length}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded bg-[#0B87A6]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0B87A6]">
-                  {row.length}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="h-1" />
         </div>
@@ -801,6 +934,7 @@ export function SlideshowVideoPlayer({
     }
 
     if (slide.layout === 'takeaways') {
+      const takeawayIcons = [RefreshCw, Target, Users, Scale, Layers];
       return (
         <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
           <div>
@@ -813,24 +947,30 @@ export function SlideshowVideoPlayer({
             <div className="mt-2 h-1 w-20 rounded-full bg-[#0B87A6]" />
           </div>
           <div className="my-auto space-y-2 sm:space-y-2.5">
-            {(slide.bulletItems ?? []).map((item) => (
-              <div
-                key={item.label}
-                className="flex items-start gap-3 rounded-lg border border-slate-100 bg-slate-50/90 px-3.5 py-2"
-              >
-                <span className="font-mono text-xs font-bold text-[#0B87A6] sm:text-sm">
-                  {item.tag}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-display text-xs font-bold text-[#0B1220] sm:text-sm">
-                    {item.label}
-                    <span className="ml-2 font-sans text-[11px] font-normal text-slate-600 sm:text-xs">
-                      — {item.detail}
-                    </span>
-                  </p>
+            {(slide.bulletItems ?? []).map((item, idx) => {
+              const Icon = takeawayIcons[idx] ?? Lightbulb;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/90 px-3.5 py-2"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0B87A6]/12 text-[#0B87A6]">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#0B87A6]">
+                    {item.tag}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-xs font-bold text-[#0B1220] sm:text-sm">
+                      {item.label}
+                      <span className="ml-2 font-sans text-[11px] font-normal text-slate-600 sm:text-xs">
+                        — {item.detail}
+                      </span>
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="h-2" />
         </div>
@@ -839,7 +979,7 @@ export function SlideshowVideoPlayer({
 
     // Assignment slide
     return (
-      <div className="flex h-full flex-col justify-between bg-white px-7 py-7 sm:px-12 sm:py-9">
+      <div className="flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
         <div>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0B87A6]">
             {slide.sectionLabel}
@@ -854,22 +994,32 @@ export function SlideshowVideoPlayer({
             </p>
           )}
         </div>
-        <div className="my-auto grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {(slide.checklist ?? []).map((line) => {
-            const [head, ...rest] = line.split(':');
-            return (
-              <div
-                key={line}
-                className="flex items-start gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 sm:p-3"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0B87A6]" />
-                <p className="text-[11px] leading-snug text-slate-700 sm:text-xs">
-                  <strong className="text-[#0B1220]">{head}:</strong>
-                  {rest.join(':')}
-                </p>
-              </div>
-            );
-          })}
+        <div className="my-auto grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+          <div className="grid grid-cols-1 gap-2 sm:col-span-8 sm:grid-cols-2">
+            {(slide.checklist ?? []).map((line) => {
+              const [head, ...rest] = line.split(':');
+              return (
+                <div
+                  key={line}
+                  className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0B87A6]" />
+                  <p className="text-[11px] leading-snug text-slate-700">
+                    <strong className="text-[#0B1220]">{head}:</strong>
+                    {rest.join(':')}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden justify-center sm:col-span-4 sm:flex">
+            <img
+              src={assignmentArt}
+              alt="One-page business plan checklist with fountain pen and target arrow"
+              referrerPolicy="no-referrer"
+              className="max-h-[205px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[225px]"
+            />
+          </div>
         </div>
         <p className="text-[11px] font-medium text-[#0B87A6]">
           Save your snapshot in your private lesson comments below before starting Quiz 1.

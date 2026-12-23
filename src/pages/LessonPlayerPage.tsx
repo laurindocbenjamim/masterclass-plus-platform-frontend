@@ -77,7 +77,18 @@ import {
   BUSINESS_PLAN_INTRO_SLIDES,
   BUSINESS_PLAN_INTRO_SLIDESHOW_ID,
 } from '../data/businessPlanIntroSlides';
+import {
+  BUSINESS_PLAN_QUIZZES,
+  DEFAULT_QUIZ_META,
+} from '../data/businessPlanQuizzes';
+import {
+  GamifiedQuizRunner,
+  QuizAttemptResult,
+} from '../components/GamifiedQuizRunner';
+import { QuizSpecsAndAttempts } from '../components/QuizSpecsAndAttempts';
+import { StructuringPlanLesson } from '../components/StructuringPlanLesson';
 import { useServerNarration } from '../hooks/useServerNarration';
+import { downloadLessonTranscript } from '../utils/downloadTranscript';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
@@ -364,6 +375,9 @@ export function LessonPlayerPage() {
   const [quizActive, setQuizActive] = useState(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [submissions, setSubmissions] = useState<Record<string, QuizSubmissionRecord>>({});
+  const [quizAttemptsByLesson, setQuizAttemptsByLesson] = useState<
+    Record<string, QuizAttemptResult[]>
+  >({});
   const [showFeedbackPanel, setShowFeedbackPanel] = useState<'none' | 'submission' | 'feedback'>('none');
   const [showIntegrityModal, setShowIntegrityModal] = useState(false);
 
@@ -454,6 +468,26 @@ export function LessonPlayerPage() {
   const isIntroSlideshow =
     record.id === 'business-plan-development-v1' &&
     currentLesson.id === BUSINESS_PLAN_INTRO_SLIDESHOW_ID;
+
+  const handleDownloadTranscript = () => {
+    const sections = isIntroSlideshow
+      ? BUSINESS_PLAN_INTRO_SLIDES.map((slide) => ({
+          heading: `Slide ${slide.slideNumber} (${slide.sectionLabel}) — ${slide.title}`,
+          body: slide.narration,
+        }))
+      : transcriptCues.map((cue) => ({
+          heading: `[${cue.timeLabel}] ${cue.speaker}`,
+          body: cue.text,
+        }));
+
+    downloadLessonTranscript({
+      courseTitle: record.course.title,
+      lessonTitle: currentLesson.title,
+      instructorName: record.course.instructor,
+      sections,
+    });
+    triggerToast('Transcript downloaded.');
+  };
 
   // Timer progression for video / reading audio narration
   useEffect(() => {
@@ -639,16 +673,78 @@ export function LessonPlayerPage() {
     [activeModuleTitle, record.course.category]
   );
 
+  const customQuizEntry = BUSINESS_PLAN_QUIZZES[currentLesson.id];
+
   const quizQuestions = useMemo(
     () =>
-      buildQuizQuestions(
-        currentLesson.title,
-        activeModuleTitle,
-        record.course.category,
-        currentLesson.kind === 'graded' ? 'graded' : 'practice'
-      ),
-    [currentLesson.title, currentLesson.kind, activeModuleTitle, record.course.category]
+      customQuizEntry
+        ? customQuizEntry.questions
+        : buildQuizQuestions(
+            currentLesson.title,
+            activeModuleTitle,
+            record.course.category,
+            currentLesson.kind === 'graded' ? 'graded' : 'practice'
+          ),
+    [
+      customQuizEntry,
+      currentLesson.title,
+      currentLesson.kind,
+      activeModuleTitle,
+      record.course.category,
+    ]
   );
+
+  const quizMeta = useMemo(
+    () =>
+      customQuizEntry
+        ? customQuizEntry.meta
+        : {
+            ...DEFAULT_QUIZ_META,
+            totalMarks: quizQuestions.length,
+          },
+    [customQuizEntry, quizQuestions.length]
+  );
+
+  const lessonAttempts = quizAttemptsByLesson[currentLesson.id] ?? [];
+
+  const handleRecordQuizAttempt = (result: QuizAttemptResult, autoNotify = true) => {
+    setQuizAttemptsByLesson((prev) => ({
+      ...prev,
+      [currentLesson.id]: [result, ...(prev[currentLesson.id] ?? [])],
+    }));
+    setSubmissions((prev) => ({
+      ...prev,
+      [currentLesson.id]: {
+        answers: result.answers,
+        scorePercent: result.scorePercent,
+        submittedAt: result.submittedAt,
+        passed: result.passed,
+      },
+    }));
+    setGradesMap((prev) => {
+      const existing = prev[currentLesson.id];
+      const nextBest =
+        typeof existing === 'number'
+          ? Math.max(existing, result.scorePercent)
+          : result.scorePercent;
+      return { ...prev, [currentLesson.id]: nextBest };
+    });
+    if (result.passed) {
+      if (!completedIds[currentLesson.id]) {
+        setDailyCompletedCount((c) => c + 1);
+      }
+      setCompletedIds((prev) => ({ ...prev, [currentLesson.id]: true }));
+    }
+    setQuizActive(false);
+    setShowFeedbackPanel('feedback');
+    if (autoNotify) {
+      triggerToast(
+        result.passed
+          ? `Quiz passed! Score: ${result.scorePercent}%`
+          : `Attempt ${result.attemptNumber} recorded (${result.scorePercent}%). Passing grade is ${quizMeta.passingGradePercent}%.`
+      );
+    }
+  };
 
   const peerPrompts = useMemo(
     () => buildPeerReviewData(activeModuleTitle, record.course.category),
@@ -1697,14 +1793,24 @@ export function LessonPlayerPage() {
                         {currentLesson.title}
                       </h1>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setRightRailTab('notes')}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400 hover:text-[#09090B]"
-                    >
-                      <StickyNote className="h-3.5 w-3.5" />
-                      <span>{t('saveNoteBtn')}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleDownloadTranscript}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#141418] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Download transcript</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRightRailTab('notes')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400 hover:text-[#09090B]"
+                      >
+                        <StickyNote className="h-3.5 w-3.5" />
+                        <span>{t('saveNoteBtn')}</span>
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-4 flex items-center gap-2 border-t border-white/[0.08] pt-4">
@@ -1823,7 +1929,39 @@ export function LessonPlayerPage() {
                 />
               )}
 
-              {!currentLesson.contentPending && currentLesson.kind === 'reading' && (
+              {!currentLesson.contentPending &&
+                currentLesson.kind === 'reading' &&
+                record.id === 'business-plan-development-v1' &&
+                currentLesson.id === 'bpd-v1-l2' && (
+                  <StructuringPlanLesson
+                    courseTitle={record.course.title}
+                    lessonTitle={currentLesson.title}
+                    instructorName={record.course.instructor}
+                    isCompleted={isCompleted}
+                    onComplete={() => {
+                      if (!completedIds[currentLesson.id]) {
+                        setDailyCompletedCount((c) => c + 1);
+                      }
+                      setCompletedIds((prev) => ({
+                        ...prev,
+                        [currentLesson.id]: true,
+                      }));
+                    }}
+                    onStartNextQuiz={() =>
+                      navigate(
+                        `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/bpd-v1-q2`
+                      )
+                    }
+                    onNotify={triggerToast}
+                  />
+                )}
+
+              {!currentLesson.contentPending &&
+                currentLesson.kind === 'reading' &&
+                !(
+                  record.id === 'business-plan-development-v1' &&
+                  currentLesson.id === 'bpd-v1-l2'
+                ) && (
                 <article className="mx-auto max-w-[780px] rounded-2xl border border-white/[0.08] bg-[#111114] p-6 sm:p-10">
                   <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                     {currentLesson.title}
@@ -2069,71 +2207,26 @@ export function LessonPlayerPage() {
                       </div>
                     </div>
 
-                    {/* Interactive Quiz Form when started/resumed */}
-                    {quizActive ? (
-                      <form onSubmit={handleQuizSubmit} className="space-y-6 p-6 sm:p-8">
-                        {quizQuestions.map((q, qIdx) => (
-                          <div
-                            key={q.id}
-                            className="rounded-xl border border-white/[0.08] bg-[#0D0D12] p-5"
-                          >
-                            <p className="font-mono text-[11px] uppercase tracking-wider text-amber-400">
-                              {t('questionLabel')} {qIdx + 1} / {quizQuestions.length}
-                            </p>
-                            <p className="mt-2 text-sm font-semibold leading-relaxed text-white sm:text-[15px]">
-                              {q.prompt}
-                            </p>
-                            <div className="mt-4 space-y-2">
-                              {q.options.map((opt, optIdx) => {
-                                const checked = selectedAnswers[q.id] === optIdx;
-                                return (
-                                  <label
-                                    key={opt}
-                                    className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors ${
-                                      checked
-                                        ? 'border-amber-400/60 bg-amber-400/10 text-white'
-                                        : 'border-white/[0.08] bg-[#14141A] text-zinc-300 hover:border-white/20 hover:text-white'
-                                    }`}
-                                  >
-                                    <input
-                                      type="radio"
-                                      name={q.id}
-                                      checked={checked}
-                                      onChange={() =>
-                                        setSelectedAnswers((prev) => ({
-                                          ...prev,
-                                          [q.id]: optIdx,
-                                        }))
-                                      }
-                                      className="mt-0.5 accent-amber-400"
-                                    />
-                                    <span>{opt}</span>
-                                  </label>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ))}
+                    {/* Quiz Specifications & Attempts History matching user screenshots */}
+                    <QuizSpecsAndAttempts
+                      courseTitle={record.course.title}
+                      meta={quizMeta}
+                      questionCount={quizQuestions.length}
+                      attempts={lessonAttempts}
+                      canSkip={currentLesson.kind !== 'graded'}
+                      onStartOrRetry={() => {
+                        if (lessonAttempts.length >= quizMeta.totalAttempts) {
+                          triggerToast('Maximum attempts reached for this quiz.');
+                          return;
+                        }
+                        setQuizActive(true);
+                        setShowFeedbackPanel('none');
+                      }}
+                      onSkipOrContinue={handleGoNext}
+                    />
 
-                        <div className="flex flex-wrap items-center gap-3">
-                          <button
-                            type="submit"
-                            className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
-                          >
-                            {t('submitQuizBtn')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setQuizActive(false)}
-                            className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:border-white/30 hover:text-white"
-                          >
-                            {t('cancelBtn')}
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      /* Default 2-column Summary + What to expect matching screenshots 4 & 5 */
-                      <div className="p-6 sm:p-8">
+                    {/* Default 2-column Summary + What to expect kept cleanly below */}
+                    <div className="border-t border-white/[0.08] p-6 sm:p-8">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_250px]">
                           {/* Left Status / Passed Card */}
                           {currentLesson.kind === 'graded' ? (
@@ -2305,9 +2398,30 @@ export function LessonPlayerPage() {
                           <Flag className="h-3.5 w-3.5" />
                           <span>{t('reportIssue')}</span>
                         </button>
-                      </div>
-                    )}
+                    </div>
                   </section>
+
+                  {/* Full-screen Gamified Quiz Runner opened on Resume assignment / Start Quiz / Retry Quiz */}
+                  {quizActive && (
+                    <GamifiedQuizRunner
+                      quizTitle={currentLesson.title}
+                      courseTitle={record.course.title}
+                      questions={quizQuestions}
+                      meta={quizMeta}
+                      nextAttemptNumber={lessonAttempts.length + 1}
+                      onFinish={(result) => handleRecordQuizAttempt(result, true)}
+                      onQuit={(partial) => {
+                        if (partial) {
+                          handleRecordQuizAttempt(partial, false);
+                          triggerToast(
+                            `Quiz exited — Attempt ${partial.attemptNumber} saved (${partial.scorePercent}%).`
+                          );
+                        } else {
+                          setQuizActive(false);
+                        }
+                      }}
+                    />
+                  )}
                 </div>
               )}
 
@@ -2824,7 +2938,15 @@ export function LessonPlayerPage() {
 
                 <div className="flex-1 overflow-y-auto p-4">
                   {rightRailTab === 'transcript' && (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
+                      <button
+                        type="button"
+                        onClick={handleDownloadTranscript}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#0D0D12] px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-300"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Download transcript (.txt)</span>
+                      </button>
                       <div className="flex items-center gap-2 rounded-lg border border-white/12 bg-[#0D0D12] px-3 py-2">
                         <Search className="h-3.5 w-3.5 text-zinc-500" />
                         <input
@@ -3107,6 +3229,14 @@ export function LessonPlayerPage() {
             <div className="flex-1 overflow-y-auto p-4">
               {rightRailTab === 'transcript' && (
                 <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={handleDownloadTranscript}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-[#0D0D12] px-3 py-2 text-xs font-semibold text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download transcript (.txt)</span>
+                  </button>
                   {isIntroSlideshow
                     ? BUSINESS_PLAN_INTRO_SLIDES.map((slide) => {
                         const idx = slide.slideNumber - 1;
