@@ -28,6 +28,8 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { STATIC_COURSE_DB } from '../server/courseDatabase';
 import { buildAllModuleGroups, formatTimeSec } from '../utils/lessonData';
+import { BusinessPlanLabWorkspace } from '../components/BusinessPlanLabWorkspace';
+import { labIdToType } from '../data/businessPlanLabs';
 
 interface CarSaleRow {
   price: number;
@@ -491,6 +493,57 @@ export function LabWorkspacePage() {
       ? 'Carsalesdata'
       : `${record.partnerName.replace(/\s+/g, '')}Lab`;
   const userInitial = (user?.name ?? 'Alex Morgan').charAt(0).toUpperCase();
+
+  if (record.id === 'business-plan-development-v1') {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#09090B] text-zinc-100">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#111319]/95 px-4 py-3 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(backToLessonPath)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-300"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to lesson</span>
+            </button>
+            <div className="min-w-0">
+              <p className="truncate font-mono text-[10px] uppercase tracking-wider text-amber-400">
+                {record.partnerName} · Sequential Practical Labs
+              </p>
+              <h1 className="truncate font-display text-sm font-semibold text-white sm:text-base">
+                {record.course.title}
+              </h1>
+            </div>
+          </div>
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 text-xs font-bold text-[#09090B]">
+              {userInitial}
+            </span>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          <BusinessPlanLabWorkspace
+            standalone
+            userId={user?.email || user?.name || 'demo-learner'}
+            userName={user?.name || 'Learner'}
+            courseId={record.id}
+            courseTitle={record.course.title}
+            instructorName={record.course.instructor}
+            initialLabType={labIdToType(lessonId) ?? undefined}
+            onNotify={showToast}
+          />
+        </main>
+
+        {toastMsg && (
+          <div className="pointer-events-none fixed bottom-5 right-5 z-50 rounded-lg border border-amber-400/35 bg-[#121216]/95 px-4 py-2.5 text-xs font-medium text-white shadow-2xl">
+            {toastMsg}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // Panel 1: Lab Guide (dark obsidian style matching screenshot)
   const guidePanel = (

@@ -102,6 +102,18 @@ import {
   BUSINESS_PLAN_PITCH_SLIDESHOW_ID,
 } from '../data/businessPlanPitchSlides';
 import {
+  BUSINESS_PLAN_CHARTER_SLIDES,
+  BUSINESS_PLAN_CHARTER_SLIDESHOW_ID,
+} from '../data/businessPlanCharterSlides';
+import {
+  BUSINESS_PLAN_SWOT_SLIDES,
+  BUSINESS_PLAN_SWOT_SLIDESHOW_ID,
+} from '../data/businessPlanSwotSlides';
+import {
+  BUSINESS_PLAN_TAM_SLIDES,
+  BUSINESS_PLAN_TAM_SLIDESHOW_ID,
+} from '../data/businessPlanTamSlides';
+import {
   BUSINESS_PLAN_QUIZZES,
   DEFAULT_QUIZ_META,
 } from '../data/businessPlanQuizzes';
@@ -111,6 +123,8 @@ import {
 } from '../components/GamifiedQuizRunner';
 import { QuizSpecsAndAttempts } from '../components/QuizSpecsAndAttempts';
 import { StructuringPlanLesson } from '../components/StructuringPlanLesson';
+import { BusinessPlanLabWorkspace } from '../components/BusinessPlanLabWorkspace';
+import { labIdToType } from '../data/businessPlanLabs';
 import { useServerNarration } from '../hooks/useServerNarration';
 import { downloadLessonTranscript } from '../utils/downloadTranscript';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
@@ -513,10 +527,19 @@ export function LessonPlayerPage() {
               : record.id === 'business-plan-development-v1' &&
                   currentLesson.id === BUSINESS_PLAN_RISK_SLIDESHOW_ID
                 ? BUSINESS_PLAN_RISK_SLIDES
-                : record.id === 'business-plan-development-v1' &&
-                    currentLesson.id === BUSINESS_PLAN_PITCH_SLIDESHOW_ID
-                  ? BUSINESS_PLAN_PITCH_SLIDES
-                  : null;
+                  : record.id === 'business-plan-development-v1' &&
+                      currentLesson.id === BUSINESS_PLAN_PITCH_SLIDESHOW_ID
+                    ? BUSINESS_PLAN_PITCH_SLIDES
+                    : record.id === 'business-plan-development-v1' &&
+                        currentLesson.id === BUSINESS_PLAN_CHARTER_SLIDESHOW_ID
+                      ? BUSINESS_PLAN_CHARTER_SLIDES
+                      : record.id === 'business-plan-development-v1' &&
+                          currentLesson.id === BUSINESS_PLAN_SWOT_SLIDESHOW_ID
+                        ? BUSINESS_PLAN_SWOT_SLIDES
+                        : record.id === 'business-plan-development-v1' &&
+                            currentLesson.id === BUSINESS_PLAN_TAM_SLIDESHOW_ID
+                          ? BUSINESS_PLAN_TAM_SLIDES
+                          : null;
 
   const isIntroSlideshow = Boolean(activeSlideshowSlides);
 
@@ -2834,6 +2857,26 @@ export function LessonPlayerPage() {
               {/* 5. HANDS-ON LAB VIEW (Screenshot 2)           */}
               {/* ============================================= */}
               {!currentLesson.contentPending && currentLesson.kind === 'lab' && (
+                record.id === 'business-plan-development-v1' ? (
+                  <div className="mx-auto max-w-[1040px]">
+                    <BusinessPlanLabWorkspace
+                      userId={user?.email || user?.name || 'demo-learner'}
+                      userName={user?.name || 'Learner'}
+                      courseId={record.id}
+                      courseTitle={record.course.title}
+                      instructorName={record.course.instructor}
+                      initialLabType={labIdToType(currentLesson.id) ?? undefined}
+                      onLabApproved={(approvedLabId) => {
+                        setCompletedIds((prev) => {
+                          if (prev[approvedLabId]) return prev;
+                          setDailyCompletedCount((c) => c + 1);
+                          return { ...prev, [approvedLabId]: true };
+                        });
+                      }}
+                      onNotify={triggerToast}
+                    />
+                  </div>
+                ) : (
                 <div className="mx-auto max-w-[900px] space-y-6">
                   {/* Top Banner Card with interlocking ring artwork */}
                   <section className="flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#131823] via-[#12131A] to-[#0D0E12] p-7 sm:flex-row sm:items-center sm:p-9">
@@ -3042,6 +3085,7 @@ export function LessonPlayerPage() {
                     </button>
                   </div>
                 </div>
+                )
               )}
             </main>
 

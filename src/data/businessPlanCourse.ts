@@ -6,6 +6,14 @@ import type {
   CourseSeriesItem,
 } from '../server/courseDatabase';
 import type { ModuleLessonGroup } from '../utils/lessonData';
+import {
+  BUSINESS_PLAN_LAB_CAPSTONE_ID,
+  BUSINESS_PLAN_LAB_SWOT_ID,
+  BUSINESS_PLAN_LAB_TAM_ID,
+} from './businessPlanLabs';
+import { BUSINESS_PLAN_CHARTER_SLIDESHOW_ID } from './businessPlanCharterSlides';
+import { BUSINESS_PLAN_SWOT_SLIDESHOW_ID } from './businessPlanSwotSlides';
+import { BUSINESS_PLAN_TAM_SLIDESHOW_ID } from './businessPlanTamSlides';
 
 export const BUSINESS_PLAN_COURSE_ID = 'business-plan-development-v1';
 
@@ -19,8 +27,8 @@ export const BUSINESS_PLAN_BASE_COURSE: Course = {
   category: 'Business',
   instructor: 'Marcus Thorne',
   instructorRole: 'Lead Faculty, Business & Strategy',
-  duration: '2h 55m',
-  lessons: 18,
+  duration: '3h 38m',
+  lessons: 24,
   level: 'Foundation',
   price: 149,
   rating: 4.8,
@@ -84,6 +92,39 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'practice',
         durationMin: 20,
         gradeLabel: 'Pending',
+      },
+      {
+        id: BUSINESS_PLAN_CHARTER_SLIDESHOW_ID,
+        title: 'Defining Your Business Project Charter',
+        kind: 'video',
+        durationMin: 12,
+        durationSec: 12 * 60 + 18,
+      },
+      {
+        id: BUSINESS_PLAN_SWOT_SLIDESHOW_ID,
+        title: 'SWOT Analysis & Strategic Matrix',
+        kind: 'video',
+        durationMin: 15,
+        durationSec: 15 * 60 + 10,
+      },
+      {
+        id: BUSINESS_PLAN_LAB_SWOT_ID,
+        title: 'Practical Lab 1: SWOT Analysis',
+        kind: 'lab',
+        durationMin: 25,
+      },
+      {
+        id: BUSINESS_PLAN_TAM_SLIDESHOW_ID,
+        title: 'TAM, SAM & SOM Market Sizing',
+        kind: 'video',
+        durationMin: 16,
+        durationSec: 15 * 60 + 45,
+      },
+      {
+        id: BUSINESS_PLAN_LAB_TAM_ID,
+        title: 'Practical Lab 2: TAM / SAM / SOM Sizing',
+        kind: 'lab',
+        durationMin: 25,
       },
       {
         id: 'bpd-v1-l4',
@@ -172,6 +213,12 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         gradeLabel: 'Pending',
         contentPending: true,
       },
+      {
+        id: BUSINESS_PLAN_LAB_CAPSTONE_ID,
+        title: 'Capstone Lab: Complete Business Plan',
+        kind: 'lab',
+        durationMin: 60,
+      },
     ],
   },
 ];
@@ -181,8 +228,8 @@ export const BUSINESS_PLAN_SERIES: CourseSeriesItem[] = [
     id: 'bpd-v1-module-1',
     order: 1,
     title: 'Business Plan Development',
-    duration: '2h 55m',
-    hours: 3,
+    duration: '3h 38m',
+    hours: 4,
     rating: 4.8,
     modules: 1,
     accentHex: '#F59E0B',
@@ -223,12 +270,12 @@ export const BUSINESS_PLAN_INSTRUCTORS: CourseInstructorRef[] = [
 export const BUSINESS_PLAN_OUTCOMES: CourseOutcomeMetric[] = [
   {
     label: 'Course scope',
-    value: '9 Topics',
-    detail: 'Paired with QUIZ 1 through QUIZ 9 (18 structured items total).',
+    value: '12 Topics',
+    detail: '12 Lessons (incl. Charter, SWOT & TAM/SAM/SOM) + 9 Quizzes + 3 Sequential Labs (24 items total).',
   },
   {
     label: 'Runtime',
-    value: '2h 55m',
+    value: '3h 38m',
     detail: 'Exact video and reading durations configured in the static database.',
   },
   {
