@@ -46,6 +46,11 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { TEAM_MEMBERS } from '../data/platformData';
 import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import {
+  checkLessonAccess,
+  checkModuleAccess,
+  resolveCourseRules,
+} from '../config/courseAccessRules';
 import { ProfileMenu } from '../components/ProfileMenu';
 import {
   buildAllModuleGroups,
@@ -62,7 +67,16 @@ import {
   ModuleLessonItem,
 } from '../utils/lessonData';
 import { InteractiveTextLesson } from '../components/InteractiveTextLesson';
+import {
+  PrivateLessonComment,
+  PrivateLessonComments,
+} from '../components/PrivateLessonComments';
 import { HighlightedNarrationText } from '../components/HighlightedNarrationText';
+import { SlideshowVideoPlayer } from '../components/SlideshowVideoPlayer';
+import {
+  BUSINESS_PLAN_INTRO_SLIDES,
+  BUSINESS_PLAN_INTRO_SLIDESHOW_ID,
+} from '../data/businessPlanIntroSlides';
 import { useServerNarration } from '../hooks/useServerNarration';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
@@ -235,7 +249,14 @@ function GoalPieIndicator({ count, target }: { count: number; target: number }) 
 export function LessonPlayerPage() {
   const { courseId, moduleIdx: rawModuleIdx, lessonId } = useParams();
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const {
+    user,
+    enrolledCourseIds,
+    enrollCourse,
+    hasPaidCourse,
+    purchaseCourse,
+    loginDemoUser,
+  } = useAuth();
   const { t, locale, shortCode, openLanguageModal } = useLanguage();
 
   const allRecords = useMemo(() => Object.values(STATIC_COURSE_DB), []);
@@ -317,6 +338,11 @@ export function LessonPlayerPage() {
   const [muted, setMuted] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [slideshowSlideIdx, setSlideshowSlideIdx] = useState(0);
+  const [slideshowJumpRequest, setSlideshowJumpRequest] = useState<{
+    slideIndex: number;
+    nonce: number;
+  } | null>(null);
   const [subtitlesOn, setSubtitlesOn] = useState(true);
   const [showQuietPrompt, setShowQuietPrompt] = useState(true);
   const [audioBoostEnabled, setAudioBoostEnabled] = useState(false);
@@ -330,6 +356,9 @@ export function LessonPlayerPage() {
   const [noteInput, setNoteInput] = useState('');
   const [noteWarning, setNoteWarning] = useState('');
   const [notes, setNotes] = useState<TimestampNote[]>([]);
+  const [privateCommentsByKey, setPrivateCommentsByKey] = useState<
+    Record<string, PrivateLessonComment[]>
+  >({});
 
   // Quiz & feedback state
   const [quizActive, setQuizActive] = useState(false);
@@ -409,17 +438,26 @@ export function LessonPlayerPage() {
     currentLesson.durationSec ??
     (currentLesson.kind === 'reading' ? 64 : currentLesson.durationMin * 60);
 
+  const courseRules = useMemo(() => resolveCourseRules(record), [record]);
+  const hasPaid = hasPaidCourse(record.id);
+  const strictVideoLock = courseRules.enforceFullVideoWatch;
   const isCurrentCompleted = Boolean(completedIds[currentLesson.id]);
   const maxWatchedForCurrent = Math.max(
     maxWatchedMap[currentLesson.id] ?? 0,
     isCurrentCompleted ? totalDurationSec : 0
   );
   const isFirstWatchLocked =
-    currentLesson.kind === 'video' && skipLockEnabled && !isCurrentCompleted;
+    currentLesson.kind === 'video' &&
+    (strictVideoLock || skipLockEnabled) &&
+    !isCurrentCompleted;
+
+  const isIntroSlideshow =
+    record.id === 'business-plan-development-v1' &&
+    currentLesson.id === BUSINESS_PLAN_INTRO_SLIDESHOW_ID;
 
   // Timer progression for video / reading audio narration
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || isIntroSlideshow) return;
     if (currentLesson.kind !== 'video' && currentLesson.kind !== 'reading') return;
     const stepMs = Math.max(200, Math.round(1000 / playbackSpeed));
     const timer = window.setInterval(() => {
@@ -436,7 +474,7 @@ export function LessonPlayerPage() {
 
   // Track farthest watched second & auto-mark video complete at >= 99%
   useEffect(() => {
-    if (currentLesson.kind !== 'video' || totalDurationSec <= 0) return;
+    if (isIntroSlideshow || currentLesson.kind !== 'video' || totalDurationSec <= 0) return;
 
     setMaxWatchedMap((prev) => {
       const existing = prev[currentLesson.id] ?? 0;
@@ -646,34 +684,89 @@ export function LessonPlayerPage() {
     return items.length > 0 && items.every((i) => Boolean(completedIds[i.id]));
   };
 
-  const isModuleLocked = (modIdx: number) => {
-    if (modIdx <= 0) return false;
-    return !isModuleCompleted(modIdx - 1);
+  const getModuleAccess = (modIdx: number) =>
+    checkModuleAccess({
+      record,
+      moduleIdx: modIdx,
+      hasPaid,
+      isPrevModuleCompleted: modIdx <= 0 ? true : isModuleCompleted(modIdx - 1),
+    });
+
+  const isModuleLocked = (modIdx: number) => !getModuleAccess(modIdx).allowed;
+
+  const getLessonAccess = (itemId: string) => {
+    const pos = flatItems.findIndex((e) => e.item.id === itemId);
+    const entry = pos >= 0 ? flatItems[pos] : null;
+    if (!entry) return { allowed: true, reason: 'ok' as const };
+    return checkLessonAccess({
+      record,
+      moduleIdx: entry.moduleIdx,
+      lessonPosition: pos,
+      hasPaid,
+      isPrevLessonCompleted:
+        pos <= 0 ? true : Boolean(completedIds[flatItems[pos - 1].item.id]),
+      isPrevModuleCompleted:
+        entry.moduleIdx <= 0 ? true : isModuleCompleted(entry.moduleIdx - 1),
+    });
   };
 
+  const isLessonLocked = (itemId: string) => !getLessonAccess(itemId).allowed;
+
   const goToLesson = (modIdx: number, item: ModuleLessonItem) => {
-    if (isModuleLocked(modIdx)) {
-      triggerToast(t('lockedModuleToast'));
+    const modAccess = getModuleAccess(modIdx);
+    if (!modAccess.allowed) {
+      triggerToast(
+        modAccess.reason === 'payment_required'
+          ? t('paymentRequiredToast')
+          : t('lockedModuleToast')
+      );
+      return;
+    }
+    const lessonAccess = getLessonAccess(item.id);
+    if (!lessonAccess.allowed) {
+      triggerToast(
+        lessonAccess.reason === 'payment_required'
+          ? t('paymentRequiredToast')
+          : t('watchFullVideoToast')
+      );
       return;
     }
     navigate(`/dashboard/${record.id}/module/${modIdx}/lesson/${item.id}`);
   };
 
   const handleGoNext = () => {
+    if (
+      strictVideoLock &&
+      currentLesson.kind === 'video' &&
+      !currentLesson.contentPending &&
+      !completedIds[currentLesson.id]
+    ) {
+      triggerToast(t('watchFullVideoToast'));
+      return;
+    }
     const nextCompleted = { ...completedIds, [currentLesson.id]: true };
     if (!completedIds[currentLesson.id]) {
       setCompletedIds(nextCompleted);
       setDailyCompletedCount((prev) => prev + 1);
     }
-    const nextModLocked =
-      nextEntry.moduleIdx > 0 &&
-      !(
-        allModules[nextEntry.moduleIdx - 1]?.groups
-          .flatMap((g) => g.items)
-          .every((i) => Boolean(nextCompleted[i.id])) ?? true
+    const prevDone =
+      nextEntry.moduleIdx <= 0
+        ? true
+        : (allModules[nextEntry.moduleIdx - 1]?.groups
+            .flatMap((g) => g.items)
+            .every((i) => Boolean(nextCompleted[i.id])) ?? true);
+    const nextAccess = checkModuleAccess({
+      record,
+      moduleIdx: nextEntry.moduleIdx,
+      hasPaid,
+      isPrevModuleCompleted: prevDone,
+    });
+    if (!nextAccess.allowed) {
+      triggerToast(
+        nextAccess.reason === 'payment_required'
+          ? t('paymentRequiredToast')
+          : t('lockedModuleToast')
       );
-    if (nextModLocked) {
-      triggerToast(t('lockedModuleToast'));
       return;
     }
     navigate(
@@ -682,6 +775,15 @@ export function LessonPlayerPage() {
   };
 
   const toggleComplete = (itemId: string) => {
+    const entry = flatItems.find((e) => e.item.id === itemId);
+    if (strictVideoLock && entry?.item.kind === 'video' && !completedIds[itemId]) {
+      triggerToast(t('watchFullVideoToast'));
+      return;
+    }
+    if (isLessonLocked(itemId)) {
+      triggerToast(t('watchFullVideoToast'));
+      return;
+    }
     setCompletedIds((prev) => {
       const nextVal = !prev[itemId];
       if (nextVal) {
@@ -764,10 +866,18 @@ export function LessonPlayerPage() {
   };
 
   const getItemSubtitle = (item: ModuleLessonItem): string => {
-    if (item.kind === 'video') return `${t('videoType')} · ${item.durationMin} min`;
-    if (item.kind === 'reading') return `${t('readingType')} · ${item.durationMin} min`;
-    if (item.kind === 'text') return `${t('textLessonType')} · ${item.durationMin} min`;
-    if (item.kind === 'lab') return `${t('labAppType')} · ${item.durationMin} min`;
+    const formattedDuration =
+      typeof item.durationSec === 'number'
+        ? formatTimeSec(item.durationSec)
+        : `${item.durationMin} min`;
+    const pendingSuffix = item.contentPending ? ' · Pending' : '';
+    if (item.kind === 'video') return `${t('videoType')} · ${formattedDuration}${pendingSuffix}`;
+    if (item.kind === 'reading') return `${t('readingType')} · ${formattedDuration}${pendingSuffix}`;
+    if (item.kind === 'text') return `${t('textLessonType')} · ${formattedDuration}${pendingSuffix}`;
+    if (item.kind === 'lab') return `${t('labAppType')} · ${formattedDuration}${pendingSuffix}`;
+    if (item.contentPending) {
+      return `${item.kind === 'graded' ? t('gradedAssignment') : item.kind === 'peer' ? t('peerGradedAssignment') : 'Quiz'} · Pending`;
+    }
     const grade = gradesMap[item.id];
     if (item.kind === 'peer') {
       const scoreLabel = typeof grade === 'number' ? `${grade}%` : '100%';
@@ -868,9 +978,29 @@ export function LessonPlayerPage() {
 
       {/* Scrollable Module & Lesson Accordions */}
       <div className="flex-1 overflow-y-auto px-2.5 py-3">
+        {courseRules.requiresPaymentAfterTrial && !hasPaid && (
+          <div className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              <span>{t('trialModeBadge')}</span>
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                purchaseCourse(record.id);
+                triggerToast(t('courseUnlockedToast'));
+              }}
+              className="mt-2 w-full rounded-lg bg-amber-400 px-3 py-1.5 text-[11.5px] font-semibold text-[#09090B] transition-colors hover:bg-amber-300"
+            >
+              {t('upgradeToUnlockBtn')} · €{record.course.price}
+            </button>
+          </div>
+        )}
         {allModules.map((mod) => {
           const isOpen = expandedModules[mod.moduleIdx] ?? false;
-          const modLocked = isModuleLocked(mod.moduleIdx);
+          const modAccess = getModuleAccess(mod.moduleIdx);
+          const modLocked = !modAccess.allowed;
+          const needsPayment = modAccess.reason === 'payment_required';
           const modDone = isModuleCompleted(mod.moduleIdx);
           return (
             <div key={mod.moduleIdx} className="mb-2 border-b border-white/[0.05] pb-2 last:border-b-0">
@@ -878,7 +1008,11 @@ export function LessonPlayerPage() {
                 type="button"
                 onClick={() => {
                   if (modLocked) {
-                    triggerToast(t('lockedModuleToast'));
+                    triggerToast(
+                      needsPayment
+                        ? t('paymentRequiredToast')
+                        : t('lockedModuleToast')
+                    );
                     return;
                   }
                   setExpandedModules((prev) => ({
@@ -886,14 +1020,26 @@ export function LessonPlayerPage() {
                     [mod.moduleIdx]: !isOpen,
                   }));
                 }}
-                title={modLocked ? t('completePreviousHint') : mod.moduleTitle}
+                title={
+                  needsPayment
+                    ? t('paymentRequiredToast')
+                    : modLocked
+                      ? t('completePreviousHint')
+                      : mod.moduleTitle
+                }
                 className={`flex w-full items-start justify-between gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
                   modLocked ? 'text-zinc-500 hover:bg-white/[0.02]' : 'hover:bg-white/[0.04]'
                 }`}
               >
                 <div className="flex min-w-0 items-start gap-2.5">
                   {modLocked ? (
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                    <span
+                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                        needsPayment
+                          ? 'bg-amber-400/15 text-amber-300'
+                          : 'bg-white/[0.08] text-zinc-300'
+                      }`}
+                    >
                       <Lock className="h-3.5 w-3.5" />
                     </span>
                   ) : modDone ? (
@@ -902,9 +1048,17 @@ export function LessonPlayerPage() {
                     <Circle className="mt-1 h-4.5 w-4.5 shrink-0 text-amber-400/80" />
                   )}
                   <div className="min-w-0">
-                    <p className="font-mono text-[11px] font-medium text-zinc-500">
+                    <p
+                      className={`font-mono text-[11px] font-medium ${
+                        needsPayment ? 'text-amber-400/90' : 'text-zinc-500'
+                      }`}
+                    >
                       {t('moduleWord')} {mod.moduleIdx + 1}
-                      {modLocked ? ` · ${t('moduleLockedLabel')}` : ''}
+                      {needsPayment
+                        ? ` · ${t('paymentLockedLabel')}`
+                        : modLocked
+                          ? ` · ${t('moduleLockedLabel')}`
+                          : ''}
                     </p>
                     <p
                       className={`mt-0.5 text-[13px] font-semibold leading-snug ${
@@ -934,15 +1088,19 @@ export function LessonPlayerPage() {
                         {group.items.map((item) => {
                           const isCurrent = item.id === currentLesson.id;
                           const done = Boolean(completedIds[item.id]);
+                          const lessonLocked = isLessonLocked(item.id);
                           return (
                             <li key={item.id}>
                               <button
                                 type="button"
                                 onClick={() => goToLesson(mod.moduleIdx, item)}
+                                title={lessonLocked ? t('watchFullVideoToast') : item.title}
                                 className={`flex w-full items-start gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                                  isCurrent
-                                    ? 'border-amber-400/50 bg-amber-400/12 text-white'
-                                    : 'border-transparent text-zinc-300 hover:bg-white/[0.04] hover:text-white'
+                                  lessonLocked
+                                    ? 'cursor-not-allowed border-transparent text-zinc-500 opacity-70'
+                                    : isCurrent
+                                      ? 'border-amber-400/50 bg-amber-400/12 text-white'
+                                      : 'border-transparent text-zinc-300 hover:bg-white/[0.04] hover:text-white'
                                 }`}
                               >
                                 <span
@@ -952,7 +1110,11 @@ export function LessonPlayerPage() {
                                   }}
                                   className="mt-0.5 shrink-0"
                                 >
-                                  {done ? (
+                                  {lessonLocked ? (
+                                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                                      <Lock className="h-3 w-3" />
+                                    </span>
+                                  ) : done ? (
                                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                                   ) : (
                                     <Circle className="h-4 w-4 text-zinc-600 hover:text-amber-400" />
@@ -961,13 +1123,18 @@ export function LessonPlayerPage() {
                                 <span className="min-w-0 flex-1">
                                   <span
                                     className={`block text-[12.5px] leading-snug ${
-                                      isCurrent ? 'font-semibold text-white' : 'font-medium text-zinc-200'
+                                      lessonLocked
+                                        ? 'font-medium text-zinc-400'
+                                        : isCurrent
+                                          ? 'font-semibold text-white'
+                                          : 'font-medium text-zinc-200'
                                     }`}
                                   >
                                     {item.title}
                                   </span>
                                   <span className="mt-0.5 block text-[11px] text-zinc-400 tabular-nums">
                                     {getItemSubtitle(item)}
+                                    {lessonLocked ? ` · ${t('lessonLockedBadge')}` : ''}
                                   </span>
                                 </span>
                               </button>
@@ -1088,11 +1255,82 @@ export function LessonPlayerPage() {
           <div className="flex min-w-0 flex-1">
             {/* MAIN LESSON STAGE */}
             <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10">
+              {currentLesson.contentPending && (
+                <div className="mx-auto max-w-[780px] rounded-2xl border border-white/10 bg-[#111114] p-8 sm:p-10">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-400">
+                    <span>{record.course.title}</span>
+                    <span>·</span>
+                    <span className="text-amber-400">
+                      {currentLesson.kind === 'video'
+                        ? t('videoType')
+                        : currentLesson.kind === 'reading'
+                          ? t('readingType')
+                          : 'Quiz'}
+                    </span>
+                    {(currentLesson.kind === 'video' || currentLesson.kind === 'reading') && (
+                      <>
+                        <span>·</span>
+                        <span className="tabular-nums">
+                          {typeof currentLesson.durationSec === 'number'
+                            ? formatTimeSec(currentLesson.durationSec)
+                            : `${currentLesson.durationMin} min`}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <h1 className="mt-3 font-display text-2xl font-semibold text-white sm:text-3xl">
+                    {currentLesson.title}
+                  </h1>
+                  <div className="mt-6 rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-10 text-center">
+                    <p className="text-sm font-medium text-zinc-200">
+                      Content not added yet
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                      This topic is registered in the course outline. Video media, reading material, or quiz questions can be attached here when ready.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* ============================================= */}
               {/* 1. VIDEO LESSON VIEW (Screenshots 1 & 2)      */}
               {/* ============================================= */}
-              {currentLesson.kind === 'video' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'video' && (
                 <div className={`mx-auto ${theaterMode ? 'max-w-full' : 'max-w-[960px]'}`}>
+                  {isIntroSlideshow ? (
+                    <SlideshowVideoPlayer
+                      slides={BUSINESS_PLAN_INTRO_SLIDES}
+                      courseTitle={record.course.title}
+                      lessonTitle={currentLesson.title}
+                      instructorName={record.course.instructor}
+                      language={locale}
+                      isCompleted={isCurrentCompleted}
+                      strictVideoLock={strictVideoLock}
+                      skipLockEnabled={skipLockEnabled}
+                      theaterMode={theaterMode}
+                      onToggleSkipLock={() =>
+                        setSkipLockEnabled((prev) => {
+                          const next = !prev;
+                          triggerToast(next ? t('skipLockedLabel') : t('skipUnlockedLabel'));
+                          return next;
+                        })
+                      }
+                      onToggleTheaterMode={() => setTheaterMode((prev) => !prev)}
+                      onComplete={() => {
+                        setCompletedIds((prev) =>
+                          prev[currentLesson.id]
+                            ? prev
+                            : { ...prev, [currentLesson.id]: true }
+                        );
+                        setDailyCompletedCount((c) => c + 1);
+                        triggerToast(t('videoCompletedToast'));
+                      }}
+                      onNotify={triggerToast}
+                      onSlideStateChange={({ slideIndex }) => setSlideshowSlideIdx(slideIndex)}
+                      jumpRequest={slideshowJumpRequest}
+                    />
+                  ) : (
+                  <>
                   {/* Video Player Frame */}
                   <div
                     ref={playerContainerRef}
@@ -1322,44 +1560,54 @@ export function LessonPlayerPage() {
                         </div>
 
                         <div className="relative flex items-center gap-1.5 sm:gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSkipLockEnabled((prev) => {
-                                const next = !prev;
-                                triggerToast(
-                                  next ? t('skipLockedLabel') : t('skipUnlockedLabel')
-                                );
-                                return next;
-                              });
-                            }}
-                            title={
-                              isFirstWatchLocked
-                                ? t('skipLockedTooltip')
-                                : t('skipUnlockedTooltip')
-                            }
-                            aria-label={
-                              isFirstWatchLocked
-                                ? t('skipLockedTooltip')
-                                : t('skipUnlockedTooltip')
-                            }
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
-                              isFirstWatchLocked
-                                ? 'border-amber-400/40 bg-amber-400/12 text-amber-300 hover:bg-amber-400/20'
-                                : 'border-white/10 bg-white/[0.04] text-zinc-400 hover:border-white/25 hover:text-white'
-                            }`}
-                          >
-                            {isFirstWatchLocked ? (
+                          {strictVideoLock && !isCurrentCompleted ? (
+                            <span
+                              title={t('strictVideoTooltip')}
+                              className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-400/15 px-2 py-1 text-[11px] font-medium text-amber-300"
+                            >
                               <Lock className="h-3.5 w-3.5" />
-                            ) : (
-                              <Unlock className="h-3.5 w-3.5" />
-                            )}
-                            <span className="hidden lg:inline">
-                              {isFirstWatchLocked
-                                ? t('skipLockedLabel')
-                                : t('skipUnlockedLabel')}
+                              <span className="hidden lg:inline">{t('strictVideoLockLabel')}</span>
                             </span>
-                          </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSkipLockEnabled((prev) => {
+                                  const next = !prev;
+                                  triggerToast(
+                                    next ? t('skipLockedLabel') : t('skipUnlockedLabel')
+                                  );
+                                  return next;
+                                });
+                              }}
+                              title={
+                                isFirstWatchLocked
+                                  ? t('skipLockedTooltip')
+                                  : t('skipUnlockedTooltip')
+                              }
+                              aria-label={
+                                isFirstWatchLocked
+                                  ? t('skipLockedTooltip')
+                                  : t('skipUnlockedTooltip')
+                              }
+                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors ${
+                                isFirstWatchLocked
+                                  ? 'border-amber-400/40 bg-amber-400/12 text-amber-300 hover:bg-amber-400/20'
+                                  : 'border-white/10 bg-white/[0.04] text-zinc-400 hover:border-white/25 hover:text-white'
+                              }`}
+                            >
+                              {isFirstWatchLocked ? (
+                                <Lock className="h-3.5 w-3.5" />
+                              ) : (
+                                <Unlock className="h-3.5 w-3.5" />
+                              )}
+                              <span className="hidden lg:inline">
+                                {isFirstWatchLocked
+                                  ? t('skipLockedLabel')
+                                  : t('skipUnlockedLabel')}
+                              </span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={cycleSpeed}
@@ -1436,6 +1684,8 @@ export function LessonPlayerPage() {
                       </div>
                     </div>
                   </div>
+                  </>
+                  )}
 
                   {/* Title Row + Save Note + Reactions */}
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
@@ -1507,10 +1757,51 @@ export function LessonPlayerPage() {
                 </div>
               )}
 
+              {!currentLesson.contentPending && currentLesson.kind === 'video' && (() => {
+                const activeUserId = user?.id ?? activeUser.email;
+                const bucketKey = `${activeUserId}::${record.id}::${currentLesson.id}`;
+                const userVideoComments = privateCommentsByKey[bucketKey] ?? [];
+                return (
+                  <PrivateLessonComments
+                    userId={activeUserId}
+                    userName={activeUser.name}
+                    userInitials={activeUser.initials}
+                    courseId={record.id}
+                    lessonId={currentLesson.id}
+                    comments={userVideoComments}
+                    onSaveComment={(entry) =>
+                      setPrivateCommentsByKey((prev) => ({
+                        ...prev,
+                        [bucketKey]: [entry, ...(prev[bucketKey] ?? [])],
+                      }))
+                    }
+                    onUpdateComment={(commentId, nextText) =>
+                      setPrivateCommentsByKey((prev) => ({
+                        ...prev,
+                        [bucketKey]: (prev[bucketKey] ?? []).map((item) =>
+                          item.id === commentId
+                            ? { ...item, text: nextText, edited: true }
+                            : item
+                        ),
+                      }))
+                    }
+                    onDeleteComment={(commentId) =>
+                      setPrivateCommentsByKey((prev) => ({
+                        ...prev,
+                        [bucketKey]: (prev[bucketKey] ?? []).filter(
+                          (item) => item.id !== commentId
+                        ),
+                      }))
+                    }
+                    onNotify={triggerToast}
+                  />
+                );
+              })()}
+
               {/* ============================================= */}
               {/* 2. SUMMARY / READING VIEW (Screenshot 3)      */}
               {/* ============================================= */}
-              {currentLesson.kind === 'text' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'text' && (
                 <InteractiveTextLesson
                   lessonTitle={currentLesson.title}
                   moduleTitle={activeModuleTitle}
@@ -1532,7 +1823,7 @@ export function LessonPlayerPage() {
                 />
               )}
 
-              {currentLesson.kind === 'reading' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'reading' && (
                 <article className="mx-auto max-w-[780px] rounded-2xl border border-white/[0.08] bg-[#111114] p-6 sm:p-10">
                   <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                     {currentLesson.title}
@@ -1700,7 +1991,7 @@ export function LessonPlayerPage() {
               {/* ============================================= */}
               {/* 3. PRACTICE & GRADED QUIZ (Screenshots 4 & 5) */}
               {/* ============================================= */}
-              {(currentLesson.kind === 'practice' || currentLesson.kind === 'graded') && (
+              {!currentLesson.contentPending && (currentLesson.kind === 'practice' || currentLesson.kind === 'graded') && (
                 <div className="mx-auto max-w-[880px] space-y-4">
                   {/* Update Notice Banner for Graded Quiz (Screenshot 5) */}
                   {currentLesson.kind === 'graded' && (
@@ -2023,7 +2314,7 @@ export function LessonPlayerPage() {
               {/* ============================================= */}
               {/* 4. PEER REVIEWED ASSIGNMENT (Screenshot 1)    */}
               {/* ============================================= */}
-              {currentLesson.kind === 'peer' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'peer' && (
                 <div className="mx-auto max-w-[960px]">
                   <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-[34px]">
                     {t('gradedPeerHeading')}
@@ -2298,7 +2589,7 @@ export function LessonPlayerPage() {
               {/* ============================================= */}
               {/* 5. HANDS-ON LAB VIEW (Screenshot 2)           */}
               {/* ============================================= */}
-              {currentLesson.kind === 'lab' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'lab' && (
                 <div className="mx-auto max-w-[900px] space-y-6">
                   {/* Top Banner Card with interlocking ring artwork */}
                   <section className="flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#131823] via-[#12131A] to-[#0D0E12] p-7 sm:flex-row sm:items-center sm:p-9">
@@ -2511,7 +2802,7 @@ export function LessonPlayerPage() {
             </main>
 
             {/* OPTIONAL RIGHT SLIDE-OUT DRAWER (Transcript / Notes / Files) */}
-            {currentLesson.kind === 'video' && rightRailTab && !theaterMode && (
+            {!currentLesson.contentPending && currentLesson.kind === 'video' && rightRailTab && !theaterMode && (
               <aside className="hidden w-[300px] shrink-0 flex-col border-l border-white/[0.08] bg-[#111114] xl:flex">
                 <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3.5">
                   <h2 className="font-display text-sm font-semibold text-white">
@@ -2545,29 +2836,63 @@ export function LessonPlayerPage() {
                         />
                       </div>
                       <div className="space-y-2.5">
-                        {filteredCues.map((cue) => {
-                          const isCurrentCue = activeCue.id === cue.id;
-                          return (
-                            <button
-                              key={cue.id}
-                              type="button"
-                              onClick={() => {
-                                handleVideoSeek(cue.timeSec);
-                                setIsPlaying(true);
-                              }}
-                              className={`block w-full rounded-lg border p-3 text-left text-xs leading-relaxed transition-colors ${
-                                isCurrentCue
-                                  ? 'border-amber-400/45 bg-amber-400/10 text-white'
-                                  : 'border-white/[0.06] bg-[#0D0D12] text-zinc-300 hover:border-white/20'
-                              }`}
-                            >
-                              <span className="font-mono text-[10px] font-semibold text-amber-400 tabular-nums">
-                                {cue.timeLabel} · {cue.speaker}
-                              </span>
-                              <p className="mt-1">{cue.text}</p>
-                            </button>
-                          );
-                        })}
+                        {isIntroSlideshow
+                          ? BUSINESS_PLAN_INTRO_SLIDES.filter((slide) => {
+                              const q = transcriptQuery.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                slide.title.toLowerCase().includes(q) ||
+                                slide.narration.toLowerCase().includes(q)
+                              );
+                            }).map((slide) => {
+                              const idx = slide.slideNumber - 1;
+                              const isCurrentSlide = idx === slideshowSlideIdx;
+                              return (
+                                <button
+                                  key={slide.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSlideshowJumpRequest({
+                                      slideIndex: idx,
+                                      nonce: Date.now(),
+                                    })
+                                  }
+                                  className={`block w-full rounded-lg border p-3 text-left text-xs leading-relaxed transition-colors ${
+                                    isCurrentSlide
+                                      ? 'border-[#0B87A6] bg-[#0B87A6]/15 text-white'
+                                      : 'border-white/[0.06] bg-[#0D0D12] text-zinc-300 hover:border-white/20'
+                                  }`}
+                                >
+                                  <span className="font-mono text-[10px] font-semibold text-[#38BDF8] tabular-nums">
+                                    Slide {slide.slideNumber} · {slide.title}
+                                  </span>
+                                  <p className="mt-1">{slide.narration}</p>
+                                </button>
+                              );
+                            })
+                          : filteredCues.map((cue) => {
+                              const isCurrentCue = activeCue.id === cue.id;
+                              return (
+                                <button
+                                  key={cue.id}
+                                  type="button"
+                                  onClick={() => {
+                                    handleVideoSeek(cue.timeSec);
+                                    setIsPlaying(true);
+                                  }}
+                                  className={`block w-full rounded-lg border p-3 text-left text-xs leading-relaxed transition-colors ${
+                                    isCurrentCue
+                                      ? 'border-amber-400/45 bg-amber-400/10 text-white'
+                                      : 'border-white/[0.06] bg-[#0D0D12] text-zinc-300 hover:border-white/20'
+                                  }`}
+                                >
+                                  <span className="font-mono text-[10px] font-semibold text-amber-400 tabular-nums">
+                                    {cue.timeLabel} · {cue.speaker}
+                                  </span>
+                                  <p className="mt-1">{cue.text}</p>
+                                </button>
+                              );
+                            })}
                       </div>
                     </div>
                   )}
@@ -2657,7 +2982,7 @@ export function LessonPlayerPage() {
             )}
 
             {/* RIGHT VERTICAL UTILITY RAIL (Transcript / Notes / Files) on Video Lessons */}
-            {currentLesson.kind === 'video' && !theaterMode && (
+            {!currentLesson.contentPending && currentLesson.kind === 'video' && !theaterMode && (
               <aside className="hidden w-[68px] shrink-0 flex-col items-center gap-2 border-l border-white/[0.08] bg-[#0D0D11] py-4 md:flex">
                 {(
                   [
@@ -2698,8 +3023,15 @@ export function LessonPlayerPage() {
             <button
               type="button"
               onClick={handleGoNext}
-              className="ml-auto inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2 text-xs font-semibold text-[#09090B] transition-colors hover:bg-amber-400 sm:text-sm"
+              className={`ml-auto inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                strictVideoLock && currentLesson.kind === 'video' && !currentLesson.contentPending && !isCompleted
+                  ? 'cursor-not-allowed border border-white/10 bg-white/[0.08] text-zinc-400'
+                  : 'bg-white text-[#09090B] hover:bg-amber-400'
+              }`}
             >
+              {strictVideoLock && currentLesson.kind === 'video' && !currentLesson.contentPending && !isCompleted && (
+                <Lock className="h-3.5 w-3.5" />
+              )}
               <span>{t('goToNextItem')}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -2748,7 +3080,7 @@ export function LessonPlayerPage() {
       )}
 
       {/* Compact Drawer Modal for Transcript/Notes/Files on smaller (<xl) viewports */}
-      {currentLesson.kind === 'video' && rightRailTab && !theaterMode && (
+      {!currentLesson.contentPending && currentLesson.kind === 'video' && rightRailTab && !theaterMode && (
         <div className="fixed inset-0 z-50 flex justify-end xl:hidden">
           <div
             className="fixed inset-0 bg-black/70 backdrop-blur-sm"
@@ -2775,23 +3107,47 @@ export function LessonPlayerPage() {
             <div className="flex-1 overflow-y-auto p-4">
               {rightRailTab === 'transcript' && (
                 <div className="space-y-2.5">
-                  {filteredCues.map((cue) => (
-                    <button
-                      key={cue.id}
-                      type="button"
-                      onClick={() => {
-                        handleVideoSeek(cue.timeSec);
-                        setIsPlaying(true);
-                        setRightRailTab(null);
-                      }}
-                      className="block w-full rounded-lg border border-white/[0.08] bg-[#0D0D12] p-3 text-left text-xs text-zinc-300"
-                    >
-                      <span className="font-mono text-[10px] text-amber-400">
-                        {cue.timeLabel} · {cue.speaker}
-                      </span>
-                      <p className="mt-1">{cue.text}</p>
-                    </button>
-                  ))}
+                  {isIntroSlideshow
+                    ? BUSINESS_PLAN_INTRO_SLIDES.map((slide) => {
+                        const idx = slide.slideNumber - 1;
+                        return (
+                          <button
+                            key={slide.id}
+                            type="button"
+                            onClick={() => {
+                              setSlideshowJumpRequest({ slideIndex: idx, nonce: Date.now() });
+                              setRightRailTab(null);
+                            }}
+                            className={`block w-full rounded-lg border p-3 text-left text-xs ${
+                              idx === slideshowSlideIdx
+                                ? 'border-[#0B87A6] bg-[#0B87A6]/15 text-white'
+                                : 'border-white/[0.08] bg-[#0D0D12] text-zinc-300'
+                            }`}
+                          >
+                            <span className="font-mono text-[10px] text-[#38BDF8]">
+                              Slide {slide.slideNumber} · {slide.title}
+                            </span>
+                            <p className="mt-1">{slide.narration}</p>
+                          </button>
+                        );
+                      })
+                    : filteredCues.map((cue) => (
+                        <button
+                          key={cue.id}
+                          type="button"
+                          onClick={() => {
+                            handleVideoSeek(cue.timeSec);
+                            setIsPlaying(true);
+                            setRightRailTab(null);
+                          }}
+                          className="block w-full rounded-lg border border-white/[0.08] bg-[#0D0D12] p-3 text-left text-xs text-zinc-300"
+                        >
+                          <span className="font-mono text-[10px] text-amber-400">
+                            {cue.timeLabel} · {cue.speaker}
+                          </span>
+                          <p className="mt-1">{cue.text}</p>
+                        </button>
+                      ))}
                 </div>
               )}
               {rightRailTab === 'notes' && (

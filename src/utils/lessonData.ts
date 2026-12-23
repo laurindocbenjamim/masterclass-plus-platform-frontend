@@ -16,6 +16,7 @@ export interface ModuleLessonItem {
   durationMin: number;
   durationSec?: number;
   gradeLabel?: string;
+  contentPending?: boolean;
 }
 
 export interface ModuleLessonGroup {
@@ -265,7 +266,10 @@ export function buildAllModuleGroups(record: DetailedCourseRecord): {
   return record.seriesCourses.map((mod, idx) => ({
     moduleIdx: idx,
     moduleTitle: mod.title,
-    groups: buildModuleGroups(record.id, idx, mod.title, record.course.category),
+    groups:
+      mod.customGroups && mod.customGroups.length > 0
+        ? mod.customGroups
+        : buildModuleGroups(record.id, idx, mod.title, record.course.category),
   }));
 }
 
@@ -273,7 +277,10 @@ export function buildInitialProgress(record: DetailedCourseRecord): LessonProgre
   const completed: Record<string, boolean> = {};
   const grades: Record<string, number | 'pending'> = {};
   const allModules = buildAllModuleGroups(record);
-  const startFresh = record.id === 'masterclass-data-engineering';
+  const startFresh =
+    record.id === 'masterclass-data-engineering' ||
+    record.id === 'business-plan-development-v1' ||
+    Boolean(record.strictSequentialVideos);
 
   allModules.forEach((mod, mIdx) => {
     mod.groups.forEach((group, gIdx) => {

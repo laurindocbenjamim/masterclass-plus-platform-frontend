@@ -21,6 +21,7 @@ export interface DemoUser {
 interface AuthContextValue {
   user: DemoUser | null;
   enrolledCourseIds: string[];
+  paidCourseIds: string[];
   completedLessons: Record<string, number[]>;
   loginDemoUser: (preferredCourseId?: string) => DemoUser;
   loginWithForm: (params: {
@@ -29,6 +30,8 @@ interface AuthContextValue {
     provider?: DemoUser['provider'];
   }) => DemoUser;
   enrollCourse: (courseId: string) => void;
+  hasPaidCourse: (courseId: string) => boolean;
+  purchaseCourse: (courseId: string) => void;
   toggleLessonComplete: (courseId: string, lessonIndex: number) => void;
   logout: () => void;
 }
@@ -61,6 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     'enterprise-ai-architecture',
     'strategic-capital-allocation',
   ]);
+  // Track purchased courses in React memory (non-free courses start in Module 1 trial mode until paid)
+  const [paidCourseIds, setPaidCourseIds] = useState<string[]>([]);
   const [completedLessons, setCompletedLessons] = useState<Record<string, number[]>>({
     'enterprise-ai-architecture': [0, 1],
     'strategic-capital-allocation': [0],
@@ -71,6 +76,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!safeId) return;
     setEnrolledCourseIds((prev) => (prev.includes(safeId) ? prev : [safeId, ...prev]));
   }, []);
+
+  const hasPaidCourse = useCallback(
+    (courseId: string) => paidCourseIds.includes(sanitizeText(courseId, 80)),
+    [paidCourseIds]
+  );
+
+  const purchaseCourse = useCallback(
+    (courseId: string) => {
+      const safeId = sanitizeText(courseId, 80);
+      if (!safeId) return;
+      setPaidCourseIds((prev) => (prev.includes(safeId) ? prev : [...prev, safeId]));
+      enrollCourse(safeId);
+    },
+    [enrollCourse]
+  );
 
   const loginDemoUser = useCallback(
     (preferredCourseId?: string) => {
@@ -138,20 +158,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       enrolledCourseIds,
+      paidCourseIds,
       completedLessons,
       loginDemoUser,
       loginWithForm,
       enrollCourse,
+      hasPaidCourse,
+      purchaseCourse,
       toggleLessonComplete,
       logout,
     }),
     [
       user,
       enrolledCourseIds,
+      paidCourseIds,
       completedLessons,
       loginDemoUser,
       loginWithForm,
       enrollCourse,
+      hasPaidCourse,
+      purchaseCourse,
       toggleLessonComplete,
       logout,
     ]

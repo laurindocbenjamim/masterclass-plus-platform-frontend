@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Home,
   Info,
+  Lock,
   MessageSquareText,
   Play,
   PlayCircle,
@@ -25,6 +26,10 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DetailedCourseRecord } from '../server/courseDatabase';
+import {
+  checkModuleAccess,
+  resolveCourseRules,
+} from '../config/courseAccessRules';
 import { fetchCourseDetailById } from '../services/courseApi';
 import { CourseAdvisorSidebar } from '../components/CourseAdvisorSidebar';
 import { EditorialArtwork } from '../components/EditorialArtwork';
@@ -38,17 +43,26 @@ interface SubModuleBreakdown {
   id: string;
   order: number;
   title: string;
+  durationLabel?: string;
   hours: number;
   videosCount: number;
   readingsCount: number;
   quizzesCount: number;
   summary: string;
+  whatYouWillLearn?: string[];
 }
 
 export function IndividualCoursePage() {
   const { courseId, moduleId } = useParams();
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const {
+    user,
+    enrolledCourseIds,
+    enrollCourse,
+    hasPaidCourse,
+    purchaseCourse,
+    loginDemoUser,
+  } = useAuth();
   const {
     t,
     locale,
@@ -105,6 +119,20 @@ export function IndividualCoursePage() {
 
   const subModules: SubModuleBreakdown[] = useMemo(() => {
     if (!topic || !record) return [];
+    if (topic.courseModules && topic.courseModules.length > 0) {
+      return topic.courseModules.map((mod) => ({
+        id: mod.id,
+        order: mod.order,
+        title: mod.title,
+        durationLabel: mod.duration,
+        hours: mod.hours,
+        videosCount: mod.videosCount,
+        readingsCount: mod.readingsCount,
+        quizzesCount: mod.quizzesCount,
+        summary: mod.summary,
+        whatYouWillLearn: mod.whatYouWillLearn,
+      }));
+    }
     const labels = [
       'Core Foundations & Mental Models',
       'Architecture Patterns & Trade-offs',
@@ -155,6 +183,10 @@ export function IndividualCoursePage() {
   const handleGoToCourse = () => {
     if (!record) return;
     enrollCourse(record.id);
+    if (topic?.courseModules && topic.courseModules.length > 0) {
+      navigate(`/dashboard/${topic.id}`);
+      return;
+    }
     navigate(`/dashboard/${record.id}`);
   };
 
@@ -636,14 +668,64 @@ export function IndividualCoursePage() {
               <div className="max-w-4xl space-y-6">
                 <div>
                   <h2 className="font-display text-2xl font-semibold text-white">
-                    {t('individualModulesHeading').replace('{count}', String(topic.modules))}
+                    {t('individualModulesHeading').replace('{count}', String(subModules.length))}
                   </h2>
                   <p className="mt-2 text-sm text-zinc-400">{t('individualModulesDesc')}</p>
+                  {(() => {
+                    const rules = resolveCourseRules({
+                      id: topic.id,
+                      course: record.course,
+                      strictSequentialVideos: topic.strictSequentialVideos,
+                    });
+                    const paid = hasPaidCourse(topic.id) || hasPaidCourse(record.id);
+                    return (
+                      <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                        {rules.requiresPaymentAfterTrial && !paid && (
+                          <div className="inline-flex flex-wrap items-center gap-3 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3.5 py-2 text-xs font-medium text-amber-200">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Lock className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                              {t('trialModeBadge')}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                purchaseCourse(topic.id);
+                                purchaseCourse(record.id);
+                                triggerToast(t('courseUnlockedToast'));
+                              }}
+                              className="rounded-md bg-amber-400 px-2.5 py-1 text-[11px] font-semibold text-[#09090B] hover:bg-amber-300"
+                            >
+                              {t('upgradeToUnlockBtn')}
+                            </button>
+                          </div>
+                        )}
+                        {topic.strictSequentialVideos && (
+                          <div className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-300">
+                            <Lock className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                            <span>{t('sequentialVideoNotice')}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111114]">
                   {subModules.map((sub, idx) => {
                     const isOpen = expandedModuleIdx === idx;
+                    const paid = hasPaidCourse(topic.id) || hasPaidCourse(record.id);
+                    const access = checkModuleAccess({
+                      record: {
+                        id: topic.id,
+                        course: record.course,
+                        strictSequentialVideos: topic.strictSequentialVideos,
+                      },
+                      moduleIdx: idx,
+                      hasPaid: paid,
+                      isPrevModuleCompleted: idx === 0,
+                    });
+                    const isLockedPreview = !access.allowed;
+                    const needsPayment = access.reason === 'payment_required';
                     return (
                       <div key={sub.id} className="px-5 py-5 sm:px-6">
                         <button
@@ -651,15 +733,32 @@ export function IndividualCoursePage() {
                           onClick={() => setExpandedModuleIdx(isOpen ? -1 : idx)}
                           className="flex w-full items-center justify-between gap-4 text-left"
                         >
-                          <div>
-                            <h3 className="font-display text-base font-semibold text-white sm:text-lg">
-                              {t('moduleWord')} {sub.order}: {sub.title}
-                            </h3>
-                            <p className="mt-1 text-xs text-zinc-400 tabular-nums">
-                              {sub.hours} {t('hoursWord')} · {sub.videosCount} {t('videoType')} ·{' '}
-                              {sub.readingsCount} {t('readingType')} · {sub.quizzesCount}{' '}
-                              {t('gradedQuizType')}
-                            </p>
+                          <div className="flex min-w-0 items-start gap-3.5">
+                            {isLockedPreview && (
+                              <span
+                                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                                  needsPayment
+                                    ? 'bg-amber-400/15 text-amber-300'
+                                    : 'bg-white/[0.08] text-zinc-300'
+                                }`}
+                              >
+                                <Lock className="h-4 w-4" />
+                              </span>
+                            )}
+                            <div className="min-w-0">
+                              <h3 className="font-display text-base font-semibold text-white sm:text-lg">
+                                {sub.title}
+                              </h3>
+                              <p className="mt-1 text-xs text-zinc-400 tabular-nums">
+                                {t('moduleWord')} {sub.order}
+                                {needsPayment
+                                  ? ` · ${t('paymentLockedLabel')}`
+                                  : isLockedPreview
+                                    ? ` · ${t('moduleLockedLabel')}`
+                                    : ''}{' '}
+                                · {sub.durationLabel ?? `${sub.hours} ${t('hoursWord')}`}
+                              </p>
+                            </div>
                           </div>
                           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-amber-400">
                             <span className="hidden sm:inline">{t('viewModuleDetails')}</span>
@@ -674,6 +773,16 @@ export function IndividualCoursePage() {
                         {isOpen && (
                           <div className="mt-4 space-y-4 border-t border-white/[0.06] pt-4">
                             <p className="text-sm leading-relaxed text-zinc-300">{sub.summary}</p>
+                            {sub.whatYouWillLearn && sub.whatYouWillLearn.length > 0 && (
+                              <ul className="space-y-1.5 text-xs text-zinc-300">
+                                {sub.whatYouWillLearn.map((obj) => (
+                                  <li key={obj} className="flex items-start gap-2">
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                                    <span>{obj}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                             <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
                               <span className="inline-flex items-center gap-1.5">
                                 <PlayCircle className="h-4 w-4 text-amber-400" />
@@ -688,14 +797,34 @@ export function IndividualCoursePage() {
                                 {sub.quizzesCount} quiz
                               </span>
                             </div>
-                            <button
-                              type="button"
-                              onClick={handleGoToCourse}
-                              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
-                            >
-                              <Play className="h-3.5 w-3.5 fill-current" />
-                              <span>{t('startModuleBtn')}</span>
-                            </button>
+                            {needsPayment ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  purchaseCourse(topic.id);
+                                  purchaseCourse(record.id);
+                                  triggerToast(t('courseUnlockedToast'));
+                                }}
+                                className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2 text-xs font-semibold text-[#09090B] hover:bg-amber-300"
+                              >
+                                <Lock className="h-3.5 w-3.5" />
+                                <span>{t('upgradeToUnlockBtn')}</span>
+                              </button>
+                            ) : isLockedPreview ? (
+                              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-zinc-400">
+                                <Lock className="h-3.5 w-3.5" />
+                                <span>{t('completePreviousHint')}</span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={handleGoToCourse}
+                                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
+                              >
+                                <Play className="h-3.5 w-3.5 fill-current" />
+                                <span>{t('startModuleBtn')}</span>
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>

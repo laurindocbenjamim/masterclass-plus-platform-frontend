@@ -8,6 +8,27 @@ import {
   DATA_ENGINEERING_SKILLS,
   DATA_ENGINEERING_TOOLS,
 } from '../data/dataEngineeringCertificate';
+import {
+  BUSINESS_PLAN_COURSE_ID,
+  BUSINESS_PLAN_INSTRUCTORS,
+  BUSINESS_PLAN_OUTCOMES,
+  BUSINESS_PLAN_REVIEWS,
+  BUSINESS_PLAN_SERIES,
+} from '../data/businessPlanCourse';
+import type { ModuleLessonGroup } from '../utils/lessonData';
+
+export interface CourseModuleItem {
+  id: string;
+  order: number;
+  title: string;
+  duration: string;
+  hours: number;
+  videosCount: number;
+  readingsCount: number;
+  quizzesCount: number;
+  summary: string;
+  whatYouWillLearn: string[];
+}
 
 export interface CourseSeriesItem {
   id: string;
@@ -22,6 +43,9 @@ export interface CourseSeriesItem {
   summary: string;
   whatYouWillLearn: string[];
   skills: string[];
+  courseModules?: CourseModuleItem[];
+  customGroups?: ModuleLessonGroup[];
+  strictSequentialVideos?: boolean;
 }
 
 export interface CourseOutcomeMetric {
@@ -86,6 +110,7 @@ export interface DetailedCourseRecord {
   targetRoles: string[];
   reviews: CourseReviewRecord[];
   advisor: CourseAdvisorKnowledge;
+  strictSequentialVideos?: boolean;
 }
 
 const PARTNER_META: Record<
@@ -623,8 +648,149 @@ export const STATIC_COURSE_DB: Record<string, DetailedCourseRecord> = COURSES.re
       };
       return acc;
     }
+    if (course.id === BUSINESS_PLAN_COURSE_ID) {
+      acc[course.id] = {
+        id: course.id,
+        course,
+        partnerName: 'NORTHGATE',
+        partnerStyle: 'serif',
+        categoryBreadcrumb: 'Business & Strategy',
+        subcategoryBreadcrumb: 'Business Plan Development',
+        seriesCount: BUSINESS_PLAN_SERIES.length,
+        enrolledCount: 0,
+        reviewCount: 0,
+        ratingBreakdown: [0, 0, 0, 0, 0],
+        scheduleLabel: '2h 55m total runtime (Draft V1)',
+        paceLabel: 'Self-paced · Content coming soon',
+        trending: false,
+        heroSubtitle: course.description,
+        instructors: BUSINESS_PLAN_INSTRUCTORS,
+        additionalInstructorsCount: 0,
+        promoPriceYearly: '€171/year',
+        promoPriceMonthly: '€14/month, billed annually',
+        whatYouWillLearn: course.syllabus,
+        skills: BUSINESS_PLAN_SERIES[0].skills,
+        tools: ['Lean Canvas', 'Financial Model Sheet', 'Pitch Deck', 'AI Strategy Brief'],
+        languagesCount: 3,
+        languages: ['English', 'Portuguese', 'Spanish'],
+        seriesCourses: BUSINESS_PLAN_SERIES,
+        outcomeMetrics: BUSINESS_PLAN_OUTCOMES,
+        targetRoles: ['Founder', 'Product Manager', 'Business Strategist'],
+        reviews: BUSINESS_PLAN_REVIEWS,
+        advisor: {
+          hireabilityAnswer:
+            'Business plan Development - V1 defines the complete 9-topic curriculum paired with QUIZ 1 through QUIZ 9. Lesson content will be populated in the next step.',
+          alternativesAnswer:
+            'Pair this curriculum with Capital Allocation & High-Growth Financial Strategy for deeper corporate finance modeling.',
+          backgroundAnswer:
+            'Foundation level with exact video and reading timings ready for content authoring.',
+          careerTargetAnswers: {
+            'Looking for my first job in this field':
+              'Start with Introduction to Business Plans once lesson content is published.',
+            'Switching careers into this field':
+              'Use the 9-topic outline to track every core pillar of modern business planning.',
+            'Already working in this field':
+              'Review Topic 9 (AI, Automation & Data-Driven Operations) to modernize existing business plans.',
+            'Exploring options':
+              'Browse the full 18-item outline inside the Modules tab.',
+          },
+        },
+      };
+      return acc;
+    }
     acc[course.id] = buildCourseRecord(course, index);
     return acc;
   },
   {} as Record<string, DetailedCourseRecord>
 );
+
+// Also register standalone course records for any series item that specifies its own full module list
+// (e.g., 'mde-c12' — Introduction to Big Data with Spark and Hadoop with 7 exact modules and strict full-video unlocking).
+for (const seriesItem of DATA_ENGINEERING_SERIES) {
+  if (seriesItem.courseModules && seriesItem.courseModules.length > 0) {
+    STATIC_COURSE_DB[seriesItem.id] = {
+      id: seriesItem.id,
+      course: {
+        id: seriesItem.id,
+        title: seriesItem.title,
+        category: 'Data & AI',
+        instructor: DATA_ENGINEERING_INSTRUCTORS[1].name,
+        instructorRole: DATA_ENGINEERING_INSTRUCTORS[1].role,
+        duration: seriesItem.duration,
+        lessons: seriesItem.courseModules.length,
+        level: 'Intermediate',
+        price: 49,
+        rating: seriesItem.rating,
+        views: 192926,
+        viewsLabel: '192.9k learners',
+        description: seriesItem.summary,
+        motif: seriesItem.motif,
+        accentHex: seriesItem.accentHex,
+        syllabus: seriesItem.whatYouWillLearn,
+      },
+      partnerName: '+MASTERCLASS',
+      partnerStyle: 'mono',
+      categoryBreadcrumb: 'Information Technology',
+      subcategoryBreadcrumb: 'Big Data & Distributed Systems',
+      seriesCount: seriesItem.courseModules.length,
+      enrolledCount: 84210,
+      reviewCount: 14820,
+      ratingBreakdown: [74, 19, 4, 1, 2],
+      scheduleLabel: `${seriesItem.hours} hours total`,
+      paceLabel: 'Strict sequential progression · Watch each video in full',
+      trending: true,
+      heroSubtitle: seriesItem.summary,
+      instructors: DATA_ENGINEERING_INSTRUCTORS.slice(1, 3),
+      additionalInstructorsCount: 2,
+      promoPriceYearly: '€171/year',
+      promoPriceMonthly: '€14/month, billed annually',
+      whatYouWillLearn: seriesItem.whatYouWillLearn,
+      skills: seriesItem.skills,
+      tools: ['Apache Spark', 'Apache Hadoop', 'Spark SQL', 'HDFS', 'Hive', 'Docker', 'Kubernetes'],
+      languagesCount: 18,
+      languages: [
+        'English',
+        'Spanish',
+        'Portuguese',
+        'French',
+        'German',
+        'Japanese',
+        'Korean',
+        'Italian',
+      ],
+      seriesCourses: seriesItem.courseModules.map((mod) => ({
+        id: mod.id,
+        order: mod.order,
+        title: mod.title,
+        duration: mod.duration,
+        hours: mod.hours,
+        rating: seriesItem.rating,
+        modules: 1,
+        accentHex: seriesItem.accentHex,
+        motif: seriesItem.motif,
+        summary: mod.summary,
+        whatYouWillLearn: mod.whatYouWillLearn,
+        skills: seriesItem.skills.slice(0, 6),
+      })),
+      outcomeMetrics: DATA_ENGINEERING_OUTCOMES,
+      targetRoles: ['Big Data Engineer', 'Spark Developer', 'Data Platform Engineer'],
+      reviews: DATA_ENGINEERING_REVIEWS,
+      advisor: {
+        hireabilityAnswer: `"${seriesItem.title}" builds hands-on Apache Spark and Hadoop skills used across modern distributed data engineering teams.`,
+        alternativesAnswer: `Complete this course inside the 16-course +Masterclass Data Engineering Professional Certificate.`,
+        backgroundAnswer: `7 structured modules (${seriesItem.hours} hours). Every lesson unlocks sequentially only after the previous video lesson has been watched completely.`,
+        careerTargetAnswers: {
+          'Looking for my first job in this field':
+            'Work through Modules 1 to 7 in order and finish the Spark capstone project to showcase your distributed processing skills.',
+          'Switching careers into this field':
+            'Watching every video in full builds solid HDFS, MapReduce, Spark DataFrame, and tuning intuition before moving to labs.',
+          'Already working in this field':
+            'Use Modules 4–6 to deepen Catalyst, Tungsten, runtime deployment, and cluster monitoring mastery.',
+          'Exploring options':
+            'Start with Module 1 (What Is Big Data?) to see how distributed compute fits into modern data platforms.',
+        },
+      },
+      strictSequentialVideos: Boolean(seriesItem.strictSequentialVideos),
+    };
+  }
+}

@@ -28,12 +28,18 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import {
+  checkLessonAccess,
+  checkModuleAccess,
+  resolveCourseRules,
+} from '../config/courseAccessRules';
 import { EditorialArtwork } from '../components/EditorialArtwork';
 import { ProfileMenu } from '../components/ProfileMenu';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 import {
   buildModuleGroups,
+  formatTimeSec,
   LessonItemKind,
   ModuleLessonItem,
 } from '../utils/lessonData';
@@ -64,7 +70,14 @@ interface DiscussionPost {
 export function DashboardPage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const {
+    user,
+    enrolledCourseIds,
+    enrollCourse,
+    hasPaidCourse,
+    purchaseCourse,
+    loginDemoUser,
+  } = useAuth();
   const {
     t,
     locale,
@@ -146,26 +159,67 @@ export function DashboardPage() {
   const allModuleGroups = useMemo(
     () =>
       moduleList.map((mod, idx) =>
-        buildModuleGroups(record.id, idx, mod.title, record.course.category)
+        mod.customGroups && mod.customGroups.length > 0
+          ? mod.customGroups
+          : buildModuleGroups(record.id, idx, mod.title, record.course.category)
       ),
     [record.id, record.course.category, moduleList]
   );
 
   const moduleGroups = allModuleGroups[activeModuleIdx] ?? [];
 
+  const courseRules = useMemo(() => resolveCourseRules(record), [record]);
+  const hasPaid = hasPaidCourse(record.id);
+  const strictVideoLock = courseRules.enforceFullVideoWatch;
+
   const isModuleCompleted = (idx: number) => {
     const items = (allModuleGroups[idx] ?? []).flatMap((g) => g.items);
     return items.length > 0 && items.every((i) => Boolean(completedItemIds[i.id]));
   };
 
-  const isModuleLocked = (idx: number) => {
-    if (idx === 0) return false;
-    return !isModuleCompleted(idx - 1);
+  const getModuleAccess = (idx: number) =>
+    checkModuleAccess({
+      record,
+      moduleIdx: idx,
+      hasPaid,
+      isPrevModuleCompleted: idx <= 0 ? true : isModuleCompleted(idx - 1),
+    });
+
+  const isModuleLocked = (idx: number) => !getModuleAccess(idx).allowed;
+
+  const flatCourseLessons = useMemo(
+    () =>
+      allModuleGroups.flatMap((groups, modIdx) =>
+        groups.flatMap((g) => g.items.map((item) => ({ modIdx, item })))
+      ),
+    [allModuleGroups]
+  );
+
+  const getLessonAccess = (itemId: string) => {
+    const pos = flatCourseLessons.findIndex((e) => e.item.id === itemId);
+    const entry = pos >= 0 ? flatCourseLessons[pos] : null;
+    if (!entry) return { allowed: true, reason: 'ok' as const };
+    return checkLessonAccess({
+      record,
+      moduleIdx: entry.modIdx,
+      lessonPosition: pos,
+      hasPaid,
+      isPrevLessonCompleted:
+        pos <= 0 ? true : Boolean(completedItemIds[flatCourseLessons[pos - 1].item.id]),
+      isPrevModuleCompleted:
+        entry.modIdx <= 0 ? true : isModuleCompleted(entry.modIdx - 1),
+    });
   };
 
-  // Initialize first few items as completed for existing pre-seeded courses, keeping the Data Engineering certificate fresh so Modules 2-16 show locked
+  const isLessonLocked = (itemId: string) => !getLessonAccess(itemId).allowed;
+
+  // Initialize first few items as completed for existing pre-seeded courses, keeping fresh/strict courses unlocked at Lesson 1 only
   useEffect(() => {
-    if (record.id !== 'masterclass-data-engineering') {
+    if (
+      record.id !== 'masterclass-data-engineering' &&
+      record.id !== 'business-plan-development-v1' &&
+      !strictVideoLock
+    ) {
       setCompletedItemIds((prev) => {
         const next = { ...prev };
         const firstGroups = allModuleGroups[0] ?? [];
@@ -469,64 +523,108 @@ export function DashboardPage() {
             </button>
 
             {materialOpen && (
-              <ul className="mt-1.5 max-h-[420px] space-y-1 overflow-y-auto pr-1">
-                {moduleList.map((mod, idx) => {
-                  const isActive =
-                    sidebarSection === 'material' && activeModuleIdx === idx;
-                  const modDone = isModuleCompleted(idx);
-                  const modLocked = isModuleLocked(idx);
-                  return (
-                    <li key={mod.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (modLocked) {
-                            triggerToast(t('lockedModuleToast'));
-                            return;
+              <>
+                {courseRules.requiresPaymentAfterTrial && !hasPaid && (
+                  <div className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3">
+                    <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
+                      <Lock className="h-3.5 w-3.5 shrink-0" />
+                      <span>{t('trialModeBadge')}</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        purchaseCourse(record.id);
+                        triggerToast(t('courseUnlockedToast'));
+                      }}
+                      className="mt-2 w-full rounded-lg bg-amber-400 px-3 py-1.5 text-[11.5px] font-semibold text-[#09090B] transition-colors hover:bg-amber-300"
+                    >
+                      {t('upgradeToUnlockBtn')} · €{record.course.price}
+                    </button>
+                  </div>
+                )}
+                <ul className="mt-1.5 max-h-[420px] space-y-1 overflow-y-auto pr-1">
+                  {moduleList.map((mod, idx) => {
+                    const isActive =
+                      sidebarSection === 'material' && activeModuleIdx === idx;
+                    const modDone = isModuleCompleted(idx);
+                    const modAccess = getModuleAccess(idx);
+                    const modLocked = !modAccess.allowed;
+                    const needsPayment = modAccess.reason === 'payment_required';
+                    return (
+                      <li key={mod.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (modLocked) {
+                              triggerToast(
+                                needsPayment
+                                  ? t('paymentRequiredToast')
+                                  : t('lockedModuleToast')
+                              );
+                              return;
+                            }
+                            setSidebarSection('material');
+                            setActiveModuleIdx(idx);
+                            setShowObjectives(false);
+                          }}
+                          title={
+                            needsPayment
+                              ? t('paymentRequiredToast')
+                              : modLocked
+                                ? t('completePreviousHint')
+                                : mod.title
                           }
-                          setSidebarSection('material');
-                          setActiveModuleIdx(idx);
-                          setShowObjectives(false);
-                        }}
-                        title={modLocked ? t('completePreviousHint') : mod.title}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13.5px] transition-colors ${
-                          isActive
-                            ? 'border border-amber-400/40 bg-amber-400/12 font-semibold text-white'
-                            : modLocked
-                              ? 'border border-transparent text-zinc-500 hover:bg-white/[0.03] hover:text-zinc-300'
-                              : 'border border-transparent text-zinc-300 hover:bg-white/[0.05] hover:text-white'
-                        }`}
-                      >
-                        {modLocked ? (
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
-                            <Lock className="h-3.5 w-3.5" />
+                          className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13.5px] transition-colors ${
+                            isActive
+                              ? 'border border-amber-400/40 bg-amber-400/12 font-semibold text-white'
+                              : modLocked
+                                ? 'border border-transparent text-zinc-500 hover:bg-white/[0.03] hover:text-zinc-300'
+                                : 'border border-transparent text-zinc-300 hover:bg-white/[0.05] hover:text-white'
+                          }`}
+                        >
+                          {modLocked ? (
+                            <span
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                                needsPayment
+                                  ? 'bg-amber-400/15 text-amber-300'
+                                  : 'bg-white/[0.08] text-zinc-300'
+                              }`}
+                            >
+                              <Lock className="h-3.5 w-3.5" />
+                            </span>
+                          ) : modDone ? (
+                            <CheckCircle2
+                              className={`h-5 w-5 shrink-0 ${
+                                isActive ? 'text-amber-400' : 'text-emerald-400'
+                              }`}
+                            />
+                          ) : (
+                            <Circle
+                              className={`h-5 w-5 shrink-0 ${
+                                isActive ? 'text-amber-400' : 'text-zinc-500'
+                              }`}
+                            />
+                          )}
+                          <span className="min-w-0 flex-1 truncate">
+                            {t('moduleWord')} {idx + 1}
                           </span>
-                        ) : modDone ? (
-                          <CheckCircle2
-                            className={`h-5 w-5 shrink-0 ${
-                              isActive ? 'text-amber-400' : 'text-emerald-400'
-                            }`}
-                          />
-                        ) : (
-                          <Circle
-                            className={`h-5 w-5 shrink-0 ${
-                              isActive ? 'text-amber-400' : 'text-zinc-500'
-                            }`}
-                          />
-                        )}
-                        <span className="min-w-0 flex-1 truncate">
-                          {t('moduleWord')} {idx + 1}
-                        </span>
-                        {modLocked && (
-                          <span className="shrink-0 font-mono text-[9.5px] uppercase tracking-wider text-zinc-600">
-                            {t('moduleLockedLabel')}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                          {modLocked && (
+                            <span
+                              className={`shrink-0 font-mono text-[9.5px] uppercase tracking-wider ${
+                                needsPayment ? 'text-amber-400/90' : 'text-zinc-600'
+                              }`}
+                            >
+                              {needsPayment
+                                ? t('paymentLockedLabel')
+                                : t('moduleLockedLabel')}
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
           </div>
 
@@ -816,43 +914,84 @@ export function DashboardPage() {
                               <ul className="divide-y divide-white/[0.06]">
                                 {group.items.map((item) => {
                                   const done = Boolean(completedItemIds[item.id]);
-                                  const isResumeTarget = nextResumeItem?.id === item.id;
+                                  const lessonLocked = isLessonLocked(item.id);
+                                  const isResumeTarget =
+                                    !lessonLocked && nextResumeItem?.id === item.id;
                                   return (
                                     <li
                                       key={item.id}
                                       className={`flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors ${
-                                        isResumeTarget
-                                          ? 'bg-amber-400/[0.07]'
-                                          : 'hover:bg-white/[0.03]'
+                                        lessonLocked
+                                          ? 'opacity-65'
+                                          : isResumeTarget
+                                            ? 'bg-amber-400/[0.07]'
+                                            : 'hover:bg-white/[0.03]'
                                       }`}
                                     >
                                       <div className="flex min-w-0 flex-1 items-center gap-3.5">
                                         <button
                                           type="button"
-                                          onClick={() => toggleItemComplete(item.id)}
-                                          aria-label={`Toggle completion for ${item.title}`}
-                                          className="transition-transform hover:scale-110"
+                                          onClick={() => {
+                                            if (lessonLocked) {
+                                              triggerToast(t('watchFullVideoToast'));
+                                              return;
+                                            }
+                                            if (strictVideoLock && item.kind === 'video' && !done) {
+                                              triggerToast(t('watchFullVideoToast'));
+                                              return;
+                                            }
+                                            toggleItemComplete(item.id);
+                                          }}
+                                          aria-label={
+                                            lessonLocked
+                                              ? `${item.title} (${t('lessonLockedBadge')})`
+                                              : `Toggle completion for ${item.title}`
+                                          }
+                                          className={
+                                            lessonLocked
+                                              ? 'cursor-not-allowed'
+                                              : 'transition-transform hover:scale-110'
+                                          }
                                         >
-                                          {renderLessonIcon(item, done)}
+                                          {lessonLocked ? (
+                                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-zinc-300">
+                                              <Lock className="h-3.5 w-3.5" />
+                                            </span>
+                                          ) : (
+                                            renderLessonIcon(item, done)
+                                          )}
                                         </button>
 
                                         <button
                                           type="button"
-                                          onClick={() =>
+                                          onClick={() => {
+                                            if (lessonLocked) {
+                                              triggerToast(t('watchFullVideoToast'));
+                                              return;
+                                            }
                                             navigate(
                                               `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${item.id}`
-                                            )
-                                          }
-                                          className="min-w-0 text-left"
+                                            );
+                                          }}
+                                          className={`min-w-0 text-left ${
+                                            lessonLocked ? 'cursor-not-allowed' : ''
+                                          }`}
                                         >
                                           <p
                                             className={`truncate text-[13.5px] font-medium ${
-                                              isResumeTarget
-                                                ? 'text-white'
-                                                : 'text-zinc-200 hover:text-amber-300'
+                                              lessonLocked
+                                                ? 'text-zinc-400'
+                                                : isResumeTarget
+                                                  ? 'text-white'
+                                                  : 'text-zinc-200 hover:text-amber-300'
                                             }`}
                                           >
                                             {item.title}
+                                            {lessonLocked && (
+                                              <span className="ml-2 rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-zinc-400">
+                                                {t('lessonLockedBadge')}
+                                              </span>
+                                            )}
                                           </p>
                                           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-zinc-400 tabular-nums">
                                             <span>{getKindLabel(item.kind)}</span>
@@ -860,7 +999,21 @@ export function DashboardPage() {
                                             item.kind === 'reading' ||
                                             item.kind === 'text' ||
                                             item.kind === 'lab' ? (
-                                              <span>· {item.durationMin} min</span>
+                                              <>
+                                                <span>
+                                                  ·{' '}
+                                                  {typeof item.durationSec === 'number'
+                                                    ? formatTimeSec(item.durationSec)
+                                                    : `${item.durationMin} min`}
+                                                </span>
+                                                {item.contentPending && (
+                                                  <span className="ml-1 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
+                                                    Content pending
+                                                  </span>
+                                                )}
+                                              </>
+                                            ) : item.contentPending ? (
+                                              <span>· Content pending</span>
                                             ) : (
                                               <>
                                                 <span>· {t('submittedLabel')}</span>
