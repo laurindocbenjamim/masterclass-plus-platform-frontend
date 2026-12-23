@@ -248,6 +248,60 @@ export function GamifiedQuizRunner({
               </h2>
             </div>
 
+            {currentQuestion.dataTable && (
+              <div className="mt-5 overflow-hidden rounded-xl border border-[#0B87A6]/35 bg-[#151A23]">
+                {currentQuestion.dataTable.title && (
+                  <div className="border-b border-white/[0.08] bg-[#0B87A6]/12 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                    {currentQuestion.dataTable.title}
+                  </div>
+                )}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs sm:text-[13px]">
+                    <thead className="border-b border-white/[0.08] bg-white/[0.03] text-slate-300">
+                      <tr>
+                        {currentQuestion.dataTable.columns.map((col, colIdx) => (
+                          <th
+                            key={col}
+                            className={`px-4 py-2.5 font-semibold ${
+                              colIdx === 0 ? 'text-left' : 'text-right'
+                            }`}
+                          >
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06]">
+                      {currentQuestion.dataTable.rows.map((row, rowIdx) => (
+                        <tr
+                          key={`${row[0]}-${rowIdx}`}
+                          className={rowIdx % 2 === 1 ? 'bg-white/[0.02]' : ''}
+                        >
+                          {row.map((cell, cellIdx) => (
+                            <td
+                              key={`${cell}-${cellIdx}`}
+                              className={`px-4 py-2.5 ${
+                                cellIdx === 0
+                                  ? 'font-medium text-slate-200'
+                                  : 'text-right font-mono font-semibold text-white tabular-nums'
+                              }`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {currentQuestion.dataTable.note && (
+                  <p className="border-t border-white/[0.06] bg-white/[0.02] px-4 py-2 text-[11px] text-slate-400">
+                    {currentQuestion.dataTable.note}
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* 2x2 Grid of option cards matching Screenshot 3 */}
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {currentQuestion.options.map((opt, optIdx) => {

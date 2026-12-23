@@ -1,3 +1,5 @@
+import type { DataTableSpec } from '../utils/lessonData';
+
 export type SlideLayout =
   | 'title'
   | 'index'
@@ -7,7 +9,8 @@ export type SlideLayout =
   | 'components'
   | 'template'
   | 'takeaways'
-  | 'assignment';
+  | 'assignment'
+  | 'split-bullets';
 
 export interface IntroSlideItem {
   label: string;
@@ -35,14 +38,17 @@ export interface BusinessPlanIntroSlide {
   title: string;
   subtitle?: string;
   accentNote?: string;
+  artKey?: string;
   estimatedSec: number;
   narration: string;
   indexItems?: string[];
+  indexJumpMap?: number[];
   bulletItems?: IntroSlideItem[];
   matrixCells?: IntroSlideMatrixCell[];
   templateRows?: IntroSlideTemplateRow[];
   assignmentPrompt?: string;
   checklist?: string[];
+  dataTable?: DataTableSpec;
 }
 
 export const BUSINESS_PLAN_INTRO_SLIDESHOW_ID = 'bpd-v1-l1';

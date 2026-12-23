@@ -78,6 +78,30 @@ import {
   BUSINESS_PLAN_INTRO_SLIDESHOW_ID,
 } from '../data/businessPlanIntroSlides';
 import {
+  BUSINESS_PLAN_VALUE_PROP_SLIDES,
+  BUSINESS_PLAN_VALUE_PROP_SLIDESHOW_ID,
+} from '../data/businessPlanValuePropSlides';
+import {
+  BUSINESS_PLAN_FINANCIAL_SLIDES,
+  BUSINESS_PLAN_FINANCIAL_SLIDESHOW_ID,
+} from '../data/businessPlanFinancialSlides';
+import {
+  BUSINESS_PLAN_MARKETING_SLIDES,
+  BUSINESS_PLAN_MARKETING_SLIDESHOW_ID,
+} from '../data/businessPlanMarketingSlides';
+import {
+  BUSINESS_PLAN_SUSTAINABILITY_SLIDES,
+  BUSINESS_PLAN_SUSTAINABILITY_SLIDESHOW_ID,
+} from '../data/businessPlanSustainabilitySlides';
+import {
+  BUSINESS_PLAN_RISK_SLIDES,
+  BUSINESS_PLAN_RISK_SLIDESHOW_ID,
+} from '../data/businessPlanRiskSlides';
+import {
+  BUSINESS_PLAN_PITCH_SLIDES,
+  BUSINESS_PLAN_PITCH_SLIDESHOW_ID,
+} from '../data/businessPlanPitchSlides';
+import {
   BUSINESS_PLAN_QUIZZES,
   DEFAULT_QUIZ_META,
 } from '../data/businessPlanQuizzes';
@@ -303,6 +327,7 @@ export function LessonPlayerPage() {
   const activeModuleTitle = currentEntry.moduleTitle;
   const currentFlatIndex = flatItems.findIndex((e) => e.item.id === currentLesson.id);
   const nextEntry = flatItems[currentFlatIndex + 1] ?? flatItems[0];
+  const prerequisiteEntry = currentFlatIndex > 0 ? flatItems[currentFlatIndex - 1] : null;
 
   // Ensure auth demo user & enrollment
   useEffect(() => {
@@ -322,6 +347,10 @@ export function LessonPlayerPage() {
     initialSeed.grades
   );
   const [dailyCompletedCount, setDailyCompletedCount] = useState(0);
+  const isQuizLockedByPrereq =
+    (currentLesson.kind === 'practice' || currentLesson.kind === 'graded') &&
+    Boolean(prerequisiteEntry) &&
+    !completedIds[prerequisiteEntry!.item.id];
 
   // Sync seed when switching courses
   useEffect(() => {
@@ -465,13 +494,35 @@ export function LessonPlayerPage() {
     (strictVideoLock || skipLockEnabled) &&
     !isCurrentCompleted;
 
-  const isIntroSlideshow =
+  const activeSlideshowSlides =
     record.id === 'business-plan-development-v1' &&
-    currentLesson.id === BUSINESS_PLAN_INTRO_SLIDESHOW_ID;
+    currentLesson.id === BUSINESS_PLAN_INTRO_SLIDESHOW_ID
+      ? BUSINESS_PLAN_INTRO_SLIDES
+      : record.id === 'business-plan-development-v1' &&
+          currentLesson.id === BUSINESS_PLAN_VALUE_PROP_SLIDESHOW_ID
+        ? BUSINESS_PLAN_VALUE_PROP_SLIDES
+        : record.id === 'business-plan-development-v1' &&
+            currentLesson.id === BUSINESS_PLAN_FINANCIAL_SLIDESHOW_ID
+          ? BUSINESS_PLAN_FINANCIAL_SLIDES
+          : record.id === 'business-plan-development-v1' &&
+              currentLesson.id === BUSINESS_PLAN_MARKETING_SLIDESHOW_ID
+            ? BUSINESS_PLAN_MARKETING_SLIDES
+            : record.id === 'business-plan-development-v1' &&
+                currentLesson.id === BUSINESS_PLAN_SUSTAINABILITY_SLIDESHOW_ID
+              ? BUSINESS_PLAN_SUSTAINABILITY_SLIDES
+              : record.id === 'business-plan-development-v1' &&
+                  currentLesson.id === BUSINESS_PLAN_RISK_SLIDESHOW_ID
+                ? BUSINESS_PLAN_RISK_SLIDES
+                : record.id === 'business-plan-development-v1' &&
+                    currentLesson.id === BUSINESS_PLAN_PITCH_SLIDESHOW_ID
+                  ? BUSINESS_PLAN_PITCH_SLIDES
+                  : null;
+
+  const isIntroSlideshow = Boolean(activeSlideshowSlides);
 
   const handleDownloadTranscript = () => {
-    const sections = isIntroSlideshow
-      ? BUSINESS_PLAN_INTRO_SLIDES.map((slide) => ({
+    const sections = activeSlideshowSlides
+      ? activeSlideshowSlides.map((slide) => ({
           heading: `Slide ${slide.slideNumber} (${slide.sectionLabel}) — ${slide.title}`,
           body: slide.narration,
         }))
@@ -1393,9 +1444,10 @@ export function LessonPlayerPage() {
               {/* ============================================= */}
               {!currentLesson.contentPending && currentLesson.kind === 'video' && (
                 <div className={`mx-auto ${theaterMode ? 'max-w-full' : 'max-w-[960px]'}`}>
-                  {isIntroSlideshow ? (
+                  {activeSlideshowSlides ? (
                     <SlideshowVideoPlayer
-                      slides={BUSINESS_PLAN_INTRO_SLIDES}
+                      key={currentLesson.id}
+                      slides={activeSlideshowSlides}
                       courseTitle={record.course.title}
                       lessonTitle={currentLesson.title}
                       instructorName={record.course.instructor}
@@ -1914,17 +1966,20 @@ export function LessonPlayerPage() {
                   instructorName={record.course.instructor}
                   instructorPhotoUrl={facultyExperts[0]?.photoUrl}
                   data={interactiveTextData}
+                  isCompleted={isCompleted}
                   onCompleteLesson={() => {
                     if (!completedIds[currentLesson.id]) {
                       setDailyCompletedCount((c) => c + 1);
+                      setCompletedIds((prev) => ({
+                        ...prev,
+                        [currentLesson.id]: true,
+                      }));
+                      triggerToast(
+                        `${currentLesson.title}: ${t('completedStatus')} — next quiz unlocked!`
+                      );
                     }
-                    setCompletedIds((prev) => ({
-                      ...prev,
-                      [currentLesson.id]: true,
-                    }));
-                    triggerToast(`${currentLesson.title}: ${t('completedStatus')}`);
-                    handleGoNext();
                   }}
+                  onContinueNext={handleGoNext}
                   onNotify={triggerToast}
                 />
               )}
@@ -2169,35 +2224,94 @@ export function LessonPlayerPage() {
                         <div className="mt-6 flex flex-wrap items-center gap-3">
                           {currentLesson.kind === 'graded' ? (
                             <>
+                              {isQuizLockedByPrereq && prerequisiteEntry ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigate(
+                                      `/dashboard/${record.id}/module/${prerequisiteEntry.moduleIdx}/lesson/${prerequisiteEntry.item.id}`
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-300"
+                                >
+                                  <span>Go to lesson</span>
+                                  <ArrowRight className="h-4 w-4" />
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={handleGoNext}
+                                  className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
+                                >
+                                  {t('goToNextItem')}
+                                </button>
+                              )}
                               <button
                                 type="button"
-                                onClick={handleGoNext}
-                                className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
-                              >
-                                {t('goToNextItem')}
-                              </button>
-                              <button
-                                type="button"
+                                disabled={isQuizLockedByPrereq}
                                 onClick={() => {
+                                  if (isQuizLockedByPrereq && prerequisiteEntry) {
+                                    triggerToast(
+                                      `Complete "${prerequisiteEntry.item.title}" before starting ${currentLesson.title}.`
+                                    );
+                                    return;
+                                  }
                                   setQuizActive(true);
                                   setShowFeedbackPanel('none');
                                 }}
-                                className="rounded-lg px-4 py-2.5 text-sm font-semibold text-amber-400 transition-colors hover:bg-amber-400/10 hover:text-amber-300"
+                                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
+                                  isQuizLockedByPrereq
+                                    ? 'cursor-not-allowed border border-white/10 bg-white/[0.04] text-zinc-500'
+                                    : 'text-amber-400 hover:bg-amber-400/10 hover:text-amber-300'
+                                }`}
                               >
-                                {activeSubmission ? t('retakeAssignment') : t('resumeAssignment')}
+                                {isQuizLockedByPrereq && <Lock className="h-3.5 w-3.5" />}
+                                <span>
+                                  {activeSubmission ? t('retakeAssignment') : t('resumeAssignment')}
+                                </span>
                               </button>
                             </>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setQuizActive(true);
-                                setShowFeedbackPanel('none');
-                              }}
-                              className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
-                            >
-                              {activeSubmission ? t('retakeAssignment') : t('resumeAssignment')}
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                disabled={isQuizLockedByPrereq}
+                                onClick={() => {
+                                  if (isQuizLockedByPrereq && prerequisiteEntry) {
+                                    triggerToast(
+                                      `Complete "${prerequisiteEntry.item.title}" before starting ${currentLesson.title}.`
+                                    );
+                                    return;
+                                  }
+                                  setQuizActive(true);
+                                  setShowFeedbackPanel('none');
+                                }}
+                                className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
+                                  isQuizLockedByPrereq
+                                    ? 'cursor-not-allowed border border-white/10 bg-white/[0.04] text-zinc-500'
+                                    : 'bg-white text-[#09090B] hover:bg-amber-400'
+                                }`}
+                              >
+                                {isQuizLockedByPrereq && <Lock className="h-3.5 w-3.5" />}
+                                <span>
+                                  {activeSubmission ? t('retakeAssignment') : t('resumeAssignment')}
+                                </span>
+                              </button>
+                              {isQuizLockedByPrereq && prerequisiteEntry && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigate(
+                                      `/dashboard/${record.id}/module/${prerequisiteEntry.moduleIdx}/lesson/${prerequisiteEntry.item.id}`
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-2 rounded-lg border border-amber-400/45 bg-amber-400/10 px-4 py-2.5 text-sm font-semibold text-amber-200 transition-colors hover:bg-amber-400/20 hover:text-white"
+                                >
+                                  <span>Go to lesson</span>
+                                  <ArrowRight className="h-4 w-4" />
+                                </button>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>
@@ -2214,7 +2328,23 @@ export function LessonPlayerPage() {
                       questionCount={quizQuestions.length}
                       attempts={lessonAttempts}
                       canSkip={currentLesson.kind !== 'graded'}
+                      prerequisiteLocked={isQuizLockedByPrereq}
+                      prerequisiteLessonTitle={prerequisiteEntry?.item.title}
+                      onGoToPrerequisite={
+                        prerequisiteEntry
+                          ? () =>
+                              navigate(
+                                `/dashboard/${record.id}/module/${prerequisiteEntry.moduleIdx}/lesson/${prerequisiteEntry.item.id}`
+                              )
+                          : undefined
+                      }
                       onStartOrRetry={() => {
+                        if (isQuizLockedByPrereq && prerequisiteEntry) {
+                          triggerToast(
+                            `Complete "${prerequisiteEntry.item.title}" before starting ${currentLesson.title}.`
+                          );
+                          return;
+                        }
                         if (lessonAttempts.length >= quizMeta.totalAttempts) {
                           triggerToast('Maximum attempts reached for this quiz.');
                           return;
@@ -2402,7 +2532,7 @@ export function LessonPlayerPage() {
                   </section>
 
                   {/* Full-screen Gamified Quiz Runner opened on Resume assignment / Start Quiz / Retry Quiz */}
-                  {quizActive && (
+                  {quizActive && !isQuizLockedByPrereq && (
                     <GamifiedQuizRunner
                       quizTitle={currentLesson.title}
                       courseTitle={record.course.title}
@@ -2958,8 +3088,8 @@ export function LessonPlayerPage() {
                         />
                       </div>
                       <div className="space-y-2.5">
-                        {isIntroSlideshow
-                          ? BUSINESS_PLAN_INTRO_SLIDES.filter((slide) => {
+                        {activeSlideshowSlides
+                          ? activeSlideshowSlides.filter((slide) => {
                               const q = transcriptQuery.trim().toLowerCase();
                               if (!q) return true;
                               return (
@@ -3237,8 +3367,8 @@ export function LessonPlayerPage() {
                     <Download className="h-3.5 w-3.5" />
                     <span>Download transcript (.txt)</span>
                   </button>
-                  {isIntroSlideshow
-                    ? BUSINESS_PLAN_INTRO_SLIDES.map((slide) => {
+                  {activeSlideshowSlides
+                    ? activeSlideshowSlides.map((slide) => {
                         const idx = slide.slideNumber - 1;
                         return (
                           <button

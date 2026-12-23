@@ -1,4 +1,4 @@
-import { DragEvent, useEffect, useMemo, useState } from 'react';
+import { DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -33,7 +33,9 @@ interface InteractiveTextLessonProps {
   instructorName: string;
   instructorPhotoUrl?: string;
   data: InteractiveTextLessonData;
+  isCompleted?: boolean;
   onCompleteLesson: () => void;
+  onContinueNext?: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -88,7 +90,9 @@ export function InteractiveTextLesson({
   instructorName,
   instructorPhotoUrl,
   data,
+  isCompleted = false,
   onCompleteLesson,
+  onContinueNext,
   onNotify,
 }: InteractiveTextLessonProps) {
   const { t, locale } = useLanguage();
@@ -159,6 +163,24 @@ export function InteractiveTextLesson({
   const answeredSteps = (orderChecked ? 1 : 0) + (matchChecked ? 1 : 0);
   const overallPct = Math.round((answeredSteps / 2) * 100);
 
+  const autoCompletedRef = useRef(isCompleted);
+  useEffect(() => {
+    autoCompletedRef.current = isCompleted;
+  }, [data, isCompleted]);
+
+  useEffect(() => {
+    if (
+      orderChecked &&
+      isOrderPerfect &&
+      matchChecked &&
+      isMatchPerfect &&
+      !autoCompletedRef.current
+    ) {
+      autoCompletedRef.current = true;
+      onCompleteLesson();
+    }
+  }, [orderChecked, isOrderPerfect, matchChecked, isMatchPerfect, onCompleteLesson]);
+
   const moveCard = (fromIdx: number, toIdx: number) => {
     if (toIdx < 0 || toIdx >= cards.length || fromIdx === toIdx) return;
     setOrderChecked(false);
@@ -226,8 +248,12 @@ export function InteractiveTextLesson({
       return;
     }
 
-    if (matchChecked) {
-      onCompleteLesson();
+    if (matchChecked && isMatchPerfect) {
+      if (onContinueNext) {
+        onContinueNext();
+      } else {
+        onCompleteLesson();
+      }
       return;
     }
     setMatchChecked(true);
@@ -780,8 +806,8 @@ export function InteractiveTextLesson({
                 {t('lockItInLabel')}
               </p>
               <p className="text-xs font-bold">
-                {stepIdx === 1 && matchChecked
-                  ? t('completeLessonBtn')
+                {stepIdx === 1 && matchChecked && isMatchPerfect
+                  ? t('goToNextItem')
                   : stepIdx === 0 && orderChecked && isOrderPerfect
                     ? t('nextStepBtn')
                     : t('checkAnswerBtn')}

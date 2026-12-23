@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   Landmark,
   Layers,
   Lightbulb,
+  Lock,
   Megaphone,
   RotateCcw,
   ShieldCheck,
@@ -201,20 +202,27 @@ export function StructuringPlanLesson({
   const completedCount = Object.values(completedStages).filter(Boolean).length;
   const progressPct = Math.round((completedCount / STAGE_LABELS.length) * 100);
 
+  const autoCompletedRef = useRef(isCompleted);
+  useEffect(() => {
+    if (isCompleted) {
+      autoCompletedRef.current = true;
+    }
+  }, [isCompleted]);
+
   const markStageDone = (stageId: number, label: string, xp: number) => {
-    if (completedStages[stageId]) return;
-    setCompletedStages((prev) => ({ ...prev, [stageId]: true }));
-    onNotify(`Stage complete: ${label} (+${xp} XP)`);
+    setCompletedStages((prev) => {
+      if (prev[stageId]) return prev;
+      onNotify(`Stage complete: ${label} (+${xp} XP)`);
+      return { ...prev, [stageId]: true };
+    });
   };
 
   const handleOpenAct = (actId: string) => {
-    setOpenedActs((prev) => {
-      const next = { ...prev, [actId]: true };
-      if (Object.keys(next).length >= ACTS.length) {
-        markStageDone(0, 'Blueprint Acts', 50);
-      }
-      return next;
-    });
+    const next = { ...openedActs, [actId]: true };
+    setOpenedActs(next);
+    if (Object.keys(next).length >= ACTS.length) {
+      markStageDone(0, 'Blueprint Acts', 50);
+    }
   };
 
   const handlePickHook = (idx: number) => {
@@ -258,19 +266,48 @@ export function StructuringPlanLesson({
 
   const handleSelectAudience = (audId: string) => {
     setSelectedAudience(audId);
-    setVisitedAudiences((prev) => {
-      const next = { ...prev, [audId]: true };
-      if (Object.keys(next).length >= 3) {
-        markStageDone(3, 'Audience Calibration', 75);
-      }
-      return next;
-    });
+    const next = { ...visitedAudiences, [audId]: true };
+    setVisitedAudiences(next);
+    if (Object.keys(next).length >= AUDIENCE_PROFILES.length) {
+      markStageDone(3, 'Audience Calibration', 75);
+    }
   };
 
-  const handleFinishLesson = () => {
-    markStageDone(4, 'Mastery Check', 100);
-    onComplete();
-    onNotify('Lesson completed! You unlocked the Blueprint Architect badge.');
+  const checkedCount = Object.values(checkedItems).filter(Boolean).length;
+  const allCardsAndChecksDone =
+    Object.keys(openedActs).length >= ACTS.length &&
+    hookAnswer === 1 &&
+    orderFeedback.checked &&
+    orderFeedback.correctCount === CORRECT_SEQUENCE.length &&
+    Object.keys(visitedAudiences).length >= AUDIENCE_PROFILES.length &&
+    checkedCount >= READINESS_ITEMS.length;
+
+  useEffect(() => {
+    if (checkedCount >= READINESS_ITEMS.length && !completedStages[4]) {
+      setCompletedStages((prev) => ({ ...prev, 4: true }));
+      onNotify('Stage complete: Mastery Check (+100 XP)');
+    }
+  }, [checkedCount, completedStages, onNotify]);
+
+  useEffect(() => {
+    if (allCardsAndChecksDone && !isCompleted && !autoCompletedRef.current) {
+      autoCompletedRef.current = true;
+      setCompletedStages({ 0: true, 1: true, 2: true, 3: true, 4: true });
+      onComplete();
+      onNotify(
+        'All cards and checks completed — lesson marked complete! QUIZ 2 is now unlocked.'
+      );
+    }
+  }, [allCardsAndChecksDone, isCompleted, onComplete, onNotify]);
+
+  const handleQuizClick = () => {
+    if (!isCompleted && !allCardsAndChecksDone) {
+      onNotify(
+        `Complete all ${STAGE_LABELS.length} interactive stages (${completedCount}/${STAGE_LABELS.length} done) to unlock QUIZ 2.`
+      );
+      return;
+    }
+    onStartNextQuiz();
   };
 
   const handleDownloadGuide = () => {
@@ -304,7 +341,6 @@ export function StructuringPlanLesson({
 
   const activeAudienceObj =
     AUDIENCE_PROFILES.find((p) => p.id === selectedAudience) ?? AUDIENCE_PROFILES[0];
-  const checkedCount = Object.values(checkedItems).filter(Boolean).length;
 
   return (
     <div className="mx-auto max-w-[920px] space-y-5">
@@ -699,7 +735,7 @@ export function StructuringPlanLesson({
                 Calibrate Structure & Length to Your Reader
               </h2>
               <p className="mt-1 text-xs text-zinc-400 sm:text-sm">
-                Explore at least 3 stakeholder profiles below to see how your structure shifts.
+                Explore all {AUDIENCE_PROFILES.length} stakeholder profiles below to see how your structure shifts.
               </p>
             </div>
 
@@ -829,34 +865,36 @@ export function StructuringPlanLesson({
                 </span>
                 <div>
                   <p className="text-sm font-semibold text-white">
-                    {isCompleted ? 'Lesson Complete — Ready for Quiz 2' : 'Finish this lesson to unlock your badge'}
+                    {isCompleted
+                      ? 'Lesson Automatically Completed — Ready for QUIZ 2'
+                      : 'Complete all interactive cards & checks to auto-finish'}
                   </p>
                   <p className="text-xs text-zinc-400">
-                    Current score: {totalXp} / {maxXp} XP · Next up: QUIZ 2 (5 questions)
+                    Current score: {totalXp} / {maxXp} XP · {completedCount} / {STAGE_LABELS.length} stages completed
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {!isCompleted && (
-                  <button
-                    type="button"
-                    onClick={handleFinishLesson}
-                    className="rounded-lg border border-emerald-400/50 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 sm:text-sm"
-                  >
-                    Complete Lesson (+100 XP)
-                  </button>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3 py-2 text-xs font-medium text-amber-200">
+                    <Lock className="h-3.5 w-3.5" />
+                    <span>{STAGE_LABELS.length - completedCount} stage(s) remaining</span>
+                  </span>
                 )}
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!isCompleted) handleFinishLesson();
-                    onStartNextQuiz();
-                  }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#0B87A6] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0D9BBF] sm:text-sm"
+                  disabled={!isCompleted && !allCardsAndChecksDone}
+                  onClick={handleQuizClick}
+                  className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                    isCompleted || allCardsAndChecksDone
+                      ? 'bg-[#0B87A6] text-white hover:bg-[#0D9BBF]'
+                      : 'cursor-not-allowed border border-white/10 bg-white/[0.05] text-zinc-500'
+                  }`}
                 >
+                  {!(isCompleted || allCardsAndChecksDone) && <Lock className="h-3.5 w-3.5" />}
                   <span>Start QUIZ 2</span>
-                  <ArrowRight className="h-4 w-4" />
+                  {(isCompleted || allCardsAndChecksDone) && <ArrowRight className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -889,14 +927,17 @@ export function StructuringPlanLesson({
           ) : (
             <button
               type="button"
-              onClick={() => {
-                if (!isCompleted) handleFinishLesson();
-                onStartNextQuiz();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B87A6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D9BBF]"
+              disabled={!isCompleted && !allCardsAndChecksDone}
+              onClick={handleQuizClick}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                isCompleted || allCardsAndChecksDone
+                  ? 'bg-[#0B87A6] text-white hover:bg-[#0D9BBF]'
+                  : 'cursor-not-allowed border border-white/10 bg-white/[0.05] text-zinc-500'
+              }`}
             >
+              {!(isCompleted || allCardsAndChecksDone) && <Lock className="h-3.5 w-3.5" />}
               <span>Go to QUIZ 2</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              {(isCompleted || allCardsAndChecksDone) && <ArrowRight className="h-3.5 w-3.5" />}
             </button>
           )}
         </div>

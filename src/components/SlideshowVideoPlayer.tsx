@@ -44,7 +44,22 @@ import blueprintArt from '../assets/images/business_blueprint_concept_1798029422
 import stakeholdersArt from '../assets/images/stakeholders_matrix_1798029422500.jpg';
 import executionArt from '../assets/images/execution_finance_1798029424026.jpg';
 import assignmentArt from '../assets/images/assignment_checklist_1798029423257.jpg';
+import vpHeroArt from '../assets/images/value_prop_hero_1798032980902.jpg';
+import vpCanvasArt from '../assets/images/value_prop_canvas_1798032981486.jpg';
+import tamSamSomArt from '../assets/images/tam_sam_som_1798032982446.jpg';
+import compMatrixArt from '../assets/images/competitive_matrix_1798032984669.jpg';
 import type { BusinessPlanIntroSlide } from '../data/businessPlanIntroSlides';
+
+const SLIDE_ART_MAP: Record<string, string> = {
+  'vp-hero': vpHeroArt,
+  'vp-canvas': vpCanvasArt,
+  'tam-sam-som': tamSamSomArt,
+  'comp-matrix': compMatrixArt,
+  stakeholders: stakeholdersArt,
+  execution: executionArt,
+  blueprint: blueprintArt,
+  assignment: assignmentArt,
+};
 import type { WordTiming } from '../hooks/useServerNarration';
 import { formatTimeSec } from '../utils/lessonData';
 
@@ -595,8 +610,8 @@ export function SlideshowVideoPlayer({
             </div>
             <div className="hidden justify-end sm:col-span-5 sm:flex">
               <img
-                src={heroArt}
-                alt="Strategic business plan blueprint turning into growth roadmap"
+                src={(slide.artKey && SLIDE_ART_MAP[slide.artKey]) || heroArt}
+                alt={slide.title}
                 referrerPolicy="no-referrer"
                 className="max-h-[220px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[260px]"
               />
@@ -631,7 +646,7 @@ export function SlideshowVideoPlayer({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      const jumpMap = [2, 3, 5, 7, 8, 9];
+                      const jumpMap = slide.indexJumpMap ?? [2, 3, 5, 7, 8, 9];
                       goToSlide(jumpMap[idx] ?? idx + 2, true);
                     }}
                     className="group flex w-full items-center gap-3 rounded-lg px-2 py-1 text-left transition-colors hover:bg-[#0B87A6]/6"
@@ -673,33 +688,108 @@ export function SlideshowVideoPlayer({
             )}
           </div>
           <div className="my-auto grid grid-cols-1 items-center gap-4 py-2 sm:grid-cols-12">
-            <div className="grid grid-cols-1 gap-2.5 sm:col-span-7 sm:grid-cols-2">
-              {(slide.bulletItems ?? []).map((item, idx) => {
-                const Icon = conceptIcons[idx] ?? Compass;
-                return (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
-                        <Icon className="h-3.5 w-3.5" />
-                      </span>
-                      <p className="font-display text-xs font-bold text-[#0B87A6]">
-                        {item.label}
+            <div className="space-y-2.5 sm:col-span-7">
+              {slide.dataTable ? (
+                <>
+                  <div className="overflow-hidden rounded-xl border border-[#0B87A6]/30 bg-white shadow-sm">
+                    {slide.dataTable.title && (
+                      <div className="border-b border-slate-200 bg-[#0B87A6]/10 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#0B6F89]">
+                        {slide.dataTable.title}
+                      </div>
+                    )}
+                    <table className="w-full text-left text-[10.5px] sm:text-[11px]">
+                      <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                        <tr>
+                          {slide.dataTable.columns.map((col, colIdx) => (
+                            <th
+                              key={col}
+                              className={`px-2.5 py-1.5 font-semibold ${
+                                colIdx === 0 ? 'text-left' : 'text-right'
+                              }`}
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {slide.dataTable.rows.map((row, rowIdx) => (
+                          <tr
+                            key={`${row[0]}-${rowIdx}`}
+                            className={rowIdx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white'}
+                          >
+                            {row.map((cell, cellIdx) => (
+                              <td
+                                key={`${cell}-${cellIdx}`}
+                                className={`px-2.5 py-1.5 ${
+                                  cellIdx === 0
+                                    ? 'font-semibold text-[#0B1220]'
+                                    : 'text-right font-mono font-semibold text-[#0B6F89] tabular-nums'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {slide.dataTable.note && (
+                      <p className="border-t border-slate-100 bg-slate-50 px-3 py-1 text-[9.5px] text-slate-500">
+                        {slide.dataTable.note}
                       </p>
-                    </div>
-                    <p className="mt-1.5 text-[11px] leading-snug text-slate-700">
-                      {item.detail}
-                    </p>
+                    )}
                   </div>
-                );
-              })}
+                  {(slide.bulletItems ?? []).length > 0 && (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {(slide.bulletItems ?? []).map((item, idx) => {
+                        const Icon = conceptIcons[idx] ?? Compass;
+                        return (
+                          <div
+                            key={item.label}
+                            className="flex items-start gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2 py-1.5"
+                          >
+                            <Icon className="mt-0.5 h-3 w-3 shrink-0 text-[#0B87A6]" />
+                            <p className="line-clamp-2 text-[9.5px] leading-tight text-slate-700">
+                              <strong className="text-[#0B1220]">{item.label}:</strong>{' '}
+                              {item.detail}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {(slide.bulletItems ?? []).map((item, idx) => {
+                    const Icon = conceptIcons[idx] ?? Compass;
+                    return (
+                      <div
+                        key={item.label}
+                        className="rounded-xl border border-slate-200 bg-slate-50/80 p-3"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
+                            <Icon className="h-3.5 w-3.5" />
+                          </span>
+                          <p className="font-display text-xs font-bold text-[#0B87A6]">
+                            {item.label}
+                          </p>
+                        </div>
+                        <p className="mt-1.5 text-[11px] leading-snug text-slate-700">
+                          {item.detail}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             <div className="hidden justify-center sm:col-span-5 sm:flex">
               <img
-                src={blueprintArt}
-                alt="Isometric business plan blueprint under magnifying glass"
+                src={(slide.artKey && SLIDE_ART_MAP[slide.artKey]) || blueprintArt}
+                alt={slide.title}
                 referrerPolicy="no-referrer"
                 className="max-h-[200px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[220px]"
               />
@@ -710,6 +800,51 @@ export function SlideshowVideoPlayer({
               {slide.accentNote}
             </p>
           )}
+        </div>
+      );
+    }
+
+    if (slide.layout === 'split-bullets') {
+      const artSrc = (slide.artKey && SLIDE_ART_MAP[slide.artKey]) || blueprintArt;
+      return (
+        <div className="relative flex h-full flex-col justify-between bg-white px-7 py-6 sm:px-12 sm:py-8">
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[#0B7C9D] sm:text-4xl">
+              {slide.title}
+            </h2>
+            <div className="-ml-7 mt-2.5 h-1 w-40 rounded-r-full bg-[#0B7C9D] sm:-ml-12 sm:w-56" />
+          </div>
+
+          <div className="my-auto grid grid-cols-1 items-center gap-6 py-3 sm:grid-cols-12">
+            <ul className="space-y-4 sm:col-span-6 sm:space-y-5">
+              {(slide.bulletItems ?? []).map((item) => (
+                <li key={item.label} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B1220]" />
+                  <p className="text-[13px] font-semibold italic leading-snug text-[#0B1220] sm:text-[16px]">
+                    {item.detail}
+                  </p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="hidden sm:col-span-6 sm:block">
+              <div className="overflow-hidden border-2 border-[#0B1220] bg-white p-2 shadow-sm">
+                <img
+                  src={artSrc}
+                  alt={slide.title}
+                  referrerPolicy="no-referrer"
+                  className="h-[195px] w-full object-contain md:h-[225px]"
+                />
+              </div>
+              {slide.subtitle && (
+                <p className="mt-2 text-right font-mono text-[10px] text-slate-500">
+                  {slide.sectionLabel} · {slide.subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="h-1" />
         </div>
       );
     }
@@ -774,43 +909,121 @@ export function SlideshowVideoPlayer({
             </h2>
             <div className="mt-2 h-1 w-20 rounded-full bg-[#0B87A6]" />
           </div>
-          <div className="my-auto grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
-            <div className="grid grid-cols-1 gap-2.5 sm:col-span-7 sm:grid-cols-2">
-              {(slide.matrixCells ?? []).map((cell, idx) => {
-                const Icon = matrixIcons[idx] ?? Users;
-                return (
-                  <div
-                    key={cell.title}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
-                        <Icon className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="rounded bg-[#0B87A6]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#0B87A6]">
-                        {cell.audience}
-                      </span>
+          {(() => {
+            const matrixArtSrc =
+              (slide.artKey && SLIDE_ART_MAP[slide.artKey]) ||
+              (slide.id === 'bpd-intro-s5' ? stakeholdersArt : null);
+            return matrixArtSrc ? (
+              <div className="my-auto grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+                <div className="grid grid-cols-1 gap-2.5 sm:col-span-7 sm:grid-cols-2">
+                  {(slide.matrixCells ?? []).map((cell, idx) => {
+                    const Icon = matrixIcons[idx] ?? Users;
+                    return (
+                      <div
+                        key={cell.title}
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
+                            <Icon className="h-3.5 w-3.5" />
+                          </span>
+                          <span className="rounded bg-[#0B87A6]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#0B87A6]">
+                            {cell.audience}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-display text-xs font-bold text-[#0B1220]">
+                          {cell.title}
+                        </p>
+                        <p className="mt-1 text-[11px] leading-snug text-slate-700">
+                          {cell.focus}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="hidden justify-center sm:col-span-5 sm:flex">
+                  <img
+                    src={matrixArtSrc}
+                    alt={slide.title}
+                    referrerPolicy="no-referrer"
+                    className="max-h-[220px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[245px]"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="my-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {(slide.matrixCells ?? []).map((cell, idx) => {
+                  const Icon = matrixIcons[idx] ?? Users;
+                  return (
+                    <div
+                      key={cell.title}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#0B87A6]/12 text-[#0B87A6]">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="rounded bg-[#0B87A6]/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#0B87A6]">
+                          {cell.audience}
+                        </span>
+                      </div>
+                      <p className="mt-2 font-display text-xs font-bold text-[#0B1220] sm:text-sm">
+                        {cell.title}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-snug text-slate-700 sm:text-xs">
+                        {cell.focus}
+                      </p>
                     </div>
-                    <p className="mt-2 font-display text-xs font-bold text-[#0B1220]">
-                      {cell.title}
-                    </p>
-                    <p className="mt-1 text-[11px] leading-snug text-slate-700">
-                      {cell.focus}
-                    </p>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+            );
+          })()}
+          {slide.dataTable ? (
+            <div className="mt-2 overflow-hidden rounded-xl border border-[#0B87A6]/30 bg-white shadow-sm">
+              {slide.dataTable.title && (
+                <div className="border-b border-slate-200 bg-[#0B87A6]/10 px-3 py-1 font-mono text-[9.5px] font-bold uppercase tracking-wider text-[#0B6F89]">
+                  {slide.dataTable.title}
+                </div>
+              )}
+              <table className="w-full text-left text-[10.5px]">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <tr>
+                    {slide.dataTable.columns.map((col, colIdx) => (
+                      <th
+                        key={col}
+                        className={`px-3 py-1 font-semibold ${
+                          colIdx === 0 ? 'text-left' : 'text-right'
+                        }`}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {slide.dataTable.rows.map((row, rowIdx) => (
+                    <tr key={`${row[0]}-${rowIdx}`}>
+                      {row.map((cell, cellIdx) => (
+                        <td
+                          key={`${cell}-${cellIdx}`}
+                          className={`px-3 py-1 ${
+                            cellIdx === 0
+                              ? 'font-semibold text-[#0B1220]'
+                              : 'text-right font-mono font-semibold text-[#0B6F89] tabular-nums'
+                          }`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="hidden justify-center sm:col-span-5 sm:flex">
-              <img
-                src={stakeholdersArt}
-                alt="Stakeholders aligned around finance, strategy, banking, and partnerships"
-                referrerPolicy="no-referrer"
-                className="max-h-[220px] w-full rounded-xl object-contain mix-blend-multiply md:max-h-[245px]"
-              />
-            </div>
-          </div>
-          <div className="h-1" />
+          ) : (
+            <div className="h-1" />
+          )}
         </div>
       );
     }

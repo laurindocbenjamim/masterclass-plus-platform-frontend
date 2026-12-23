@@ -41,12 +41,20 @@ export interface LessonFileAsset {
   description: string;
 }
 
+export interface DataTableSpec {
+  title?: string;
+  columns: string[];
+  rows: string[][];
+  note?: string;
+}
+
 export interface QuizQuestion {
   id: string;
   prompt: string;
   options: string[];
   correctIndex: number;
   explanation: string;
+  dataTable?: DataTableSpec;
 }
 
 export interface PeerPromptItem {

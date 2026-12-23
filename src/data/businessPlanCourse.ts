@@ -77,15 +77,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 22,
         durationSec: 22 * 60 + 2, // 00:22:02
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q3',
         title: 'QUIZ 3',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       {
         id: 'bpd-v1-l4',
@@ -93,15 +91,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 30,
         durationSec: 29 * 60 + 36, // 00:29:36
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q4',
         title: 'QUIZ 4',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       {
         id: 'bpd-v1-l5',
@@ -109,15 +105,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 17,
         durationSec: 16 * 60 + 32, // 00:16:32
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q5',
         title: 'QUIZ 5',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       {
         id: 'bpd-v1-l6',
@@ -125,15 +119,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 21,
         durationSec: 21 * 60 + 26, // 00:21:26
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q6',
         title: 'QUIZ 6',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       {
         id: 'bpd-v1-l7',
@@ -141,15 +133,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 16,
         durationSec: 16 * 60 + 29, // 00:16:29
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q7',
         title: 'QUIZ 7',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       {
         id: 'bpd-v1-l8',
@@ -157,15 +147,13 @@ export const BUSINESS_PLAN_LESSON_GROUPS: ModuleLessonGroup[] = [
         kind: 'video',
         durationMin: 14,
         durationSec: 14 * 60 + 22, // 00:14:22
-        contentPending: true,
       },
       {
         id: 'bpd-v1-q8',
         title: 'QUIZ 8',
         kind: 'practice',
-        durationMin: 5,
+        durationMin: 20,
         gradeLabel: 'Pending',
-        contentPending: true,
       },
       // Added modern business topic requested by user
       {

@@ -1,8 +1,10 @@
 import {
+  ArrowLeft,
   CheckCircle2,
   Clock,
   GraduationCap,
   HelpCircle,
+  Lock,
   PieChart,
   Sparkles,
   Timer,
@@ -17,6 +19,9 @@ interface QuizSpecsAndAttemptsProps {
   questionCount: number;
   attempts: QuizAttemptResult[];
   canSkip: boolean;
+  prerequisiteLocked?: boolean;
+  prerequisiteLessonTitle?: string;
+  onGoToPrerequisite?: () => void;
   onStartOrRetry: () => void;
   onSkipOrContinue: () => void;
 }
@@ -27,6 +32,9 @@ export function QuizSpecsAndAttempts({
   questionCount,
   attempts,
   canSkip,
+  prerequisiteLocked = false,
+  prerequisiteLessonTitle,
+  onGoToPrerequisite,
   onStartOrRetry,
   onSkipOrContinue,
 }: QuizSpecsAndAttemptsProps) {
@@ -74,6 +82,39 @@ export function QuizSpecsAndAttempts({
 
   return (
     <div className="space-y-5 px-6 pb-6 pt-5 sm:px-8 sm:pb-7">
+      {/* Prerequisite Lesson Lock Notice */}
+      {prerequisiteLocked && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/35 bg-amber-400/[0.08] px-4 py-3.5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/40 bg-amber-400/15 text-amber-300">
+              <Lock className="h-4 w-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-amber-200 sm:text-sm">
+                Complete{' '}
+                <span className="text-white">
+                  &ldquo;{prerequisiteLessonTitle ?? 'the previous lesson'}&rdquo;
+                </span>{' '}
+                to unlock this quiz
+              </p>
+              <p className="mt-0.5 text-[11px] text-amber-200/80">
+                Finish watching the video or complete all interactive cards and checks in the lesson first.
+              </p>
+            </div>
+          </div>
+          {onGoToPrerequisite && (
+            <button
+              type="button"
+              onClick={onGoToPrerequisite}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-400/50 bg-amber-400/15 px-3.5 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Go to lesson</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Specification Table matching Screenshots 1 & 2 */}
       <div className="overflow-hidden rounded-xl border border-white/[0.1] bg-[#0D0D12]">
         <table className="w-full text-left text-xs sm:text-sm">
@@ -171,7 +212,7 @@ export function QuizSpecsAndAttempts({
       <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
         {attempts.length === 0 ? (
           <>
-            {canSkip && (
+            {canSkip && !prerequisiteLocked && (
               <button
                 type="button"
                 onClick={onSkipOrContinue}
@@ -182,20 +223,42 @@ export function QuizSpecsAndAttempts({
             )}
             <button
               type="button"
+              disabled={prerequisiteLocked}
+              title={
+                prerequisiteLocked
+                  ? `Complete "${prerequisiteLessonTitle ?? 'the previous lesson'}" first`
+                  : 'Start Quiz'
+              }
               onClick={onStartOrRetry}
-              className="rounded-lg bg-[#0B87A6] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0D9BBF] sm:text-sm"
+              className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                prerequisiteLocked
+                  ? 'cursor-not-allowed border border-white/10 bg-white/[0.05] text-zinc-500'
+                  : 'bg-[#0B87A6] text-white hover:bg-[#0D9BBF]'
+              }`}
             >
-              Start Quiz
+              {prerequisiteLocked && <Lock className="h-3.5 w-3.5" />}
+              <span>Start Quiz</span>
             </button>
           </>
         ) : (
           <>
             <button
               type="button"
+              disabled={prerequisiteLocked}
+              title={
+                prerequisiteLocked
+                  ? `Complete "${prerequisiteLessonTitle ?? 'the previous lesson'}" first`
+                  : 'Retry Quiz'
+              }
               onClick={onStartOrRetry}
-              className="rounded-lg px-4 py-2 text-xs font-semibold text-zinc-300 transition-colors hover:bg-white/[0.06] hover:text-white sm:text-sm"
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                prerequisiteLocked
+                  ? 'cursor-not-allowed text-zinc-600'
+                  : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
+              }`}
             >
-              Retry Quiz
+              {prerequisiteLocked && <Lock className="h-3.5 w-3.5" />}
+              <span>Retry Quiz</span>
             </button>
             <button
               type="button"
