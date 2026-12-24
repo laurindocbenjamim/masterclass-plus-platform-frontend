@@ -99,6 +99,45 @@ export function ProfileMenu({ initials, userName, onNotify }: ProfileMenuProps) 
               role="menuitem"
               onClick={() => {
                 setIsOpen(false);
+                navigate('/tutor');
+              }}
+              data-testid="profile-nav-tutor"
+              className="block w-full px-5 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              AI Tutor &amp; Grading
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/adaptive');
+              }}
+              data-testid="profile-nav-adaptive"
+              className="block w-full px-5 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              Adaptive Path
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/pods');
+              }}
+              data-testid="profile-nav-pods"
+              className="block w-full px-5 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              Study Pods
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
                 notify(`${t('settings')} opened for ${userName}.`);
               }}
               className="block w-full px-5 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"

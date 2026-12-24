@@ -15,6 +15,9 @@ import { LessonPlayerPage } from './pages/LessonPlayerPage';
 import { LabWorkspacePage } from './pages/LabWorkspacePage';
 import { MyLearningPage } from './pages/MyLearningPage';
 import { SitemapPage } from './pages/SitemapPage';
+import { TutorPage } from './pages/TutorPage';
+import { AdaptivePage } from './pages/AdaptivePage';
+import { PodsPage } from './pages/PodsPage';
 
 function ScrollToTopOnRouteChange() {
   const { pathname } = useLocation();
@@ -70,6 +73,11 @@ export default function App() {
               <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
               <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
               <Route path="/sitemap" element={<SitemapPage />} />
+              <Route path="/tutor" element={<TutorPage />} />
+              <Route path="/tutor/:courseId" element={<TutorPage />} />
+              <Route path="/adaptive" element={<AdaptivePage />} />
+              <Route path="/adaptive/:courseId" element={<AdaptivePage />} />
+              <Route path="/pods" element={<PodsPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <LanguageModal />

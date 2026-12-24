@@ -11,6 +11,7 @@ A dark-mode educational platform built by **kemetizlab** showcasing practitioner
 - **Full-Width Team & Testimonials Carousels**: Horizontal scroll-snap slideshows featuring generated studio faculty portraits (`Meet Our Team`) and bespoke editorial reviewer portrait avatars (`Testimonials`) with verified outcome statements.
 - **Authentication & Course Dashboard**: Dedicated `/login` and `/register` routes with social login buttons (Google, Apple, LinkedIn, GitHub). Clicking **Start Now** on any course launches the `/dashboard/:courseId` workspace with a demo learner session, enrolled course switcher, interactive lesson player, and live completion tracking.
 - **Interactive Search & Contact Modals**: Centered search popup (`⌘K` / `Ctrl+K`) backed by the backend `/api/courses` query API with advanced filters (category, level, skill, rating, price, sort), plus a validated contact form modal.
+- **AI Tutor, Adaptive Path & Study Pods UI**: Split-screen AI tutor/grading workspace (`/tutor`), adaptive diagnostic + syllabus timeline with student skip override (`/adaptive`), and Study Pods with matching preferences, private chat polling, shared progress tracker, leaving, and moderation reporting (`/pods`). Backend auth cookies, enrollment checkout, progress sync, issues, and CSRF headers are wired through `src/services/platformApi.ts`.
 - **Input Validation, Sanitization & Injection Filtering**: All forms and search inputs pass through centralized datatype validators, HTML/control-character sanitizers, URL scheme guards, and script-injection detection rules. Search values are sanitized client-side and validated again by the backend Pydantic/query guards.
 - **SEO & Site Maps**: Includes Next.js-equivalent crawl maps (`public/sitemap.xml`, `public/robots.txt`), an interactive `/sitemap` route, dynamic per-route `<title>`, `<meta name="description">`, canonical URLs, OpenGraph/Twitter social cards, and Schema.org JSON-LD (`WebSite`, `EducationalOrganization`, `Course`).
 
@@ -26,6 +27,9 @@ A dark-mode educational platform built by **kemetizlab** showcasing practitioner
 | `/dashboard` | `DashboardPage` | Learning dashboard panel (auto-loads demo session when visited directly) |
 | `/dashboard/:courseId` | `DashboardPage` | Opens a specific course inside the learning dashboard with module progress |
 | `/sitemap` | `SitemapPage` | Interactive HTML sitemap linking all public routes, courses, and XML maps |
+| `/tutor` · `/tutor/:courseId` | `TutorPage` | Split-screen course-scoped AI tutor + rubric assignment grading |
+| `/adaptive` · `/adaptive/:courseId` | `AdaptivePage` | Diagnostic + syllabus timeline with Skipped (Mastered) / Core / Recommended Boost badges |
+| `/pods` | `PodsPage` | Study pod preferences, private chat, shared progress tracker, leave/report |
 | `*` | `NotFoundPage` | Clean 404 page with navigation back home or to the sitemap |
 
 ## Project Architecture

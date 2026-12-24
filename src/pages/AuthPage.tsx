@@ -119,7 +119,7 @@ export function AuthPage({ mode }: AuthPageProps) {
     path: isRegister ? '/register' : '/login',
   });
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const nextErrors: AuthFormErrors = {};
 
@@ -139,19 +139,21 @@ export function AuthPage({ mode }: AuthPageProps) {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    loginWithForm({
+    await loginWithForm({
       name: isRegister && nameRes ? nameRes.value : undefined,
       email: emailRes.value,
       provider: 'email',
+      isRegister,
     });
     navigate(nextPath);
   };
 
-  const handleSocialLogin = (provider: (typeof SOCIAL_PROVIDERS)[number]) => {
-    loginWithForm({
+  const handleSocialLogin = async (provider: (typeof SOCIAL_PROVIDERS)[number]) => {
+    await loginWithForm({
       name: provider.name,
       email: provider.email,
       provider: provider.id,
+      isRegister,
     });
     navigate(nextPath);
   };

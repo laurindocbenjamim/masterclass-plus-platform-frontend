@@ -3,10 +3,21 @@ import {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
 import { sanitizeText } from '../utils/security';
+import {
+  apiCheckout,
+  apiEnroll,
+  apiLogin,
+  apiLogout,
+  apiMe,
+  apiRegister,
+  apiToggleProgress,
+  type ApiUserProfile,
+} from '../services/platformApi';
 
 export interface DemoUser {
   id: string;
@@ -18,6 +29,8 @@ export interface DemoUser {
   memberSince: string;
 }
 
+type ProviderType = DemoUser['provider'];
+
 interface AuthContextValue {
   user: DemoUser | null;
   enrolledCourseIds: string[];
@@ -28,7 +41,8 @@ interface AuthContextValue {
     name?: string;
     email: string;
     provider?: DemoUser['provider'];
-  }) => DemoUser;
+    isRegister?: boolean;
+  }) => Promise<DemoUser>;
   enrollCourse: (courseId: string) => void;
   hasPaidCourse: (courseId: string) => boolean;
   purchaseCourse: (courseId: string) => void;
@@ -55,26 +69,60 @@ function makeInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+function normalizeProvider(raw: string): ProviderType {
+  const allowed: ProviderType[] = ['email', 'google', 'linkedin', 'github', 'apple', 'demo'];
+  return allowed.includes(raw as ProviderType) ? (raw as ProviderType) : 'email';
+}
+
+function mapApiProfile(profile: ApiUserProfile): DemoUser {
+  return {
+    id: profile.id,
+    name: profile.name,
+    email: profile.email,
+    initials: profile.initials,
+    role: profile.role,
+    provider: normalizeProvider(profile.provider),
+    memberSince: profile.memberSince,
+  };
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Keep session state strictly in React memory (no tokens persisted in localStorage)
+  // Session state is kept in React memory; backend cookies (HttpOnly) hold the real session.
   const [user, setUser] = useState<DemoUser | null>(null);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([
     'enterprise-ai-architecture',
     'strategic-capital-allocation',
   ]);
-  // Track purchased courses in React memory (non-free courses start in Module 1 trial mode until paid)
   const [paidCourseIds, setPaidCourseIds] = useState<string[]>([]);
   const [completedLessons, setCompletedLessons] = useState<Record<string, number[]>>({
     'enterprise-ai-architecture': [0, 1],
     'strategic-capital-allocation': [0],
   });
 
+  // Restore an existing backend cookie session on mount (best-effort).
+  useEffect(() => {
+    let active = true;
+    void apiMe()
+      .then((res) => {
+        if (active && res.user) setUser(mapApiProfile(res.user));
+      })
+      .catch(() => {
+        // No active backend session — demo/local flows remain available.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const enrollCourse = useCallback((courseId: string) => {
     const safeId = sanitizeText(courseId, 80);
     if (!safeId) return;
     setEnrolledCourseIds((prev) => (prev.includes(safeId) ? prev : [safeId, ...prev]));
+    void apiEnroll(safeId).catch(() => {
+      // Paid courses require checkout in the backend; the UI keeps demo state.
+    });
   }, []);
 
   const hasPaidCourse = useCallback(
@@ -87,9 +135,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const safeId = sanitizeText(courseId, 80);
       if (!safeId) return;
       setPaidCourseIds((prev) => (prev.includes(safeId) ? prev : [...prev, safeId]));
-      enrollCourse(safeId);
+      setEnrolledCourseIds((prev) => (prev.includes(safeId) ? prev : [safeId, ...prev]));
+      void apiCheckout(safeId)
+        .then((result) => {
+          if (result.checkout_url) {
+            window.location.assign(result.checkout_url);
+          }
+        })
+        .catch(() => {
+          // Fallback: keep local demo purchase state when backend is unavailable.
+        });
     },
-    [enrollCourse]
+    []
   );
 
   const loginDemoUser = useCallback(
@@ -98,20 +155,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (preferredCourseId) {
         enrollCourse(preferredCourseId);
       }
+      void apiLogin({
+        email: DEFAULT_DEMO_USER.email,
+        name: DEFAULT_DEMO_USER.name,
+        provider: 'demo',
+      }).catch(() => {
+        // Backend unavailable; local demo session still works.
+      });
       return DEFAULT_DEMO_USER;
     },
     [enrollCourse]
   );
 
   const loginWithForm = useCallback(
-    ({
+    async ({
       name,
       email,
       provider = 'email',
+      isRegister = false,
     }: {
       name?: string;
       email: string;
       provider?: DemoUser['provider'];
+      isRegister?: boolean;
     }) => {
       const safeEmail = sanitizeText(email, 160).toLowerCase();
       const derivedName =
@@ -132,6 +198,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         memberSince: 'December 2026',
       };
       setUser(nextUser);
+      try {
+        const session = isRegister
+          ? await apiRegister({ name: derivedName, email: safeEmail, provider })
+          : await apiLogin({ name: derivedName, email: safeEmail, provider });
+        if (session?.user) {
+          setUser(mapApiProfile(session.user));
+        }
+      } catch {
+        // Backend unavailable: retain the local demo session.
+      }
       return nextUser;
     },
     []
@@ -148,10 +224,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         : [...current, lessonIndex].sort((a, b) => a - b);
       return { ...prev, [safeId]: next };
     });
+    void apiToggleProgress(safeId, lessonIndex).catch(() => {
+      // Progress is still tracked locally when the backend session is absent.
+    });
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
+    void apiLogout().catch(() => {});
   }, []);
 
   const value = useMemo<AuthContextValue>(

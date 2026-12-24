@@ -1,0 +1,16 @@
+{
+  "name": "+masterclass Learning Platform",
+  "short_name": "+masterclass",
+  "description": "Practitioner-led masterclasses with an AI tutor, adaptive paths, and study pods.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#F59E0B",
+  "icons": [
+    {
+      "src": "/assets/aistudio/Screenshot_2026-12-22_at_13.11.48_8afdf04e.png",
+      "sizes": "1280x720",
+      "type": "image/png"
+    }
+  ]
+}

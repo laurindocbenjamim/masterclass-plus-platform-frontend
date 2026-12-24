@@ -14,7 +14,16 @@ const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://127.0.0.1:8000').replace
 
 // Routes served by the FastAPI backend. They are proxied in the dev/Express
 // server so the browser can keep calling same-origin `/api/...` URLs.
-const BACKEND_PROXY_PREFIXES = ['/api/courses', '/api/advisor', '/api/site-content'];
+const BACKEND_PROXY_PREFIXES = [
+  '/api/courses',
+  '/api/advisor',
+  '/api/site-content',
+  '/api/v1',
+  '/api/assignments',
+  '/api/metrics',
+  '/api/business-labs',
+  '/api/audio',
+];
 
 // Module-scope Gemini audio client (TTS requires v1beta).
 const audioAi = new GoogleGenAI({
@@ -345,6 +354,12 @@ async function startServer() {
     }
     try {
       const proxyHeaders: Record<string, string> = { accept: 'application/json' };
+      if (typeof req.headers.cookie === 'string') {
+        proxyHeaders.cookie = req.headers.cookie;
+      }
+      if (typeof req.headers['x-csrf-token'] === 'string') {
+        proxyHeaders['x-csrf-token'] = req.headers['x-csrf-token'];
+      }
       const init: RequestInit = { method: req.method, headers: proxyHeaders };
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         proxyHeaders['content-type'] = 'application/json';
@@ -357,6 +372,13 @@ async function startServer() {
         'content-type',
         upstream.headers.get('content-type') ?? 'application/json'
       );
+      const setCookies =
+        typeof upstream.headers.getSetCookie === 'function'
+          ? upstream.headers.getSetCookie()
+          : [];
+      for (const cookie of setCookies) {
+        res.append('set-cookie', cookie);
+      }
       res.send(bodyText);
     } catch (error) {
       res.status(502).json({
