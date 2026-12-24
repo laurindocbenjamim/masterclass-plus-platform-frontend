@@ -6,7 +6,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { DetailedCourseRecord } from '../server/courseDatabase';
+import type { DetailedCourseRecord } from '../types/course';
 import { askCourseAdvisor } from '../services/courseApi';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { useLanguage } from '../context/LanguageContext';

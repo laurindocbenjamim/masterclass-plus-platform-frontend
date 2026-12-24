@@ -26,7 +26,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
+import type { DetailedCourseRecord } from '../types/course';
 import { buildAllModuleGroups, formatTimeSec } from '../utils/lessonData';
 import { BusinessPlanLabWorkspace } from '../components/BusinessPlanLabWorkspace';
 import { labIdToType } from '../data/businessPlanLabs';
@@ -360,15 +361,39 @@ type RailDrawer = 'guide' | 'assistant' | 'inbox' | 'whatsnew' | 'support' | nul
 const DEFAULT_QUERY = 'SELECT * FROM exercise03_car_sales_data;';
 
 export function LabWorkspacePage() {
-  const { courseId, moduleIdx: moduleIdxParam, lessonId } = useParams();
+  const { courseId } = useParams();
+  const { records, loading, error, reload } = useCourseCatalog();
+  const record = (courseId ? records.find((item) => item.id === courseId) : undefined) ?? records[0];
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-zinc-400">
+        Loading lab workspace from the backend…
+      </div>
+    );
+  }
+  if (error || !record) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-6 text-center text-sm text-rose-300">
+        <p>{error ?? 'The requested course lab could not be found.'}</p>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+  return <LabWorkspaceContent record={record} />;
+}
+
+function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
+  const { moduleIdx: moduleIdxParam, lessonId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useLanguage();
-
-  const record = useMemo(() => {
-    const all = Object.values(STATIC_COURSE_DB);
-    return (courseId ? STATIC_COURSE_DB[courseId] : undefined) ?? all[0];
-  }, [courseId]);
 
   const moduleGroups = useMemo(() => buildAllModuleGroups(record), [record]);
   const parsedModuleIdx = Math.max(0, Number(moduleIdxParam ?? 0) || 0);

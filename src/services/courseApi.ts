@@ -1,4 +1,5 @@
-import { STATIC_COURSE_DB, DetailedCourseRecord } from '../server/courseDatabase';
+import type { Course, DetailedCourseRecord, SiteContentPayload } from '../types/course';
+import type { CourseContentPayload } from '../types/content';
 import { sanitizeSearchQuery, sanitizeText } from '../utils/security';
 
 export interface ApiResponse<T> {
@@ -6,131 +7,259 @@ export interface ApiResponse<T> {
   status: number;
   data: T | null;
   error?: string;
-  source: 'static-db-server';
+  source: 'masterclass-backend';
   latencyMs: number;
+  total?: number;
 }
 
-const SIMULATED_LATENCY_MS = 140;
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
+export interface CourseSearchFilters {
+  q?: string;
+  category?: string;
+  level?: string;
+  instructor?: string;
+  skill?: string;
+  tool?: string;
+  language?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  minViews?: number;
+  featured?: boolean;
+  trending?: boolean;
+  sort?: 'rating' | 'views' | 'price' | 'title' | 'reviews' | 'newest';
+  order?: 'asc' | 'desc';
+  limit?: number;
+  offset?: number;
 }
 
-/**
- * Mimics a backend GET /api/courses/:courseId request against the static database.
- */
-export async function fetchCourseDetailById(
-  rawCourseId: string
-): Promise<ApiResponse<DetailedCourseRecord>> {
-  const start = performance.now();
-  await delay(SIMULATED_LATENCY_MS);
+export interface CourseFacets {
+  total: number;
+  categories: { value: string; count: number }[];
+  levels: { value: string; count: number }[];
+  instructors: { value: string; count: number }[];
+  skills: string[];
+  tools: string[];
+  languagesList: string[];
+  priceRange: { min: number; max: number };
+  ratingRange: { min: number; max: number };
+}
 
-  const safeId = sanitizeText(rawCourseId, 80).toLowerCase();
-  const record = Object.prototype.hasOwnProperty.call(STATIC_COURSE_DB, safeId)
-    ? STATIC_COURSE_DB[safeId]
-    : undefined;
+interface BackendEnvelope<T> {
+  ok?: boolean;
+  status?: number;
+  data?: T | null;
+  error?: string | null;
+  detail?: unknown;
+  total?: number | null;
+  latencyMs?: number;
+}
 
-  const latencyMs = Math.max(1, Math.round(performance.now() - start));
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(
+  /\/+$/,
+  ''
+);
 
-  if (!record) {
-    return {
-      ok: false,
-      status: 404,
-      data: null,
-      error: 'Course record was not found in the database.',
-      source: 'static-db-server',
-      latencyMs,
-    };
+const ALLOWED_SORTS = new Set([
+  'rating',
+  'views',
+  'price',
+  'title',
+  'reviews',
+  'newest',
+]);
+
+function finiteNumber(value: unknown, min: number, max: number): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  if (value < min || value > max) return undefined;
+  return value;
+}
+
+function sanitizeId(raw: string): string {
+  return sanitizeText(raw, 80)
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '');
+}
+
+function buildSearchParams(filters: CourseSearchFilters): URLSearchParams {
+  const params = new URLSearchParams();
+  const q = sanitizeSearchQuery(filters.q ?? '');
+  if (q) params.set('q', q);
+
+  const textFilters: Array<[string, string | undefined, number]> = [
+    ['category', filters.category, 80],
+    ['level', filters.level, 32],
+    ['instructor', filters.instructor, 120],
+    ['skill', filters.skill, 80],
+    ['tool', filters.tool, 80],
+    ['language', filters.language, 60],
+  ];
+  for (const [key, value, maxLen] of textFilters) {
+    const cleaned = sanitizeText(value ?? '', maxLen);
+    if (cleaned) params.set(key, cleaned);
   }
 
-  return {
-    ok: true,
-    status: 200,
-    data: record,
-    source: 'static-db-server',
-    latencyMs,
-  };
+  const minPrice = finiteNumber(filters.minPrice, 0, 100000);
+  const maxPrice = finiteNumber(filters.maxPrice, 0, 100000);
+  const minRating = finiteNumber(filters.minRating, 0, 5);
+  const minViews = finiteNumber(filters.minViews, 0, 1_000_000_000);
+  if (minPrice !== undefined) params.set('min_price', String(minPrice));
+  if (maxPrice !== undefined) params.set('max_price', String(maxPrice));
+  if (minRating !== undefined) params.set('min_rating', String(minRating));
+  if (minViews !== undefined) params.set('min_views', String(Math.round(minViews)));
+
+  if (filters.featured === true) params.set('featured', 'true');
+  if (filters.trending === true) params.set('trending', 'true');
+
+  if (filters.sort && ALLOWED_SORTS.has(filters.sort)) params.set('sort', filters.sort);
+  if (filters.order === 'asc' || filters.order === 'desc') params.set('order', filters.order);
+
+  const limit = finiteNumber(filters.limit, 1, 100);
+  const offset = finiteNumber(filters.offset, 0, 100000);
+  if (limit !== undefined) params.set('limit', String(Math.round(limit)));
+  if (offset !== undefined) params.set('offset', String(Math.round(offset)));
+  return params;
 }
 
-/**
- * Mimics a backend GET /api/courses?q=... search query against the static database.
- */
+function extractError(body: BackendEnvelope<unknown> | null, status: number): string {
+  if (body?.error) return body.error;
+  if (typeof body?.detail === 'string') return body.detail;
+  if (Array.isArray(body?.detail)) {
+    const first = body.detail[0] as { msg?: unknown } | undefined;
+    if (first && typeof first.msg === 'string') return first.msg;
+  }
+  return `Request failed with status ${status}.`;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<ApiResponse<T>> {
+  const start = performance.now();
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        Accept: 'application/json',
+        ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init?.headers ?? {}),
+      },
+      credentials: 'include',
+      signal: AbortSignal.timeout(12000),
+    });
+    const body = (await response.json().catch(() => null)) as BackendEnvelope<T> | null;
+    const latencyMs = Math.max(1, Math.round(performance.now() - start));
+
+    if (!response.ok || body?.ok === false) {
+      return {
+        ok: false,
+        status: response.status,
+        data: null,
+        error: extractError(body, response.status),
+        source: 'masterclass-backend',
+        latencyMs,
+      };
+    }
+
+    return {
+      ok: true,
+      status: response.status,
+      data: (body?.data ?? null) as T | null,
+      source: 'masterclass-backend',
+      latencyMs,
+      total: typeof body?.total === 'number' ? body.total : undefined,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error:
+        error instanceof Error
+          ? `Unable to reach the +masterclass backend: ${error.message}`
+          : 'Unable to reach the +masterclass backend.',
+      source: 'masterclass-backend',
+      latencyMs: Math.max(1, Math.round(performance.now() - start)),
+    };
+  }
+}
+
+/** Fetch the full dynamic course catalog with advanced filter queries. */
+export async function searchCourses(
+  filters: CourseSearchFilters = {}
+): Promise<ApiResponse<DetailedCourseRecord[]>> {
+  const params = buildSearchParams(filters);
+  const query = params.toString();
+  return request<DetailedCourseRecord[]>(`/api/courses${query ? `?${query}` : ''}`);
+}
+
+/** Backwards-compatible helper used by search UIs. */
 export async function searchCoursesFromDb(
   rawQuery: string
 ): Promise<ApiResponse<DetailedCourseRecord[]>> {
-  const start = performance.now();
-  await delay(90);
-
-  const safeQuery = sanitizeSearchQuery(rawQuery).toLowerCase();
-  const all = Object.values(STATIC_COURSE_DB);
-  const filtered = safeQuery
-    ? all.filter(
-        (rec) =>
-          rec.course.title.toLowerCase().includes(safeQuery) ||
-          rec.course.category.toLowerCase().includes(safeQuery) ||
-          rec.partnerName.toLowerCase().includes(safeQuery) ||
-          rec.course.instructor.toLowerCase().includes(safeQuery) ||
-          rec.skills.some((s) => s.toLowerCase().includes(safeQuery)) ||
-          rec.tools.some((t) => t.toLowerCase().includes(safeQuery))
-      )
-    : all;
-
-  return {
-    ok: true,
-    status: 200,
-    data: filtered,
-    source: 'static-db-server',
-    latencyMs: Math.max(1, Math.round(performance.now() - start)),
-  };
+  return searchCourses({ q: rawQuery });
 }
 
-/**
- * Deterministic advisor responder mimicking POST /api/advisor/reply from the static DB.
- */
-export async function askCourseAdvisor(
-  courseId: string,
-  rawPrompt: string
-): Promise<ApiResponse<string>> {
-  await delay(180);
-  const safeId = sanitizeText(courseId, 80).toLowerCase();
-  const record = STATIC_COURSE_DB[safeId];
-  const prompt = sanitizeSearchQuery(rawPrompt).toLowerCase();
+export async function fetchCourseFacets(): Promise<ApiResponse<CourseFacets>> {
+  return request<CourseFacets>('/api/courses/facets');
+}
 
-  if (!record) {
+/** Fetch a single detailed course record from the backend database. */
+export async function fetchCourseDetailById(
+  rawCourseId: string
+): Promise<ApiResponse<DetailedCourseRecord>> {
+  const safeId = sanitizeId(rawCourseId);
+  if (!safeId) {
     return {
       ok: false,
-      status: 404,
+      status: 400,
       data: null,
-      error: 'Course context unavailable.',
-      source: 'static-db-server',
-      latencyMs: 180,
+      error: 'A valid course id is required.',
+      source: 'masterclass-backend',
+      latencyMs: 1,
     };
   }
-
-  let answer = record.advisor.careerTargetAnswers[rawPrompt];
-  if (!answer) {
-    if (prompt.includes('hire') || prompt.includes('job') || prompt.includes('career')) {
-      answer = record.advisor.hireabilityAnswer;
-    } else if (prompt.includes('else') || prompt.includes('other') || prompt.includes('alternative')) {
-      answer = record.advisor.alternativesAnswer;
-    } else if (prompt.includes('background') || prompt.includes('experience') || prompt.includes('beginner')) {
-      answer = record.advisor.backgroundAnswer;
-    } else if (prompt.includes('price') || prompt.includes('cost') || prompt.includes('free')) {
-      answer = `"${record.course.title}" includes a 7-day free trial via +Masterclass Plus (${record.promoPriceYearly}) or standalone full access for $${record.course.price} USD.`;
-    } else if (prompt.includes('tool') || prompt.includes('skill')) {
-      answer = `You will practice hands-on tools including ${record.tools.slice(0, 4).join(', ')} alongside core skills like ${record.skills.slice(0, 3).join(', ')}.`;
-    } else {
-      answer = `"${record.course.title}" is a ${record.seriesCount}-part ${record.course.level.toLowerCase()} series taught by ${record.course.instructor} (${record.course.rating.toFixed(1)} ★ across ${record.reviewCount.toLocaleString()} reviews). You can inspect every module under the Courses tab or click Enroll for free to begin.`;
-    }
-  }
-
-  return {
-    ok: true,
-    status: 200,
-    data: answer,
-    source: 'static-db-server',
-    latencyMs: 180,
-  };
+  return request<DetailedCourseRecord>(`/api/courses/${encodeURIComponent(safeId)}`);
 }
+
+export async function fetchCourseContent(
+  rawCourseId: string
+): Promise<ApiResponse<CourseContentPayload>> {
+  const safeId = sanitizeId(rawCourseId);
+  if (!safeId) {
+    return {
+      ok: false,
+      status: 400,
+      data: null,
+      error: 'A valid course id is required.',
+      source: 'masterclass-backend',
+      latencyMs: 1,
+    };
+  }
+  return request<CourseContentPayload>(`/api/courses/${encodeURIComponent(safeId)}/content`);
+}
+
+export async function fetchSiteContent(): Promise<ApiResponse<SiteContentPayload>> {
+  return request<SiteContentPayload>('/api/site-content');
+}
+
+/** Ask the course-scoped advisor backed by the backend database. */
+export async function askCourseAdvisor(
+  rawCourseId: string,
+  rawPrompt: string
+): Promise<ApiResponse<string>> {
+  const safeId = sanitizeId(rawCourseId);
+  const prompt = sanitizeText(rawPrompt, 1000);
+  if (!safeId || !prompt) {
+    return {
+      ok: false,
+      status: 400,
+      data: null,
+      error: 'Course context and a question are required.',
+      source: 'masterclass-backend',
+      latencyMs: 1,
+    };
+  }
+  return request<string>('/api/advisor/reply', {
+    method: 'POST',
+    body: JSON.stringify({ courseId: safeId, prompt }),
+  });
+}
+
+export type { Course };

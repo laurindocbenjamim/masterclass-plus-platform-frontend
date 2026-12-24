@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, Eye, Star } from 'lucide-react';
-import { Course, COURSES } from '../data/platformData';
+import { Course } from '../data/platformData';
 import { useLanguage } from '../context/LanguageContext';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
 
 interface TopCoursesSectionProps {
   onOpenCourse: (course: Course) => void;
@@ -11,22 +12,23 @@ type SortMode = 'rating' | 'views';
 
 export function TopCoursesSection({ onOpenCourse }: TopCoursesSectionProps) {
   const { t } = useLanguage();
+  const { courses, loading, error } = useCourseCatalog();
   const [sortMode, setSortMode] = useState<SortMode>('rating');
 
   const topCourses = useMemo(() => {
-    const list = [...COURSES];
+    const list = [...courses];
     if (sortMode === 'rating') {
       list.sort((a, b) => b.rating - a.rating || b.views - a.views);
     } else {
       list.sort((a, b) => b.views - a.views || b.rating - a.rating);
     }
     return list.slice(0, 6);
-  }, [sortMode]);
+  }, [courses, sortMode]);
 
   const totalViewsK = useMemo(() => {
-    const sum = COURSES.reduce((acc, c) => acc + c.views, 0);
+    const sum = courses.reduce((acc, c) => acc + c.views, 0);
     return Math.round(sum / 1000);
-  }, []);
+  }, [courses]);
 
   return (
     <section
@@ -103,6 +105,16 @@ export function TopCoursesSection({ onOpenCourse }: TopCoursesSectionProps) {
 
           {/* Right-hand ranked list/grid of top-rated courses */}
           <div key={sortMode} className="space-y-4">
+            {loading && (
+              <div className="rounded-xl border border-white/[0.08] bg-[#131317] p-8 text-center text-sm text-zinc-400">
+                Loading top courses from the backend…
+              </div>
+            )}
+            {!loading && error && (
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-8 text-center text-sm text-rose-300">
+                {error}
+              </div>
+            )}
             {topCourses.map((course, idx) => (
               <article
                 key={course.id}

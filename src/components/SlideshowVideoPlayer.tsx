@@ -48,7 +48,7 @@ import vpHeroArt from '../assets/images/value_prop_hero_1798032980902.jpg';
 import vpCanvasArt from '../assets/images/value_prop_canvas_1798032981486.jpg';
 import tamSamSomArt from '../assets/images/tam_sam_som_1798032982446.jpg';
 import compMatrixArt from '../assets/images/competitive_matrix_1798032984669.jpg';
-import type { BusinessPlanIntroSlide } from '../data/businessPlanIntroSlides';
+import type { BusinessPlanIntroSlide } from '../types/content';
 
 const SLIDE_ART_MAP: Record<string, string> = {
   'vp-hero': vpHeroArt,

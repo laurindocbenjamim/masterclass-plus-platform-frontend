@@ -95,6 +95,7 @@ export function FloatingChrome({
           <div className="flex items-center gap-2.5">
             <button
               type="button"
+              data-testid="open-search-button"
               onClick={onOpenSearch}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/60 text-zinc-200 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               aria-label="Search courses and instructors"

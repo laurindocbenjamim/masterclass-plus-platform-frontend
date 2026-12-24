@@ -1,29 +1,18 @@
-import type { DetailedCourseRecord } from '../server/courseDatabase';
+import type {
+  DetailedCourseRecord,
+  LessonItemKind,
+  ModuleLessonGroup,
+  ModuleLessonItem,
+} from '../types/course';
+import type { DataTableSpec, QuizQuestion } from '../types/content';
 
-export type LessonItemKind =
-  | 'video'
-  | 'reading'
-  | 'practice'
-  | 'graded'
-  | 'lab'
-  | 'peer'
-  | 'text';
-
-export interface ModuleLessonItem {
-  id: string;
-  title: string;
-  kind: LessonItemKind;
-  durationMin: number;
-  durationSec?: number;
-  gradeLabel?: string;
-  contentPending?: boolean;
-}
-
-export interface ModuleLessonGroup {
-  id: string;
-  title: string;
-  items: ModuleLessonItem[];
-}
+export type {
+  DataTableSpec,
+  LessonItemKind,
+  ModuleLessonGroup,
+  ModuleLessonItem,
+  QuizQuestion,
+};
 
 export interface TranscriptCue {
   id: string;
@@ -39,22 +28,6 @@ export interface LessonFileAsset {
   format: string;
   size: string;
   description: string;
-}
-
-export interface DataTableSpec {
-  title?: string;
-  columns: string[];
-  rows: string[][];
-  note?: string;
-}
-
-export interface QuizQuestion {
-  id: string;
-  prompt: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-  dataTable?: DataTableSpec;
 }
 
 export interface PeerPromptItem {
@@ -131,141 +104,6 @@ export interface LessonProgressSeed {
   grades: Record<string, number | 'pending'>;
 }
 
-export function buildModuleGroups(
-  courseId: string,
-  moduleIdx: number,
-  moduleTitle: string,
-  category: string
-): ModuleLessonGroup[] {
-  const base = `${courseId}-m${moduleIdx}`;
-  return [
-    {
-      id: `${base}-g1`,
-      title: `${moduleTitle} — Core Foundations`,
-      items: [
-        {
-          id: `${base}-l1`,
-          title: `Welcome to ${moduleTitle}`,
-          kind: 'video',
-          durationMin: 3,
-          durationSec: 202,
-        },
-        {
-          id: `${base}-l2`,
-          title: `Modern ${category} Ecosystem`,
-          kind: 'video',
-          durationMin: 5,
-          durationSec: 294,
-        },
-        {
-          id: `${base}-l3`,
-          title: 'Interactive Check: Triage & Signal Reading',
-          kind: 'text',
-          durationMin: 6,
-          durationSec: 22,
-        },
-        {
-          id: `${base}-l4`,
-          title: `Deep-Dive Case Study: ${moduleTitle}`,
-          kind: 'video',
-          durationMin: 9,
-          durationSec: 542,
-        },
-        {
-          id: `${base}-l5`,
-          title: 'Summary and Highlights',
-          kind: 'reading',
-          durationMin: 10,
-          durationSec: 64,
-        },
-        {
-          id: `${base}-l6`,
-          title: 'Practice Quiz',
-          kind: 'practice',
-          durationMin: 8,
-          gradeLabel: 'Results pending',
-        },
-        {
-          id: `${base}-l7`,
-          title: 'Graded Quiz',
-          kind: 'graded',
-          durationMin: 15,
-          gradeLabel: '100%',
-        },
-      ],
-    },
-    {
-      id: `${base}-g2`,
-      title: 'Responsibilities, Workflows & Applied Lab',
-      items: [
-        {
-          id: `${base}-l8`,
-          title: `Operating Responsibilities in ${category}`,
-          kind: 'video',
-          durationMin: 5,
-          durationSec: 310,
-        },
-        {
-          id: `${base}-l9`,
-          title: 'Diagnostic Walkthrough: Live Signal Patterns',
-          kind: 'text',
-          durationMin: 6,
-          durationSec: 20,
-        },
-        {
-          id: `${base}-l10`,
-          title:
-            category === 'Data & AI'
-              ? 'Lab: Explore Your Dataset Using SQL Queries'
-              : category === 'Tech'
-                ? 'Lab: Trace Latency & Failover Scenarios'
-                : category === 'Design'
-                  ? 'Lab: Audit Token Contrast & Hierarchy'
-                  : category === 'Business'
-                    ? 'Lab: Model Unit Economics & Pricing Leverage'
-                    : 'Lab: Run an RFC Alignment Simulation',
-          kind: 'lab',
-          durationMin: 15,
-        },
-        {
-          id: `${base}-l11`,
-          title: 'Summary and Highlights',
-          kind: 'reading',
-          durationMin: 10,
-          durationSec: 78,
-        },
-        {
-          id: `${base}-l12`,
-          title: 'Practice Quiz',
-          kind: 'practice',
-          durationMin: 8,
-          gradeLabel: 'Results pending',
-        },
-        {
-          id: `${base}-l13`,
-          title: 'Graded Quiz',
-          kind: 'graded',
-          durationMin: 15,
-          gradeLabel: '100%',
-        },
-      ],
-    },
-    {
-      id: `${base}-g3`,
-      title: 'Final Assignment',
-      items: [
-        {
-          id: `${base}-l14`,
-          title: 'Peer Reviewed Assignment',
-          kind: 'peer',
-          durationMin: 25,
-          gradeLabel: '100%',
-        },
-      ],
-    },
-  ];
-}
-
 export function buildAllModuleGroups(record: DetailedCourseRecord): {
   moduleIdx: number;
   moduleTitle: string;
@@ -274,10 +112,8 @@ export function buildAllModuleGroups(record: DetailedCourseRecord): {
   return record.seriesCourses.map((mod, idx) => ({
     moduleIdx: idx,
     moduleTitle: mod.title,
-    groups:
-      mod.customGroups && mod.customGroups.length > 0
-        ? mod.customGroups
-        : buildModuleGroups(record.id, idx, mod.title, record.course.category),
+    // Module lesson groups are seeded from the backend course record.
+    groups: mod.customGroups ?? [],
   }));
 }
 

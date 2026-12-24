@@ -285,6 +285,7 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <input
                   id="auth-name"
                   type="text"
+                  data-testid="auth-name-input"
                   autoComplete="name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -302,6 +303,7 @@ export function AuthPage({ mode }: AuthPageProps) {
               <input
                 id="auth-email"
                 type="email"
+                data-testid="auth-email-input"
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -362,6 +364,7 @@ export function AuthPage({ mode }: AuthPageProps) {
 
             <button
               type="submit"
+              data-testid="auth-submit-button"
               className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-semibold text-[#09090B] transition-colors duration-200 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
             >
               <span>{isRegister ? 'Create Account' : 'Sign In'}</span>

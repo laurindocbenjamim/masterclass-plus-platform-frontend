@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { TEAM_MEMBERS } from '../data/platformData';
+import { useSiteContent } from '../context/SiteContentContext';
 import { useLanguage } from '../context/LanguageContext';
 
 interface TeamSectionProps {
@@ -9,6 +9,8 @@ interface TeamSectionProps {
 
 export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
   const { t } = useLanguage();
+  const { siteContent, loading, error } = useSiteContent();
+  const teamMembers = siteContent.teamMembers;
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
@@ -22,12 +24,12 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
       if (!firstCard) return;
       const cardStep = firstCard.offsetWidth + 24;
       const idx = Math.round(track.scrollLeft / cardStep);
-      setActiveIndex(Math.min(TEAM_MEMBERS.length - 1, Math.max(0, idx)));
+      setActiveIndex(Math.max(0, Math.min(teamMembers.length - 1, idx)));
     };
 
     track.addEventListener('scroll', handleScroll, { passive: true });
     return () => track.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [teamMembers.length]);
 
   const scrollByCards = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -60,8 +62,8 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
 
           <div className="flex items-center gap-4 shrink-0">
             <span className="font-mono text-xs text-zinc-400 tabular-nums">
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
-              {String(TEAM_MEMBERS.length).padStart(2, '0')}
+              {teamMembers.length > 0 ? String(activeIndex + 1).padStart(2, '0') : '00'} /{' '}
+              {String(teamMembers.length).padStart(2, '0')}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -91,7 +93,15 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
           ref={trackRef}
           className="no-scrollbar mx-auto flex max-w-[1440px] snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-12"
         >
-          {TEAM_MEMBERS.map((member) => (
+          {loading && (
+            <p className="px-5 text-sm text-zinc-400 sm:px-8 lg:px-12">
+              Loading faculty profiles from the backend…
+            </p>
+          )}
+          {!loading && error && (
+            <p className="px-5 text-sm text-rose-300 sm:px-8 lg:px-12">{error}</p>
+          )}
+          {teamMembers.map((member) => (
             <article
               key={member.id}
               className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#111114] transition-colors duration-200 hover:border-white/[0.2] sm:w-[340px]"

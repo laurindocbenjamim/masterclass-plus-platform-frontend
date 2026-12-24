@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Search, Star, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, SlidersHorizontal, Search, Star, X } from 'lucide-react';
 import {
   Course,
   CourseCategory,
-  COURSES,
   SEARCH_QUICK_TAGS,
 } from '../data/platformData';
+import { searchCourses } from '../services/courseApi';
 import {
   detectInjectionAttempt,
   sanitizeSearchQuery,
+  sanitizeText,
 } from '../utils/security';
 
 interface SearchModalProps {
@@ -18,6 +19,18 @@ interface SearchModalProps {
   onSelectCourse: (course: Course) => void;
 }
 
+type SortMode = 'rating' | 'views' | 'price' | 'title';
+
+const LEVELS = ['Foundation', 'Intermediate', 'Executive'];
+const MIN_RATINGS = ['4.5', '4.8', '4.9'];
+const MAX_PRICES = [
+  { label: '€49 or less', value: '49' },
+  { label: '€149 or less', value: '149' },
+  { label: '€199 or less', value: '199' },
+  { label: '€249 or less', value: '249' },
+  { label: '€299 or less', value: '299' },
+];
+
 export function SearchModal({
   isOpen,
   initialQuery = '',
@@ -26,42 +39,95 @@ export function SearchModal({
 }: SearchModalProps) {
   const [query, setQuery] = useState(initialQuery);
   const [activeTag, setActiveTag] = useState<CourseCategory>('All');
+  const [level, setLevel] = useState('');
+  const [skill, setSkill] = useState('');
+  const [minRating, setMinRating] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [sortMode, setSortMode] = useState<SortMode>('rating');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [warning, setWarning] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<Course[]>([]);
+  const [total, setTotal] = useState(0);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     if (isOpen) {
       setQuery(sanitizeSearchQuery(initialQuery));
       setActiveTag('All');
+      setLevel('');
+      setSkill('');
+      setMinRating('');
+      setMaxPrice('');
+      setSortMode('rating');
+      setShowAdvanced(false);
       setWarning('');
+      setError('');
       const id = window.setTimeout(() => inputRef.current?.focus(), 20);
       return () => window.clearTimeout(id);
     }
+    return undefined;
   }, [isOpen, initialQuery]);
 
+  // Query the backend whenever search filters change (debounced).
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const requestId = ++requestIdRef.current;
+    setLoading(true);
+    setError('');
+    const timer = window.setTimeout(async () => {
+      const res = await searchCourses({
+        q: sanitizeSearchQuery(query),
+        category: activeTag === 'All' ? undefined : activeTag,
+        level: level || undefined,
+        skill: sanitizeText(skill, 60) || undefined,
+        minRating: minRating ? Number(minRating) : undefined,
+        maxPrice: maxPrice ? Number(maxPrice) : undefined,
+        sort: sortMode,
+        order: sortMode === 'price' || sortMode === 'title' ? 'asc' : 'desc',
+        limit: 50,
+      });
+      if (requestId !== requestIdRef.current) return;
+      if (res.ok && res.data) {
+        setResults(res.data.map((record) => record.course));
+        setTotal(res.total ?? res.data.length);
+        setLatencyMs(res.latencyMs);
+      } else {
+        setResults([]);
+        setTotal(0);
+        setError(res.error ?? 'Unable to load courses from the backend.');
+      }
+      setLoading(false);
+    }, 220);
+
+    return () => window.clearTimeout(timer);
+  }, [isOpen, query, activeTag, level, skill, minRating, maxPrice, sortMode, refreshKey]);
+
   const handleQueryChange = (rawValue: string) => {
+    // Keep the raw value in the controlled input so multi-character payloads
+    // remain detectable; every API request sanitizes the query before sending.
+    const withoutControlChars = rawValue.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 100);
     if (detectInjectionAttempt(rawValue)) {
       setWarning('Unsafe markup or script characters were automatically filtered.');
     } else {
       setWarning('');
     }
-    setQuery(sanitizeSearchQuery(rawValue));
+    setQuery(withoutControlChars);
   };
 
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return COURSES.filter((course) => {
-      const matchesTag = activeTag === 'All' || course.category === activeTag;
-      if (!matchesTag) return false;
-      if (!normalized) return true;
-      return (
-        course.title.toLowerCase().includes(normalized) ||
-        course.instructor.toLowerCase().includes(normalized) ||
-        course.category.toLowerCase().includes(normalized) ||
-        course.description.toLowerCase().includes(normalized)
-      );
-    });
-  }, [query, activeTag]);
+  const handleSkillChange = (rawValue: string) => {
+    const withoutControlChars = rawValue.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 60);
+    if (detectInjectionAttempt(rawValue)) {
+      setWarning('Unsafe markup or script characters were automatically filtered.');
+    } else {
+      setWarning('');
+    }
+    setSkill(withoutControlChars);
+  };
 
   if (!isOpen) return null;
 
@@ -71,6 +137,7 @@ export function SearchModal({
       role="dialog"
       aria-modal="true"
       aria-label="Search +masterclass"
+      data-testid="search-modal"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -84,6 +151,7 @@ export function SearchModal({
             type="text"
             maxLength={100}
             value={query}
+            data-testid="search-input"
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search courses, instructors, or topics..."
             className="w-full bg-transparent text-base text-white placeholder:text-zinc-500 focus:outline-none"
@@ -136,12 +204,123 @@ export function SearchModal({
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowAdvanced((prev) => !prev)}
+            aria-expanded={showAdvanced}
+            data-testid="search-advanced-toggle"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-amber-400/50 hover:text-amber-300"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filters
+          </button>
         </div>
 
+        {showAdvanced && (
+          <div
+            className="grid grid-cols-1 gap-3 border-b border-white/[0.08] bg-white/[0.02] px-5 py-4 sm:grid-cols-2"
+            data-testid="search-advanced-panel"
+          >
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+              Level
+              <select
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                data-testid="search-level-filter"
+                className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="">All levels</option>
+                {LEVELS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+              Sort by
+              <select
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as SortMode)}
+                data-testid="search-sort-filter"
+                className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="rating">Highest rated</option>
+                <option value="views">Most viewed</option>
+                <option value="price">Price: low to high</option>
+                <option value="title">Title: A to Z</option>
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+              Minimum rating
+              <select
+                value={minRating}
+                onChange={(e) => setMinRating(e.target.value)}
+                data-testid="search-rating-filter"
+                className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="">Any rating</option>
+                {MIN_RATINGS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}★ and up
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400">
+              Maximum price
+              <select
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                data-testid="search-price-filter"
+                className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+              >
+                <option value="">Any price</option>
+                {MAX_PRICES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1 text-[11px] font-medium text-zinc-400 sm:col-span-2">
+              Skill tag
+              <input
+                type="text"
+                maxLength={60}
+                value={skill}
+                data-testid="search-skill-filter"
+                onChange={(e) => handleSkillChange(e.target.value)}
+                placeholder="e.g. Python, SQL, Design Systems"
+                className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-amber-400 focus:outline-none"
+              />
+            </label>
+          </div>
+        )}
+
         {/* Live Results */}
-        <div className="max-h-[55vh] overflow-y-auto p-3">
-          {results.length === 0 ? (
-            <div className="py-12 text-center">
+        <div className="max-h-[55vh] overflow-y-auto p-3" data-testid="search-results">
+          {loading ? (
+            <div className="py-12 text-center text-sm text-zinc-400" data-testid="search-loading">
+              Loading courses from the backend…
+            </div>
+          ) : error ? (
+            <div className="py-10 text-center" data-testid="search-error">
+              <p className="text-sm font-medium text-rose-300">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRefreshKey((prev) => prev + 1)}
+                className="mt-4 rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+              >
+                Retry
+              </button>
+            </div>
+          ) : results.length === 0 ? (
+            <div className="py-12 text-center" data-testid="search-empty">
               <p className="text-sm font-medium text-zinc-200">No matching courses found</p>
               <p className="mt-1 text-xs text-zinc-500">
                 Try another keyword or reset the category filter.
@@ -153,6 +332,7 @@ export function SearchModal({
                 <li key={course.id}>
                   <button
                     type="button"
+                    data-testid={`search-result-${course.id}`}
                     onClick={() => {
                       onClose();
                       onSelectCourse(course);
@@ -182,8 +362,9 @@ export function SearchModal({
         </div>
 
         <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3 text-[11px] text-zinc-500">
-          <span className="tabular-nums">
-            {results.length} {results.length === 1 ? 'result' : 'results'}
+          <span className="tabular-nums" data-testid="search-count">
+            {loading ? 'Searching…' : `${total} ${total === 1 ? 'result' : 'results'}`}
+            {latencyMs !== null && !loading ? ` · ${latencyMs}ms` : ''}
           </span>
           <span>Press Esc to close</span>
         </div>

@@ -9,7 +9,7 @@ import {
   Sparkles,
   Timer,
 } from 'lucide-react';
-import type { QuizMetaConfig } from '../data/businessPlanQuizzes';
+import type { QuizMetaConfig } from '../types/content';
 import type { QuizAttemptResult } from './GamifiedQuizRunner';
 import { formatTimeSec } from '../utils/lessonData';
 

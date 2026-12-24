@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { TESTIMONIALS } from '../data/platformData';
+import { useSiteContent } from '../context/SiteContentContext';
 import { AvatarPortrait } from './AvatarPortrait';
 import { useLanguage } from '../context/LanguageContext';
 
 export function TestimonialsSection() {
   const { t } = useLanguage();
+  const { siteContent, loading, error } = useSiteContent();
+  const testimonials = siteContent.testimonials;
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -18,12 +20,12 @@ export function TestimonialsSection() {
       if (!firstCard) return;
       const cardStep = firstCard.offsetWidth + 24;
       const idx = Math.round(track.scrollLeft / cardStep);
-      setActiveIndex(Math.min(TESTIMONIALS.length - 1, Math.max(0, idx)));
+      setActiveIndex(Math.max(0, Math.min(testimonials.length - 1, idx)));
     };
 
     track.addEventListener('scroll', handleScroll, { passive: true });
     return () => track.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [testimonials.length]);
 
   const scrollByCards = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -56,8 +58,8 @@ export function TestimonialsSection() {
 
           <div className="flex items-center gap-4 shrink-0">
             <span className="font-mono text-xs text-zinc-400 tabular-nums">
-              {String(activeIndex + 1).padStart(2, '0')} /{' '}
-              {String(TESTIMONIALS.length).padStart(2, '0')}
+              {testimonials.length > 0 ? String(activeIndex + 1).padStart(2, '0') : '00'} /{' '}
+              {String(testimonials.length).padStart(2, '0')}
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -87,7 +89,15 @@ export function TestimonialsSection() {
           ref={trackRef}
           className="no-scrollbar mx-auto flex max-w-[1440px] snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 sm:px-8 lg:px-12"
         >
-          {TESTIMONIALS.map((item) => (
+          {loading && (
+            <p className="px-5 text-sm text-zinc-400 sm:px-8 lg:px-12">
+              Loading testimonials from the backend…
+            </p>
+          )}
+          {!loading && error && (
+            <p className="px-5 text-sm text-rose-300 sm:px-8 lg:px-12">{error}</p>
+          )}
+          {testimonials.map((item) => (
             <article
               key={item.id}
               className="flex w-[86vw] max-w-[440px] shrink-0 snap-start flex-col justify-between rounded-xl border border-white/[0.08] bg-[#131317] p-7 transition-colors duration-200 hover:border-white/[0.18] sm:w-[420px]"

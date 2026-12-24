@@ -24,8 +24,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { TESTIMONIALS } from '../data/platformData';
-import { DetailedCourseRecord } from '../server/courseDatabase';
+import { useSiteContent } from '../context/SiteContentContext';
+import type { DetailedCourseRecord } from '../types/course';
 import { fetchCourseDetailById } from '../services/courseApi';
 import { CourseAdvisorSidebar } from '../components/CourseAdvisorSidebar';
 import { EditorialArtwork } from '../components/EditorialArtwork';
@@ -71,6 +71,8 @@ export function CourseDetailPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const { siteContent } = useSiteContent();
+  const testimonials = siteContent.testimonials;
   const {
     t,
     locale,
@@ -1074,9 +1076,12 @@ export function CourseDetailPage() {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
+                        disabled={testimonials.length === 0}
                         onClick={() =>
-                          setFeaturedTestimonialIdx((prev) =>
-                            (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length
+                          setFeaturedTestimonialIdx(
+                            (prev) =>
+                              (prev - 1 + Math.max(1, testimonials.length)) %
+                              Math.max(1, testimonials.length)
                           )
                         }
                         aria-label="Previous story"
@@ -1086,9 +1091,10 @@ export function CourseDetailPage() {
                       </button>
                       <button
                         type="button"
+                        disabled={testimonials.length === 0}
                         onClick={() =>
                           setFeaturedTestimonialIdx(
-                            (prev) => (prev + 1) % TESTIMONIALS.length
+                            (prev) => (prev + 1) % Math.max(1, testimonials.length)
                           )
                         }
                         aria-label="Next story"
@@ -1100,7 +1106,14 @@ export function CourseDetailPage() {
                   </div>
 
                   {(() => {
-                    const featured = TESTIMONIALS[featuredTestimonialIdx];
+                    const featured = testimonials[featuredTestimonialIdx];
+                    if (!featured) {
+                      return (
+                        <div className="rounded-2xl border border-white/[0.08] bg-[#111114] p-8 text-sm text-zinc-400">
+                          Loading learner stories…
+                        </div>
+                      );
+                    }
                     return (
                       <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-white/[0.08] bg-[#111114] p-6 sm:p-8 md:grid-cols-[240px_1fr]">
                         <div className="flex flex-col items-center md:items-start">

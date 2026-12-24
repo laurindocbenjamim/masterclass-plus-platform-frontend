@@ -105,6 +105,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               <li>
                 <button
                   type="button"
+                  data-testid="open-contact-button"
                   onClick={onOpenContact}
                   className="transition-colors hover:text-white"
                 >

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { HERO_SLIDES, HERO_VIDEO_GIF_URL } from '../data/platformData';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface HeroAndStorySectionsProps {
   onGetStarted: () => void;
@@ -18,6 +18,9 @@ export function HeroAndStorySections({
   onGetStartedVisibilityChange,
 }: HeroAndStorySectionsProps) {
   const { t } = useLanguage();
+  const { siteContent } = useSiteContent();
+  const heroSlides = siteContent.heroSlides;
+  const heroVideoGifUrl = siteContent.heroVideoGifUrl;
   const [activeSlide, setActiveSlide] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [storyProgress, setStoryProgress] = useState(0);
@@ -37,12 +40,12 @@ export function HeroAndStorySections({
 
   // Auto-advance hero 3-bullet slideshow
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || heroSlides.length === 0) return;
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
     }, 5500);
     return () => window.clearInterval(timer);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, heroSlides.length]);
 
   // Smooth compositor-only scroll progress for About Us -> Our Vision transition
   useEffect(() => {
@@ -125,9 +128,9 @@ export function HeroAndStorySections({
     <div ref={stageRef} className="relative">
       {/* Fixed looping summit GIF video background */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#09090B]">
-        {!gifFailed ? (
+        {!gifFailed && heroVideoGifUrl ? (
           <img
-            src={HERO_VIDEO_GIF_URL}
+            src={heroVideoGifUrl}
             alt="Summit speaker presenting product announcements on stage"
             referrerPolicy="no-referrer"
             onError={() => setGifFailed(true)}
@@ -162,7 +165,7 @@ export function HeroAndStorySections({
             {/* Dynamic 3-bullet benefit slideshow */}
             <div className="mt-8 border-t border-white/15 pt-6">
               <div className="relative min-h-[124px] sm:min-h-[108px]">
-                {HERO_SLIDES.map((slide, idx) => {
+                {heroSlides.map((slide, idx) => {
                   const isActive = idx === activeSlide;
                   return (
                     <div
@@ -199,7 +202,7 @@ export function HeroAndStorySections({
                 role="tablist"
                 aria-label="Platform highlights"
               >
-                {HERO_SLIDES.map((slide, idx) => {
+                {heroSlides.map((slide, idx) => {
                   const isActive = idx === activeSlide;
                   return (
                     <button

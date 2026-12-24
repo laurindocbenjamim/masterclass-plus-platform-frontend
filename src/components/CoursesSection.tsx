@@ -3,10 +3,10 @@ import {
   COURSE_CATEGORIES,
   Course,
   CourseCategory,
-  COURSES,
 } from '../data/platformData';
 import { EditorialArtwork } from './EditorialArtwork';
 import { useLanguage } from '../context/LanguageContext';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
 
 interface CoursesSectionProps {
   selectedCategory: CourseCategory;
@@ -22,15 +22,16 @@ export function CoursesSection({
   onStartCourse,
 }: CoursesSectionProps) {
   const { t, translateCategory, translateLevel } = useLanguage();
+  const { courses, loading, error, reload } = useCourseCatalog();
   const filteredCourses =
     selectedCategory === 'All'
-      ? COURSES
-      : COURSES.filter((course) => course.category === selectedCategory);
+      ? courses
+      : courses.filter((course) => course.category === selectedCategory);
 
   const countForCategory = (category: CourseCategory) =>
     category === 'All'
-      ? COURSES.length
-      : COURSES.filter((c) => c.category === category).length;
+      ? courses.length
+      : courses.filter((c) => c.category === category).length;
 
   return (
     <section
@@ -147,6 +148,31 @@ export function CoursesSection({
               )}
             </div>
 
+            {loading && (
+              <div
+                className="rounded-xl border border-white/[0.08] bg-[#111114] p-10 text-center text-sm text-zinc-400"
+                data-testid="catalog-loading"
+              >
+                Loading courses from the backend…
+              </div>
+            )}
+
+            {!loading && error && (
+              <div
+                className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-10 text-center"
+                data-testid="catalog-error"
+              >
+                <p className="text-sm text-rose-300">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => void reload()}
+                  className="mt-4 rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
             <div
               key={selectedCategory}
               className="grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -154,6 +180,7 @@ export function CoursesSection({
               {filteredCourses.map((course, idx) => (
                 <article
                   key={course.id}
+                  data-testid={`course-card-${course.id}`}
                   style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
                   className="animate-card-in group flex flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#111114] transition-colors duration-200 hover:border-white/[0.18]"
                 >

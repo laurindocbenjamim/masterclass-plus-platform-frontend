@@ -10,6 +10,11 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT ?? 3000);
 const isProduction = process.env.NODE_ENV === 'production';
+const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://127.0.0.1:8000').replace(/\/+$/, '');
+
+// Routes served by the FastAPI backend. They are proxied in the dev/Express
+// server so the browser can keep calling same-origin `/api/...` URLs.
+const BACKEND_PROXY_PREFIXES = ['/api/courses', '/api/advisor', '/api/site-content'];
 
 // Module-scope Gemini audio client (TTS requires v1beta).
 const audioAi = new GoogleGenAI({
@@ -328,6 +333,41 @@ function flushDueEvaluations(bucket: UserLabBucket): void {
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
+
+  // Proxy dynamic catalog/content/advisor requests to the FastAPI backend.
+  app.use(async (req: Request, res: Response, next) => {
+    const isBackendRoute = BACKEND_PROXY_PREFIXES.some(
+      (prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`)
+    );
+    if (!isBackendRoute) {
+      next();
+      return;
+    }
+    try {
+      const proxyHeaders: Record<string, string> = { accept: 'application/json' };
+      const init: RequestInit = { method: req.method, headers: proxyHeaders };
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        proxyHeaders['content-type'] = 'application/json';
+        init.body = JSON.stringify(req.body ?? {});
+      }
+      const upstream = await fetch(`${BACKEND_URL}${req.originalUrl}`, init);
+      const bodyText = await upstream.text();
+      res.status(upstream.status);
+      res.setHeader(
+        'content-type',
+        upstream.headers.get('content-type') ?? 'application/json'
+      );
+      res.send(bodyText);
+    } catch (error) {
+      res.status(502).json({
+        ok: false,
+        status: 502,
+        data: null,
+        error: 'The +masterclass backend is unavailable.',
+        detail: error instanceof Error ? error.message : 'Proxy request failed.',
+      });
+    }
+  });
 
   app.get('/api/business-labs/state', (req: Request, res: Response) => {
     const userId = sanitizeUserId(req.query.userId);

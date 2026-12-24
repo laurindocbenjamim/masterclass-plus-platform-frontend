@@ -44,8 +44,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { TEAM_MEMBERS } from '../data/platformData';
-import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
+import { useSiteContent } from '../context/SiteContentContext';
+import { useCourseContent } from '../hooks/useCourseContent';
+import type { DetailedCourseRecord, TeamMember } from '../types/course';
 import {
   checkLessonAccess,
   checkModuleAccess,
@@ -73,50 +75,6 @@ import {
 } from '../components/PrivateLessonComments';
 import { HighlightedNarrationText } from '../components/HighlightedNarrationText';
 import { SlideshowVideoPlayer } from '../components/SlideshowVideoPlayer';
-import {
-  BUSINESS_PLAN_INTRO_SLIDES,
-  BUSINESS_PLAN_INTRO_SLIDESHOW_ID,
-} from '../data/businessPlanIntroSlides';
-import {
-  BUSINESS_PLAN_VALUE_PROP_SLIDES,
-  BUSINESS_PLAN_VALUE_PROP_SLIDESHOW_ID,
-} from '../data/businessPlanValuePropSlides';
-import {
-  BUSINESS_PLAN_FINANCIAL_SLIDES,
-  BUSINESS_PLAN_FINANCIAL_SLIDESHOW_ID,
-} from '../data/businessPlanFinancialSlides';
-import {
-  BUSINESS_PLAN_MARKETING_SLIDES,
-  BUSINESS_PLAN_MARKETING_SLIDESHOW_ID,
-} from '../data/businessPlanMarketingSlides';
-import {
-  BUSINESS_PLAN_SUSTAINABILITY_SLIDES,
-  BUSINESS_PLAN_SUSTAINABILITY_SLIDESHOW_ID,
-} from '../data/businessPlanSustainabilitySlides';
-import {
-  BUSINESS_PLAN_RISK_SLIDES,
-  BUSINESS_PLAN_RISK_SLIDESHOW_ID,
-} from '../data/businessPlanRiskSlides';
-import {
-  BUSINESS_PLAN_PITCH_SLIDES,
-  BUSINESS_PLAN_PITCH_SLIDESHOW_ID,
-} from '../data/businessPlanPitchSlides';
-import {
-  BUSINESS_PLAN_CHARTER_SLIDES,
-  BUSINESS_PLAN_CHARTER_SLIDESHOW_ID,
-} from '../data/businessPlanCharterSlides';
-import {
-  BUSINESS_PLAN_SWOT_SLIDES,
-  BUSINESS_PLAN_SWOT_SLIDESHOW_ID,
-} from '../data/businessPlanSwotSlides';
-import {
-  BUSINESS_PLAN_TAM_SLIDES,
-  BUSINESS_PLAN_TAM_SLIDESHOW_ID,
-} from '../data/businessPlanTamSlides';
-import {
-  BUSINESS_PLAN_QUIZZES,
-  DEFAULT_QUIZ_META,
-} from '../data/businessPlanQuizzes';
 import {
   GamifiedQuizRunner,
   QuizAttemptResult,
@@ -296,7 +254,47 @@ function GoalPieIndicator({ count, target }: { count: number; target: number }) 
 }
 
 export function LessonPlayerPage() {
-  const { courseId, moduleIdx: rawModuleIdx, lessonId } = useParams();
+  const { courseId } = useParams();
+  const { records, loading, error, reload } = useCourseCatalog();
+  const { enrolledCourseIds } = useAuth();
+  const { siteContent } = useSiteContent();
+  const record =
+    (courseId ? records.find((item) => item.id === courseId) : undefined) ??
+    records.find((item) => item.id === enrolledCourseIds[0]) ??
+    records[0];
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-zinc-400">
+        Loading lesson content from the backend…
+      </div>
+    );
+  }
+  if (error || !record) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-6 text-center text-sm text-rose-300">
+        <p>{error ?? 'The requested course could not be found.'}</p>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+  return <LessonPlayerContent record={record} teamMembers={siteContent.teamMembers} />;
+}
+
+function LessonPlayerContent({
+  record,
+  teamMembers,
+}: {
+  record: DetailedCourseRecord;
+  teamMembers: TeamMember[];
+}) {
+  const { moduleIdx: rawModuleIdx, lessonId } = useParams();
   const navigate = useNavigate();
   const {
     user,
@@ -307,12 +305,7 @@ export function LessonPlayerPage() {
     loginDemoUser,
   } = useAuth();
   const { t, locale, shortCode, openLanguageModal } = useLanguage();
-
-  const allRecords = useMemo(() => Object.values(STATIC_COURSE_DB), []);
-  const record =
-    (courseId ? STATIC_COURSE_DB[courseId] : undefined) ??
-    STATIC_COURSE_DB[enrolledCourseIds[0]] ??
-    allRecords[0];
+  const { content: courseContent } = useCourseContent(record.id);
 
   const allModules = useMemo(() => buildAllModuleGroups(record), [record]);
   const flatItems = useMemo(
@@ -508,38 +501,7 @@ export function LessonPlayerPage() {
     (strictVideoLock || skipLockEnabled) &&
     !isCurrentCompleted;
 
-  const activeSlideshowSlides =
-    record.id === 'business-plan-development-v1' &&
-    currentLesson.id === BUSINESS_PLAN_INTRO_SLIDESHOW_ID
-      ? BUSINESS_PLAN_INTRO_SLIDES
-      : record.id === 'business-plan-development-v1' &&
-          currentLesson.id === BUSINESS_PLAN_VALUE_PROP_SLIDESHOW_ID
-        ? BUSINESS_PLAN_VALUE_PROP_SLIDES
-        : record.id === 'business-plan-development-v1' &&
-            currentLesson.id === BUSINESS_PLAN_FINANCIAL_SLIDESHOW_ID
-          ? BUSINESS_PLAN_FINANCIAL_SLIDES
-          : record.id === 'business-plan-development-v1' &&
-              currentLesson.id === BUSINESS_PLAN_MARKETING_SLIDESHOW_ID
-            ? BUSINESS_PLAN_MARKETING_SLIDES
-            : record.id === 'business-plan-development-v1' &&
-                currentLesson.id === BUSINESS_PLAN_SUSTAINABILITY_SLIDESHOW_ID
-              ? BUSINESS_PLAN_SUSTAINABILITY_SLIDES
-              : record.id === 'business-plan-development-v1' &&
-                  currentLesson.id === BUSINESS_PLAN_RISK_SLIDESHOW_ID
-                ? BUSINESS_PLAN_RISK_SLIDES
-                  : record.id === 'business-plan-development-v1' &&
-                      currentLesson.id === BUSINESS_PLAN_PITCH_SLIDESHOW_ID
-                    ? BUSINESS_PLAN_PITCH_SLIDES
-                    : record.id === 'business-plan-development-v1' &&
-                        currentLesson.id === BUSINESS_PLAN_CHARTER_SLIDESHOW_ID
-                      ? BUSINESS_PLAN_CHARTER_SLIDES
-                      : record.id === 'business-plan-development-v1' &&
-                          currentLesson.id === BUSINESS_PLAN_SWOT_SLIDESHOW_ID
-                        ? BUSINESS_PLAN_SWOT_SLIDES
-                        : record.id === 'business-plan-development-v1' &&
-                            currentLesson.id === BUSINESS_PLAN_TAM_SLIDESHOW_ID
-                          ? BUSINESS_PLAN_TAM_SLIDES
-                          : null;
+  const activeSlideshowSlides = courseContent?.slides?.[currentLesson.id] ?? null;
 
   const isIntroSlideshow = Boolean(activeSlideshowSlides);
 
@@ -747,7 +709,7 @@ export function LessonPlayerPage() {
     [activeModuleTitle, record.course.category]
   );
 
-  const customQuizEntry = BUSINESS_PLAN_QUIZZES[currentLesson.id];
+  const customQuizEntry = courseContent?.quizzes?.[currentLesson.id];
 
   const quizQuestions = useMemo(
     () =>
@@ -773,10 +735,15 @@ export function LessonPlayerPage() {
       customQuizEntry
         ? customQuizEntry.meta
         : {
-            ...DEFAULT_QUIZ_META,
+            ...(courseContent?.defaultQuizMeta ?? {
+              timeLimitMin: 20,
+              passingGradePercent: 80,
+              totalAttempts: 10,
+              totalMarks: quizQuestions.length,
+            }),
             totalMarks: quizQuestions.length,
           },
-    [customQuizEntry, quizQuestions.length]
+    [customQuizEntry, courseContent?.defaultQuizMeta, quizQuestions.length]
   );
 
   const lessonAttempts = quizAttemptsByLesson[currentLesson.id] ?? [];
@@ -837,10 +804,10 @@ export function LessonPlayerPage() {
   );
 
   const facultyExperts = useMemo(() => {
-    const lead = TEAM_MEMBERS.find((m) => m.name === record.course.instructor);
-    const others = TEAM_MEMBERS.filter((m) => m.id !== lead?.id);
-    return lead ? [lead, ...others.slice(0, 4)] : TEAM_MEMBERS.slice(0, 5);
-  }, [record.course.instructor]);
+    const lead = teamMembers.find((m) => m.name === record.course.instructor);
+    const others = teamMembers.filter((m) => m.id !== lead?.id);
+    return lead ? [lead, ...others.slice(0, 4)] : teamMembers.slice(0, 5);
+  }, [record.course.instructor, teamMembers]);
 
   const lessonNotes = notes.filter((n) => n.lessonId === currentLesson.id);
   const currentReaction = reactionMap[currentLesson.id] ?? null;

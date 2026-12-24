@@ -7,7 +7,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { QuizQuestion } from '../utils/lessonData';
-import type { QuizMetaConfig } from '../data/businessPlanQuizzes';
+import type { QuizMetaConfig } from '../types/content';
 
 export interface QuizAttemptResult {
   attemptNumber: number;

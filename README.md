@@ -6,12 +6,12 @@ A dark-mode educational platform built by **kemetizlab** showcasing practitioner
 
 - **Fixed Summit Hero & Scroll Choreography**: A full-screen hero overlaid on a continuous looping summit presentation GIF with minimal floating controls (top-left `+masterclass` wordmark, bottom-left social icons, top-right Search & Contact actions), a 3-slide value proposition carousel, and a sticky scroll-driven **About Us → Our Vision** glassmorphism panel.
 - **Scroll-Aware Floating Login Trigger**: Once the hero **Get Started** button scrolls out of view, a crisp white **Login** button smoothly slides into place directly beneath the top-right **Contact** button.
-- **Filterable Courses Catalog & Pricing**: Sticky category sidebar paired with animated course cards displaying price, duration, level, rating, view count, **Syllabus** preview button, and **Start Now** button.
+- **Filterable Courses Catalog & Pricing**: Sticky category sidebar paired with animated course cards displaying price, duration, level, rating, view count, **Syllabus** preview button, and **Start Now** button. All catalog, series, module, lesson-content, faculty, and testimonial data now load dynamically from the FastAPI backend database — the former frontend static course database has been removed.
 - **Ranked Top Courses Showcase**: Sticky summary panel with interactive sorting (`Highest Rated` / `Most Viewed`) alongside ranked series cards.
 - **Full-Width Team & Testimonials Carousels**: Horizontal scroll-snap slideshows featuring generated studio faculty portraits (`Meet Our Team`) and bespoke editorial reviewer portrait avatars (`Testimonials`) with verified outcome statements.
 - **Authentication & Course Dashboard**: Dedicated `/login` and `/register` routes with social login buttons (Google, Apple, LinkedIn, GitHub). Clicking **Start Now** on any course launches the `/dashboard/:courseId` workspace with a demo learner session, enrolled course switcher, interactive lesson player, and live completion tracking.
-- **Interactive Search & Contact Modals**: Centered search popup (`⌘K` / `Ctrl+K`) with instant category filter tags, plus a validated contact form modal.
-- **Input Validation, Sanitization & Injection Filtering**: All forms and search inputs pass through centralized datatype validators, HTML/control-character sanitizers, URL scheme guards, and script-injection detection rules.
+- **Interactive Search & Contact Modals**: Centered search popup (`⌘K` / `Ctrl+K`) backed by the backend `/api/courses` query API with advanced filters (category, level, skill, rating, price, sort), plus a validated contact form modal.
+- **Input Validation, Sanitization & Injection Filtering**: All forms and search inputs pass through centralized datatype validators, HTML/control-character sanitizers, URL scheme guards, and script-injection detection rules. Search values are sanitized client-side and validated again by the backend Pydantic/query guards.
 - **SEO & Site Maps**: Includes Next.js-equivalent crawl maps (`public/sitemap.xml`, `public/robots.txt`), an interactive `/sitemap` route, dynamic per-route `<title>`, `<meta name="description">`, canonical URLs, OpenGraph/Twitter social cards, and Schema.org JSON-LD (`WebSite`, `EducationalOrganization`, `Course`).
 
 ## Route Map
@@ -54,16 +54,21 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   │   ├── TestimonialsSection.tsx # Full-width reviewer carousel
 │   │   └── TopCoursesSection.tsx # Ranked Top Courses showcase with sort toggle
 │   ├── context/
-│   │   └── AuthContext.tsx      # In-memory demo session, enrollments & lesson completion
+│   │   ├── AuthContext.tsx      # In-memory demo session, enrollments & lesson completion
+│   │   ├── CourseCatalogContext.tsx # Dynamic backend catalog provider (records, loading, retry)
+│   │   └── SiteContentContext.tsx   # Dynamic faculty/testimonials/hero content provider
 │   ├── data/
-│   │   └── platformData.ts      # Courses, pricing, faculty, testimonials & hero slides
-│   ├── server/
-│   │   └── courseDatabase.ts    # Static mock database server with rich per-course records
+│   │   └── platformData.ts      # Type/taxonomy compatibility barrel (no hardcoded content)
+│   ├── hooks/
+│   │   └── useCourseContent.ts  # Loads slide decks and quiz banks from backend
+│   ├── types/
+│   │   ├── course.ts            # Course, series, module, faculty & site-content contracts
+│   │   └── content.ts           # Slide-deck, quiz & lesson-content contracts
 │   ├── services/
-│   │   └── courseApi.ts         # Async mock backend API client (GET courses, search, advisor)
+│   │   └── courseApi.ts         # Real fetch client for /api/courses, /api/site-content, /api/advisor
 │   ├── pages/
 │   │   ├── AuthPage.tsx         # /login and /register views
-│   │   ├── CourseDetailPage.tsx # /courses/:courseId +Masterclass layout backed by static DB
+│   │   ├── CourseDetailPage.tsx # /courses/:courseId +Masterclass layout backed by backend API
 │   │   ├── CoursesPage.tsx      # /courses standalone catalog view
 │   │   ├── DashboardPage.tsx    # /dashboard and /dashboard/:courseId workspace
 │   │   ├── HomePage.tsx         # / landing page view
@@ -72,12 +77,14 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   ├── utils/
 │   │   ├── security.ts          # Datatype validation, sanitization & injection filtering
 │   │   └── seo.ts               # Dynamic per-route meta, OpenGraph, Twitter & JSON-LD hook
-│   ├── App.tsx                  # Route definitions & AuthProvider wrapper
+│   ├── App.tsx                  # Route definitions + catalog/site-content providers
 │   ├── index.css                # Tailwind v4 configuration, typography & motion rules
 │   └── main.tsx                 # BrowserRouter entry point
+├── cypress/                     # End-to-end specs for catalog, search, lesson content & forms
+├── cypress.config.ts            # Cypress E2E configuration
 ├── index.html                   # Base HTML metadata, sitemap link & WebSite JSON-LD
 ├── metadata.json                # Platform name & capability manifest
-└── vite.config.ts               # Vite build config + src/assets static copy plugin
+└── vite.config.ts               # Vite build config + backend proxy + src/assets copy plugin
 ```
 
 ## Security Safeguards
@@ -99,11 +106,25 @@ Because this project is built with **Vite + React** rather than Next.js, Next.js
 ## Development Commands
 
 ```bash
-npm install      # Install dependencies
-npm run dev      # Start local Vite dev server on port 3000
+npm install      # Install dependencies (including Cypress)
+npm run dev      # Start local Vite/Express dev server on port 3000 (proxies /api/* to backend)
 npm run lint     # Type-check with TypeScript (tsc --noEmit)
 npm run build    # Build production bundle into dist/
+npm run cy:run   # Run Cypress end-to-end specs headlessly (needs backend + dev server)
 ```
+
+The catalog, lesson content, and site content APIs are served by the FastAPI backend
+(`masterclass-plus-backend`, default `http://127.0.0.1:8000`). Start it with:
+
+```bash
+cd ../masterclass-plus-backend
+.venv/bin/uvicorn src.main:app --host 127.0.0.1 --port 8000
+```
+
+In development the Express/Vite server proxies `/api/courses`, `/api/advisor`, and
+`/api/site-content` to `BACKEND_URL` (`http://127.0.0.1:8000` by default). In production
+builds served by FastAPI, requests are same-origin. Cypress tests use the running backend
+and dev server (`CYPRESS_CACHE_FOLDER` can point at a writable cache directory on macOS).
 
 ---
 

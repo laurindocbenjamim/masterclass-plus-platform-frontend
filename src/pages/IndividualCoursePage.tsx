@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { DetailedCourseRecord } from '../server/courseDatabase';
+import type { DetailedCourseRecord } from '../types/course';
 import {
   checkModuleAccess,
   resolveCourseRules,

@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
 import { Footer } from '../components/Footer';
 import { ContactModal } from '../components/ContactModal';
 import { SearchModal } from '../components/SearchModal';
@@ -143,6 +143,11 @@ export function MyLearningPage() {
   const navigate = useNavigate();
   const { user, enrolledCourseIds, completedLessons, loginDemoUser, enrollCourse } = useAuth();
   const { t, shortCode, openLanguageModal } = useLanguage();
+  const {
+    records: catalogRecords,
+    loading: catalogLoading,
+    error: catalogError,
+  } = useCourseCatalog();
 
   const [activeTab, setActiveTab] = useState<LearningTab>('in-progress');
   const [careerGoal, setCareerGoal] = useState('Machine Learning Engineer');
@@ -185,16 +190,21 @@ export function MyLearningPage() {
     email: 'alex.morgan@masterclass-demo.com',
   };
 
-  // Combine user's enrolled courses with catalog records so the feed feels populated like the screenshot
-  const allDbRecords = useMemo(() => Object.values(STATIC_COURSE_DB), []);
+  // Combine user's enrolled courses with catalog records loaded from the backend.
+  const recordById = useMemo(
+    () => new Map(catalogRecords.map((record) => [record.id, record])),
+    [catalogRecords]
+  );
 
   const learningRecords = useMemo(() => {
     const enrolled = enrolledCourseIds
-      .map((id) => STATIC_COURSE_DB[id])
+      .map((id) => recordById.get(id))
       .filter((rec): rec is NonNullable<typeof rec> => Boolean(rec));
-    const additional = allDbRecords.filter((rec) => !enrolledCourseIds.includes(rec.id)).slice(0, 4);
+    const additional = catalogRecords
+      .filter((rec) => !enrolledCourseIds.includes(rec.id))
+      .slice(0, 4);
     return [...enrolled, ...additional];
-  }, [allDbRecords, enrolledCourseIds]);
+  }, [catalogRecords, enrolledCourseIds, recordById]);
 
   const enrichedItems = useMemo(() => {
     const estDates = [
@@ -250,7 +260,7 @@ export function MyLearningPage() {
   const skillsSummary = useMemo(() => {
     const map = new Map<string, number>();
     enrolledCourseIds.forEach((id) => {
-      const rec = STATIC_COURSE_DB[id];
+      const rec = recordById.get(id);
       if (!rec) return;
       const done = (completedLessons[id] ?? []).length;
       const ratio = rec.course.syllabus.length > 0 ? done / rec.course.syllabus.length : 0;
@@ -260,7 +270,7 @@ export function MyLearningPage() {
       });
     });
     return Array.from(map.entries()).map(([name, pct]) => ({ name, pct }));
-  }, [enrolledCourseIds, completedLessons]);
+  }, [enrolledCourseIds, completedLessons, recordById]);
 
   const calendarCells = useMemo(() => getCalendarCells(calYear, calMonth), [calYear, calMonth]);
   const isCurrentDec2026 = calYear === 2026 && calMonth === 11;
@@ -441,6 +451,17 @@ export function MyLearningPage() {
       </header>
 
       <main className="mx-auto max-w-[1280px] px-5 pb-20 pt-10 sm:px-8">
+        {(catalogLoading || catalogError) && (
+          <div
+            className={`mb-6 rounded-xl border px-4 py-3 text-xs ${
+              catalogError
+                ? 'border-rose-500/25 bg-rose-500/5 text-rose-300'
+                : 'border-white/10 bg-white/[0.03] text-zinc-400'
+            }`}
+          >
+            {catalogError ?? 'Loading your courses from the backend…'}
+          </div>
+        )}
         {/* Hero Greeting Row matching screenshot */}
         <section className="flex flex-col items-start justify-between gap-6 pb-8 md:flex-row md:items-center">
           <div className="flex items-center gap-5">
@@ -791,7 +812,7 @@ export function MyLearningPage() {
             {activeTab === 'certificates' && (
               <div className="space-y-4">
                 {enrolledCourseIds.map((id) => {
-                  const rec = STATIC_COURSE_DB[id];
+                  const rec = recordById.get(id);
                   if (!rec) return null;
                   const done = (completedLessons[id] ?? []).length;
                   const total = rec.course.syllabus.length || 4;

@@ -27,7 +27,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { STATIC_COURSE_DB } from '../server/courseDatabase';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
+import type { DetailedCourseRecord } from '../types/course';
 import {
   checkLessonAccess,
   checkModuleAccess,
@@ -38,7 +39,6 @@ import { ProfileMenu } from '../components/ProfileMenu';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 import {
-  buildModuleGroups,
   formatTimeSec,
   LessonItemKind,
   ModuleLessonItem,
@@ -69,6 +69,48 @@ interface DiscussionPost {
 
 export function DashboardPage() {
   const { courseId } = useParams();
+  const { records, loading, error, reload } = useCourseCatalog();
+  const { enrolledCourseIds } = useAuth();
+  const record =
+    (courseId ? records.find((item) => item.id === courseId) : undefined) ??
+    records.find((item) => item.id === enrolledCourseIds[0]) ??
+    records[0];
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-zinc-400">
+        Loading course workspace from the backend…
+      </div>
+    );
+  }
+
+  if (error || !record) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-6 text-center text-sm text-rose-300">
+        <p>{error ?? 'The requested course could not be found.'}</p>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  return <DashboardPageContent courseId={courseId} record={record} allRecords={records} />;
+}
+
+function DashboardPageContent({
+  courseId,
+  record,
+  allRecords,
+}: {
+  courseId: string | undefined;
+  record: DetailedCourseRecord;
+  allRecords: DetailedCourseRecord[];
+}) {
   const navigate = useNavigate();
   const {
     user,
@@ -86,12 +128,6 @@ export function DashboardPage() {
     translateLevel,
     openLanguageModal,
   } = useLanguage();
-
-  const allRecords = useMemo(() => Object.values(STATIC_COURSE_DB), []);
-  const record =
-    (courseId ? STATIC_COURSE_DB[courseId] : undefined) ??
-    STATIC_COURSE_DB[enrolledCourseIds[0]] ??
-    allRecords[0];
 
   const [isLoading, setIsLoading] = useState(true);
   const [sidebarSection, setSidebarSection] = useState<SidebarSection>('material');
@@ -157,13 +193,8 @@ export function DashboardPage() {
   const activeModule = moduleList[activeModuleIdx] ?? moduleList[0];
 
   const allModuleGroups = useMemo(
-    () =>
-      moduleList.map((mod, idx) =>
-        mod.customGroups && mod.customGroups.length > 0
-          ? mod.customGroups
-          : buildModuleGroups(record.id, idx, mod.title, record.course.category)
-      ),
-    [record.id, record.course.category, moduleList]
+    () => moduleList.map((mod) => mod.customGroups ?? []),
+    [moduleList]
   );
 
   const moduleGroups = allModuleGroups[activeModuleIdx] ?? [];

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import { COURSES } from '../data/platformData';
+import { useCourseCatalog } from '../context/CourseCatalogContext';
 import { usePageSeo } from '../utils/seo';
 
 export function SitemapPage() {
+  const { courses } = useCourseCatalog();
   usePageSeo({
     title: 'Sitemap — +masterclass',
     description:
@@ -111,10 +112,10 @@ export function SitemapPage() {
 
         <section className="mt-10 rounded-xl border border-white/[0.08] bg-[#111114] p-6">
           <h2 className="font-display text-lg font-semibold text-white">
-            Course Detail Pages ({COURSES.length})
+            Course Detail Pages ({courses.length})
           </h2>
           <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {COURSES.map((course) => (
+            {courses.map((course) => (
               <li key={course.id}>
                 <Link
                   to={`/courses/${course.id}`}

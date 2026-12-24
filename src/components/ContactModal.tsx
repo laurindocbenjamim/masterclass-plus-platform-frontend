@@ -34,7 +34,7 @@ export function ContactModal({
 
   useEffect(() => {
     if (isOpen) {
-      setSubject(initialSubject);
+      setSubject(validateSubject(initialSubject).valid ? validateSubject(initialSubject).value : '');
       setErrors({});
       setSubmitted(false);
     }
@@ -42,7 +42,10 @@ export function ContactModal({
 
   if (!isOpen) return null;
 
-  const validate = (): boolean => {
+  const validate = (): {
+    valid: boolean;
+    sanitized: { name: string; email: string; subject: string; message: string };
+  } => {
     const next: FormErrors = {};
     const nameRes = validateName(name, 'Name');
     const emailRes = validateEmail(email);
@@ -55,12 +58,26 @@ export function ContactModal({
     if (!messageRes.valid) next.message = messageRes.error;
 
     setErrors(next);
-    return Object.keys(next).length === 0;
+    return {
+      valid: Object.keys(next).length === 0,
+      sanitized: {
+        name: nameRes.value,
+        email: emailRes.value,
+        subject: subjectRes.value,
+        message: messageRes.value,
+      },
+    };
   };
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!validate()) return;
+    const result = validate();
+    if (!result.valid) return;
+    // Store only the sanitized, validated values before confirming.
+    setName(result.sanitized.name);
+    setEmail(result.sanitized.email);
+    setSubject(result.sanitized.subject);
+    setMessage(result.sanitized.message);
     setSubmitted(true);
     setName('');
     setEmail('');
@@ -187,6 +204,7 @@ export function ContactModal({
             <div className="pt-2">
               <button
                 type="submit"
+                data-testid="contact-submit-button"
                 className="w-full rounded-full bg-white py-3 text-sm font-semibold text-[#09090B] transition-colors duration-200 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111114]"
               >
                 Submit

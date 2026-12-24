@@ -45,6 +45,21 @@ export default defineConfig(() => {
       hmr: process.env.DISABLE_HMR !== 'true',
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      // Forward dynamic catalog/content/advisor requests to the FastAPI backend.
+      proxy: {
+        '/api/courses': {
+          target: process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
+          changeOrigin: true,
+        },
+        '/api/advisor': {
+          target: process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
+          changeOrigin: true,
+        },
+        '/api/site-content': {
+          target: process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
+          changeOrigin: true,
+        },
+      },
     },
   };
 });

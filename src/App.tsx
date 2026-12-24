@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { CourseCatalogProvider } from './context/CourseCatalogContext';
+import { SiteContentProvider } from './context/SiteContentContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { LanguageModal } from './components/LanguageModal';
 import { HomePage } from './pages/HomePage';
@@ -52,23 +54,27 @@ export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
-        <ScrollToTopOnRouteChange />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<AuthPage mode="login" />} />
-          <Route path="/register" element={<AuthPage mode="register" />} />
-          <Route path="/courses" element={<CoursesPage />} />
-          <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-          <Route path="/courses/:courseId/module/:moduleId" element={<IndividualCoursePage />} />
-          <Route path="/my-learning" element={<MyLearningPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/dashboard/:courseId" element={<DashboardPage />} />
-          <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
-          <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
-          <Route path="/sitemap" element={<SitemapPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-        <LanguageModal />
+        <CourseCatalogProvider>
+          <SiteContentProvider>
+            <ScrollToTopOnRouteChange />
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<AuthPage mode="login" />} />
+              <Route path="/register" element={<AuthPage mode="register" />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+              <Route path="/courses/:courseId/module/:moduleId" element={<IndividualCoursePage />} />
+              <Route path="/my-learning" element={<MyLearningPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/dashboard/:courseId" element={<DashboardPage />} />
+              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
+              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
+              <Route path="/sitemap" element={<SitemapPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+            <LanguageModal />
+          </SiteContentProvider>
+        </CourseCatalogProvider>
       </AuthProvider>
     </LanguageProvider>
   );

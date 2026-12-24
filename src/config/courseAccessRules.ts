@@ -1,4 +1,4 @@
-import type { DetailedCourseRecord } from '../server/courseDatabase';
+import type { DetailedCourseRecord } from '../types/course';
 
 /**
  * ============================================================================
