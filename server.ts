@@ -552,7 +552,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`+masterclass server running on http://localhost:${PORT}`);
+    console.log(`ClassHarmony (CH+) server running on http://localhost:${PORT}`);
   });
 }
 

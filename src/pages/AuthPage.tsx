@@ -112,10 +112,10 @@ export function AuthPage({ mode }: AuthPageProps) {
     : '/dashboard';
 
   usePageSeo({
-    title: isRegister ? 'Create Account — +masterclass' : 'Sign In — +masterclass',
+    title: isRegister ? 'Create Account — ClassHarmony (CH+)' : 'Sign In — ClassHarmony (CH+)',
     description: isRegister
-      ? 'Register for +masterclass to access summit-grade masterclasses in Business, Tech, Design, Leadership, and Data & AI.'
-      : 'Sign in to your +masterclass account to continue your active courses and progress.',
+      ? 'Register for ClassHarmony (CH+) to access summit-grade masterclasses in Business, Tech, Design, Leadership, and Data & AI.'
+      : 'Sign in to your ClassHarmony (CH+) account to continue your active courses and progress.',
     path: isRegister ? '/register' : '/login',
   });
 
@@ -164,8 +164,8 @@ export function AuthPage({ mode }: AuthPageProps) {
           to="/"
           className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white hover:opacity-85 sm:text-xl"
         >
-          <span className="mr-0.5 text-amber-400">+</span>
-          <span>masterclass</span>
+          <span>ClassHarmony</span>
+          <span className="ml-1 text-amber-400">(CH+)</span>
         </Link>
 
         <Link

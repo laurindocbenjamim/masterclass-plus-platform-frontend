@@ -1,5 +1,5 @@
 {
-  "name": "+masterclass",
+  "name": "ClassHarmony (CH+)",
   "description": "A modern dark-mode educational platform featuring summit-led masterclasses across business, technology, design, leadership, and data & AI.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

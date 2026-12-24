@@ -73,7 +73,7 @@ export function ContactModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 py-6 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
-      aria-label="Contact +masterclass"
+      aria-label="Contact ClassHarmony (CH+)"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -107,7 +107,7 @@ export function ContactModal({
               Message received
             </h3>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
-              Thank you for reaching out to +masterclass. Our admissions team responds within one
+              Thank you for reaching out to ClassHarmony (CH+). Our admissions team responds within one
               business day.
             </p>
             <button

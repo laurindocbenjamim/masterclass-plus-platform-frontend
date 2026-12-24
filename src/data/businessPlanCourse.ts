@@ -261,7 +261,7 @@ export const BUSINESS_PLAN_INSTRUCTORS: CourseInstructorRef[] = [
     name: 'Marcus Thorne',
     role: 'Lead Faculty, Business & Strategy',
     initials: 'MT',
-    organization: '+Masterclass',
+    organization: 'ClassHarmony (CH+)',
     coursesCount: 14,
     learnersLabel: '184,300 learners',
   },

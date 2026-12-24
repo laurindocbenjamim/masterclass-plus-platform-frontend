@@ -172,9 +172,9 @@ export function MyLearningPage() {
   }, [user, loginDemoUser]);
 
   usePageSeo({
-    title: 'My Learning — +masterclass',
+    title: 'My Learning — ClassHarmony (CH+)',
     description:
-      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on +masterclass.',
+      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on ClassHarmony (CH+).',
     path: '/my-learning',
     noIndex: true,
   });
@@ -182,7 +182,7 @@ export function MyLearningPage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
   };
 
   // Combine user's enrolled courses with catalog records so the feed feels populated like the screenshot
@@ -320,8 +320,8 @@ export function MyLearningPage() {
             to="/"
             className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white hover:opacity-85"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
@@ -724,7 +724,7 @@ export function MyLearningPage() {
                     </h2>
                     <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
                       Finish all modules inside any enrolled series to earn your verified
-                      +masterclass certificate here.
+                      ClassHarmony (CH+) certificate here.
                     </p>
                     <button
                       type="button"

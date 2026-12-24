@@ -37,9 +37,9 @@ export function CoursesPage() {
   }, [validatedCategory]);
 
   usePageSeo({
-    title: 'All Courses — +Masterclass',
+    title: 'All Courses — ClassHarmony (CH+)',
     description:
-      'Browse the complete +Masterclass catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
+      'Browse the complete ClassHarmony (CH+) catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
     path: '/courses',
   });
 
@@ -61,8 +61,8 @@ export function CoursesPage() {
             to="/"
             className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
           <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden="true" />
           <Link

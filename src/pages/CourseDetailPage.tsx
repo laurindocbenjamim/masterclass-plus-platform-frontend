@@ -144,11 +144,11 @@ export function CourseDetailPage() {
 
   usePageSeo({
     title: record
-      ? `${record.course.title} — +masterclass`
-      : 'Loading Course — +masterclass',
+      ? `${record.course.title} — ClassHarmony (CH+)`
+      : 'Loading Course — ClassHarmony (CH+)',
     description: record
       ? record.heroSubtitle
-      : 'Explore practitioner-led masterclasses on +masterclass.',
+      : 'Explore practitioner-led masterclasses on ClassHarmony (CH+).',
     path: courseId ? `/courses/${courseId}` : '/courses',
     type: 'article',
     jsonLd: record
@@ -159,7 +159,7 @@ export function CourseDetailPage() {
           description: record.course.description,
           provider: {
             '@type': 'Organization',
-            name: `${record.partnerName} · +masterclass`,
+            name: `${record.partnerName} · ClassHarmony (CH+)`,
           },
           offers: {
             '@type': 'Offer',
@@ -193,7 +193,7 @@ export function CourseDetailPage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
   };
 
   const isEnrolled = record ? enrolledCourseIds.includes(record.id) : false;
@@ -214,8 +214,8 @@ export function CourseDetailPage() {
       <div className="min-h-screen bg-[#09090B] text-zinc-100">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
           <Link to="/" className="inline-flex items-center font-display text-xl font-semibold tracking-tight text-white">
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
           <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
         </header>
@@ -233,8 +233,8 @@ export function CourseDetailPage() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-center text-zinc-100">
         <Link to="/" className="mb-8 inline-flex items-center font-display text-2xl font-semibold text-white">
-          <span className="mr-0.5 text-amber-400">+</span>
-          <span>masterclass</span>
+          <span>ClassHarmony</span>
+          <span className="ml-1 text-amber-400">(CH+)</span>
         </Link>
         <h1 className="font-display text-3xl font-semibold text-white">Course not found</h1>
         <p className="mt-2 max-w-md text-sm text-zinc-400">
@@ -261,8 +261,8 @@ export function CourseDetailPage() {
             to="/"
             className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white transition-opacity hover:opacity-85"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
@@ -366,7 +366,7 @@ export function CourseDetailPage() {
           <button
             type="button"
             onClick={() =>
-              triggerToast(`Enrolled in ${enrolledCourseIds.length} active +masterclass programs.`)
+              triggerToast(`Enrolled in ${enrolledCourseIds.length} active ClassHarmony (CH+) programs.`)
             }
             aria-label="Notifications"
             className="hidden h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white sm:inline-flex"
@@ -552,7 +552,7 @@ export function CourseDetailPage() {
                 <p className="flex flex-wrap items-center gap-1.5">
                   <span>{t('includedWith')}</span>
                   <span className="font-display text-[13px] font-semibold text-white">
-                    <span className="text-amber-400">+</span>masterclass Plus
+                    ClassHarmony <span className="text-amber-400">(CH+)</span> Plus
                   </span>
                   <span aria-hidden="true">·</span>
                   <button

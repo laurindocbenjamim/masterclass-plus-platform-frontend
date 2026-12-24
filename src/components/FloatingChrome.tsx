@@ -27,25 +27,25 @@ export const SOCIAL_LINKS = [
   {
     name: 'X',
     href: '#footer',
-    label: 'Follow +masterclass on X',
+    label: 'Follow ClassHarmony (CH+) on X',
     icon: 'x' as const,
   },
   {
     name: 'LinkedIn',
     href: '#footer',
-    label: 'Follow +masterclass on LinkedIn',
+    label: 'Follow ClassHarmony (CH+) on LinkedIn',
     icon: 'linkedin' as const,
   },
   {
     name: 'YouTube',
     href: '#footer',
-    label: 'Watch +masterclass on YouTube',
+    label: 'Watch ClassHarmony (CH+) on YouTube',
     icon: 'youtube' as const,
   },
   {
     name: 'Instagram',
     href: '#footer',
-    label: 'Follow +masterclass on Instagram',
+    label: 'Follow ClassHarmony (CH+) on Instagram',
     icon: 'instagram' as const,
   },
 ];
@@ -85,10 +85,10 @@ export function FloatingChrome({
           type="button"
           onClick={onScrollTop}
           className="pointer-events-auto inline-flex items-center whitespace-nowrap rounded-lg px-2 py-1.5 font-display text-lg font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:text-xl"
-          aria-label="+masterclass home"
+          aria-label="ClassHarmony (CH+) home"
         >
-          <span className="mr-0.5 text-amber-400">+</span>
-          <span>masterclass</span>
+          <span>ClassHarmony</span>
+          <span className="ml-1 text-amber-400">(CH+)</span>
         </button>
 
         <div className="pointer-events-auto flex flex-col items-end gap-2.5 shrink-0">
