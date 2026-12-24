@@ -46,7 +46,7 @@ export function PodsPage() {
   const lastTimestampRef = useRef<string | undefined>(undefined);
 
   usePageSeo({
-    title: 'Study Pods — +masterclass',
+    title: 'Study Pods — ClassHarmony (CH+)',
     description: 'Join a study pod matched by timezone, weekly study hours, and learning goal.',
     path: '/pods',
   });

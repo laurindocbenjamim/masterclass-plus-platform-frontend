@@ -385,7 +385,7 @@ async function startServer() {
         ok: false,
         status: 502,
         data: null,
-        error: 'The +masterclass backend is unavailable.',
+        error: 'The ClassHarmony (CH+) backend is unavailable.',
         detail: error instanceof Error ? error.message : 'Proxy request failed.',
       });
     }
@@ -614,7 +614,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`+masterclass server running on http://localhost:${PORT}`);
+    console.log(`ClassHarmony (CH+) server running on http://localhost:${PORT}`);
   });
 }
 

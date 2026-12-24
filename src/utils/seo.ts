@@ -9,7 +9,7 @@ export interface SeoConfig {
   jsonLd?: Record<string, unknown>;
 }
 
-const SITE_NAME = '+masterclass';
+const SITE_NAME = 'ClassHarmony (CH+)';
 const DEFAULT_JSON_LD_ID = 'masterclass-route-jsonld';
 
 function upsertMetaTag(

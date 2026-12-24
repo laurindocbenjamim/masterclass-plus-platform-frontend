@@ -282,14 +282,14 @@ function DashboardPageContent({
 
   const activeUser = user ?? {
     name: 'Alex Morgan',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
     initials: 'AM',
     role: 'Engineering Manager',
   };
 
   usePageSeo({
-    title: `${record.course.title} — +masterclass`,
-    description: `Active e-learning workspace for ${record.course.title} on +masterclass.`,
+    title: `${record.course.title} — ClassHarmony (CH+)`,
+    description: `Active e-learning workspace for ${record.course.title} on ClassHarmony (CH+).`,
     path: courseId ? `/dashboard/${courseId}` : '/dashboard',
     noIndex: true,
   });
@@ -443,8 +443,8 @@ function DashboardPageContent({
             to="/"
             className="inline-flex shrink-0 items-center font-display text-xl font-semibold tracking-tight text-white"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <Link
@@ -800,7 +800,7 @@ function DashboardPageContent({
                         <div className="hidden w-[210px] shrink-0 rotate-[1deg] rounded-xl border border-white/15 bg-[#09090B]/90 p-4 shadow-2xl shadow-black/60 sm:block">
                           <div className="flex items-center justify-between border-b border-white/10 pb-2">
                             <span className="font-display text-[10px] font-semibold text-white">
-                              <span className="text-amber-400">+</span>masterclass
+                              ClassHarmony <span className="text-amber-400">(CH+)</span>
                             </span>
                             <Award className="h-3.5 w-3.5 text-amber-400" />
                           </div>
@@ -1398,7 +1398,7 @@ function DashboardPageContent({
           <div className="w-full max-w-lg rounded-2xl border border-amber-400/35 bg-[#111114] p-7 shadow-2xl">
             <div className="flex items-start justify-between">
               <span className="font-display text-lg font-semibold text-white">
-                <span className="text-amber-400">+</span>masterclass
+                ClassHarmony <span className="text-amber-400">(CH+)</span>
               </span>
               <button
                 type="button"

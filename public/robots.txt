@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 
-Sitemap: https://masterclass.kemetizlab.com/sitemap.xml
+Sitemap: https://classharmony.kemetizlab.com/sitemap.xml

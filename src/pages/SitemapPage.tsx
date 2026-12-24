@@ -6,9 +6,9 @@ import { usePageSeo } from '../utils/seo';
 export function SitemapPage() {
   const { courses } = useCourseCatalog();
   usePageSeo({
-    title: 'Sitemap — +masterclass',
+    title: 'Sitemap — ClassHarmony (CH+)',
     description:
-      'Complete HTML and XML sitemap index for all +masterclass pages, course catalogs, authentication routes, and SEO resources.',
+      'Complete HTML and XML sitemap index for all ClassHarmony (CH+) pages, course catalogs, authentication routes, and SEO resources.',
     path: '/sitemap',
   });
 
@@ -29,8 +29,8 @@ export function SitemapPage() {
           to="/"
           className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white"
         >
-          <span className="mr-0.5 text-amber-400">+</span>
-          <span>masterclass</span>
+          <span>ClassHarmony</span>
+          <span className="ml-1 text-amber-400">(CH+)</span>
         </Link>
 
         <Link

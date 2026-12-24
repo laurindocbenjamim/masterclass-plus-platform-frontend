@@ -617,15 +617,15 @@ function LessonPlayerContent({
   };
 
   usePageSeo({
-    title: `${currentLesson.title} — ${record.course.title} | +masterclass`,
-    description: `Study ${currentLesson.title} inside ${record.course.title} on +masterclass.`,
+    title: `${currentLesson.title} — ${record.course.title} | ClassHarmony (CH+)`,
+    description: `Study ${currentLesson.title} inside ${record.course.title} on ClassHarmony (CH+).`,
     path: `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${currentLesson.id}`,
     noIndex: true,
   });
 
   const activeUser = user ?? {
     name: 'Alex Morgan',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
     initials: 'AM',
     role: 'Engineering Manager',
   };
@@ -1320,8 +1320,8 @@ function LessonPlayerContent({
             to="/"
             className="inline-flex shrink-0 items-center font-display text-lg font-semibold tracking-tight text-white"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <span className="hidden h-5 w-px bg-white/12 sm:block" aria-hidden="true" />

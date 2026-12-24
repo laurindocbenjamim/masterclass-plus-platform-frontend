@@ -101,7 +101,7 @@ describe('Dynamic backend-backed course catalog', () => {
     cy.visit('/sitemap');
     cy.wait('@sitemapCourses', { timeout: 20000 });
     cy.contains('Course Detail Pages (', { timeout: 20000 }).should('be.visible');
-    cy.contains('+Masterclass Data Engineering Professional Certificate').should(
+    cy.contains('ClassHarmony (CH+) Data Engineering Professional Certificate').should(
       'be.visible'
     );
   });

@@ -154,8 +154,8 @@ export function IndividualCoursePage() {
   }, [topic, record]);
 
   usePageSeo({
-    title: topic ? `${topic.title} — +masterclass` : 'Course — +masterclass',
-    description: topic ? topic.summary : 'Individual course welcome page on +masterclass.',
+    title: topic ? `${topic.title} — ClassHarmony (CH+)` : 'Course — ClassHarmony (CH+)',
+    description: topic ? topic.summary : 'Individual course welcome page on ClassHarmony (CH+).',
     path:
       courseId && moduleId
         ? `/courses/${courseId}/module/${moduleId}`
@@ -166,7 +166,7 @@ export function IndividualCoursePage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
   };
 
   const triggerToast = (msg: string) => {
@@ -195,7 +195,7 @@ export function IndividualCoursePage() {
       <div className="min-h-screen bg-[#09090B] text-zinc-100">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
           <Link to="/" className="font-display text-xl font-semibold text-white">
-            <span className="mr-0.5 text-amber-400">+</span>masterclass
+            ClassHarmony <span className="ml-0.5 text-amber-400">(CH+)</span>
           </Link>
           <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
         </header>
@@ -238,8 +238,8 @@ export function IndividualCoursePage() {
             to="/"
             className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">

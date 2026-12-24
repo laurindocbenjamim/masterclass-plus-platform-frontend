@@ -593,7 +593,7 @@ export function SlideshowVideoPlayer({
               {slide.sectionLabel} · {courseTitle}
             </span>
             <span className="rounded bg-[#0B87A6]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0B87A6]">
-              +MASTERCLASS
+              CLASSHARMONY (CH+)
             </span>
           </div>
           <div className="my-auto grid grid-cols-1 items-center gap-6 sm:grid-cols-12">

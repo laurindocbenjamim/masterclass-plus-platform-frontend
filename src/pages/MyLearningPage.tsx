@@ -177,9 +177,9 @@ export function MyLearningPage() {
   }, [user, loginDemoUser]);
 
   usePageSeo({
-    title: 'My Learning — +masterclass',
+    title: 'My Learning — ClassHarmony (CH+)',
     description:
-      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on +masterclass.',
+      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on ClassHarmony (CH+).',
     path: '/my-learning',
     noIndex: true,
   });
@@ -187,7 +187,7 @@ export function MyLearningPage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@masterclass-demo.com',
+    email: 'alex.morgan@classharmony-demo.com',
   };
 
   // Combine user's enrolled courses with catalog records loaded from the backend.
@@ -323,15 +323,15 @@ export function MyLearningPage() {
 
   return (
     <div className="min-h-screen bg-[#09090B] text-zinc-100">
-      {/* Top Navigation Bar matching adapted +masterclass theme */}
+      {/* Top Navigation Bar matching adapted ClassHarmony (CH+) theme */}
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="flex items-center gap-5 shrink-0">
           <Link
             to="/"
             className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white hover:opacity-85"
           >
-            <span className="mr-0.5 text-amber-400">+</span>
-            <span>masterclass</span>
+            <span>ClassHarmony</span>
+            <span className="ml-1 text-amber-400">(CH+)</span>
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
@@ -745,7 +745,7 @@ export function MyLearningPage() {
                     </h2>
                     <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
                       Finish all modules inside any enrolled series to earn your verified
-                      +masterclass certificate here.
+                      ClassHarmony (CH+) certificate here.
                     </p>
                     <button
                       type="button"

@@ -42,8 +42,8 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               to="/"
               className="inline-flex items-center font-display text-xl font-semibold tracking-tight text-white"
             >
-              <span className="mr-0.5 text-amber-400">+</span>
-              <span>masterclass</span>
+              <span>ClassHarmony</span>
+              <span className="ml-1 text-amber-400">(CH+)</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
               {t('footerTagline')}
@@ -182,7 +182,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
         {/* Bottom Copyright Row */}
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} +masterclass · kemetizlab. {t('footerRights')}</p>
+          <p>© {new Date().getFullYear()} ClassHarmony (CH+) · kemetizlab. {t('footerRights')}</p>
           <div className="flex items-center gap-6">
             <Link to="/sitemap" className="transition-colors hover:text-zinc-300">
               {t('footerSitemap')}

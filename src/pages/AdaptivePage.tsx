@@ -48,7 +48,7 @@ export function AdaptivePage() {
   );
 
   usePageSeo({
-    title: 'Adaptive Learning Path — +masterclass',
+    title: 'Adaptive Learning Path — ClassHarmony (CH+)',
     description: 'Take a short diagnostic and get a personalized syllabus timeline with skip and boost badges.',
     path: courseId ? `/adaptive/${courseId}` : '/adaptive',
   });

@@ -1,10 +1,10 @@
-# +masterclass
+# ClassHarmony (CH+)
 
 A dark-mode educational platform built by **kemetizlab** showcasing practitioner-led masterclasses across **Business**, **Tech**, **Design**, **Leadership**, and **Data & AI**.
 
 ## Platform Features
 
-- **Fixed Summit Hero & Scroll Choreography**: A full-screen hero overlaid on a continuous looping summit presentation GIF with minimal floating controls (top-left `+masterclass` wordmark, bottom-left social icons, top-right Search & Contact actions), a 3-slide value proposition carousel, and a sticky scroll-driven **About Us → Our Vision** glassmorphism panel.
+- **Fixed Summit Hero & Scroll Choreography**: A full-screen hero overlaid on a continuous looping summit presentation GIF with minimal floating controls (top-left `ClassHarmony (CH+)` wordmark, bottom-left social icons, top-right Search & Contact actions), a 3-slide value proposition carousel, and a sticky scroll-driven **About Us → Our Vision** glassmorphism panel.
 - **Scroll-Aware Floating Login Trigger**: Once the hero **Get Started** button scrolls out of view, a crisp white **Login** button smoothly slides into place directly beneath the top-right **Contact** button.
 - **Filterable Courses Catalog & Pricing**: Sticky category sidebar paired with animated course cards displaying price, duration, level, rating, view count, **Syllabus** preview button, and **Start Now** button. All catalog, series, module, lesson-content, faculty, and testimonial data now load dynamically from the FastAPI backend database — the former frontend static course database has been removed.
 - **Ranked Top Courses Showcase**: Sticky summary panel with interactive sorting (`Highest Rated` / `Most Viewed`) alongside ranked series cards.
@@ -72,7 +72,7 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   │   └── courseApi.ts         # Real fetch client for /api/courses, /api/site-content, /api/advisor
 │   ├── pages/
 │   │   ├── AuthPage.tsx         # /login and /register views
-│   │   ├── CourseDetailPage.tsx # /courses/:courseId +Masterclass layout backed by backend API
+│   │   ├── CourseDetailPage.tsx # /courses/:courseId ClassHarmony (CH+) layout backed by backend API
 │   │   ├── CoursesPage.tsx      # /courses standalone catalog view
 │   │   ├── DashboardPage.tsx    # /dashboard and /dashboard/:courseId workspace
 │   │   ├── HomePage.tsx         # / landing page view
@@ -132,4 +132,4 @@ and dev server (`CYPRESS_CACHE_FOLDER` can point at a writable cache directory o
 
 ---
 
-© 2026 +masterclass · **kemetizlab**. All rights reserved.
+© 2026 ClassHarmony (CH+) · **kemetizlab**. All rights reserved.

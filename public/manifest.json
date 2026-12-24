@@ -1,6 +1,6 @@
 {
-  "name": "+masterclass Learning Platform",
-  "short_name": "+masterclass",
+  "name": "ClassHarmony (CH+) Learning Platform",
+  "short_name": "ClassHarmony (CH+)",
   "description": "Practitioner-led masterclasses with an AI tutor, adaptive paths, and study pods.",
   "start_url": "/",
   "display": "standalone",
