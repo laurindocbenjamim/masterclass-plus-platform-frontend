@@ -29,7 +29,10 @@ export function useCourseContent(courseId: string | undefined): CourseContentSta
     void fetchCourseContent(courseId).then((res) => {
       if (!active) return;
       if (res.ok && res.data) {
-        setContent(res.data);
+        setContent({
+          ...res.data,
+          videos: res.data.videos ?? {},
+        });
       } else {
         setContent(null);
         setError(res.error ?? 'Unable to load lesson content.');

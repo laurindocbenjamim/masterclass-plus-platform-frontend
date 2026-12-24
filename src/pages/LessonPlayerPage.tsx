@@ -75,6 +75,7 @@ import {
 } from '../components/PrivateLessonComments';
 import { HighlightedNarrationText } from '../components/HighlightedNarrationText';
 import { SlideshowVideoPlayer } from '../components/SlideshowVideoPlayer';
+import { LessonVideoPlayer } from '../components/LessonVideoPlayer';
 import {
   GamifiedQuizRunner,
   QuizAttemptResult,
@@ -502,8 +503,10 @@ function LessonPlayerContent({
     !isCurrentCompleted;
 
   const activeSlideshowSlides = courseContent?.slides?.[currentLesson.id] ?? null;
+  const activeLessonVideo = courseContent?.videos?.[currentLesson.id] ?? null;
 
   const isIntroSlideshow = Boolean(activeSlideshowSlides);
+  const hasExternalVideo = Boolean(activeLessonVideo);
 
   const handleDownloadTranscript = () => {
     const sections = activeSlideshowSlides
@@ -527,7 +530,7 @@ function LessonPlayerContent({
 
   // Timer progression for video / reading audio narration
   useEffect(() => {
-    if (!isPlaying || isIntroSlideshow) return;
+    if (!isPlaying || isIntroSlideshow || hasExternalVideo) return;
     if (currentLesson.kind !== 'video' && currentLesson.kind !== 'reading') return;
     const stepMs = Math.max(200, Math.round(1000 / playbackSpeed));
     const timer = window.setInterval(() => {
@@ -540,11 +543,11 @@ function LessonPlayerContent({
       });
     }, stepMs);
     return () => window.clearInterval(timer);
-  }, [isPlaying, playbackSpeed, totalDurationSec, currentLesson.kind]);
+  }, [isPlaying, playbackSpeed, totalDurationSec, currentLesson.kind, isIntroSlideshow, hasExternalVideo]);
 
   // Track farthest watched second & auto-mark video complete at >= 99%
   useEffect(() => {
-    if (isIntroSlideshow || currentLesson.kind !== 'video' || totalDurationSec <= 0) return;
+    if (isIntroSlideshow || hasExternalVideo || currentLesson.kind !== 'video' || totalDurationSec <= 0) return;
 
     setMaxWatchedMap((prev) => {
       const existing = prev[currentLesson.id] ?? 0;
@@ -559,7 +562,7 @@ function LessonPlayerContent({
       setDailyCompletedCount((c) => c + 1);
       triggerToast(t('videoCompletedToast'));
     }
-  }, [currentTime, totalDurationSec, currentLesson.id, currentLesson.kind, completedIds, t]);
+  }, [currentTime, totalDurationSec, currentLesson.id, currentLesson.kind, completedIds, t, isIntroSlideshow, hasExternalVideo]);
 
   const handleVideoSeek = (targetSec: number) => {
     const clampedTarget = Math.max(0, Math.min(totalDurationSec, targetSec));
@@ -1466,6 +1469,19 @@ function LessonPlayerContent({
                       onNotify={triggerToast}
                       onSlideStateChange={({ slideIndex }) => setSlideshowSlideIdx(slideIndex)}
                       jumpRequest={slideshowJumpRequest}
+                    />
+                  ) : activeLessonVideo ? (
+                    <LessonVideoPlayer
+                      video={activeLessonVideo}
+                      lessonTitle={currentLesson.title}
+                      isCompleted={isCurrentCompleted}
+                      onComplete={() => {
+                        if (!completedIds[currentLesson.id]) {
+                          setDailyCompletedCount((c) => c + 1);
+                        }
+                        setCompletedIds((prev) => ({ ...prev, [currentLesson.id]: true }));
+                        triggerToast(t('videoCompletedToast'));
+                      }}
                     />
                   ) : (
                   <>

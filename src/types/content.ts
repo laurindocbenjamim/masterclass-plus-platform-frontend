@@ -79,9 +79,24 @@ export interface QuizEntry {
   questions: QuizQuestion[];
 }
 
+export interface LessonVideoInfo {
+  id: string;
+  course_id: string;
+  module_id: string;
+  lesson_id: string;
+  title: string;
+  provider: string;
+  library_id: string;
+  video_id: string;
+  play_url: string;
+  iframe_url: string;
+  status: string;
+}
+
 export interface CourseContentPayload {
   courseId: string;
   slides: Record<string, BusinessPlanIntroSlide[]>;
   quizzes: Record<string, QuizEntry>;
+  videos: Record<string, LessonVideoInfo>;
   defaultQuizMeta: QuizMetaConfig;
 }

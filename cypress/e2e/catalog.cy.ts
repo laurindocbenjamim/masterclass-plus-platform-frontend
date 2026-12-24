@@ -105,4 +105,28 @@ describe('Dynamic backend-backed course catalog', () => {
       'be.visible'
     );
   });
+
+  it('loads the registered Bunny Stream video for the mde-c12 introduction lesson', () => {
+    const playUrl =
+      'https://player.mediadelivery.net/play/852882/8e67c181-305a-4a13-a2b6-14958020ee30';
+    cy.intercept('GET', '**/api/courses/mde-c12/content').as('mdeContent');
+    cy.visit('/dashboard/mde-c12/module/0/lesson/mde-c12-m0-l1');
+    cy.wait('@mdeContent', { timeout: 20000 }).then((interception) => {
+      const body = interception.response?.body as {
+        data?: { videos?: Record<string, { video_id?: string; play_url?: string }> };
+      };
+      const video = body?.data?.videos?.['mde-c12-m0-l1'];
+      expect(video?.video_id).to.eq('8e67c181-305a-4a13-a2b6-14958020ee30');
+      expect(video?.play_url).to.eq(playUrl);
+    });
+    cy.get('iframe[data-testid="lesson-video-player"]', { timeout: 20000 })
+      .should('be.visible')
+      .and('have.attr', 'src', playUrl);
+    cy.request({ url: playUrl, failOnStatusCode: false })
+      .its('status')
+      .should('eq', 200);
+    cy.get('[data-testid="lesson-video-complete"]', { timeout: 20000 }).should(
+      'be.visible'
+    );
+  });
 });
