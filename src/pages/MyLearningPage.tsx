@@ -312,7 +312,7 @@ export function MyLearningPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
       {/* Top Navigation Bar matching adapted +masterclass theme */}
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="flex items-center gap-5 shrink-0">

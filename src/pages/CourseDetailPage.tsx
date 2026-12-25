@@ -211,7 +211,7 @@ export function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-zinc-100">
+      <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
           <Link to="/" className="inline-flex items-center font-display text-xl font-semibold tracking-tight text-white">
             <span>ClassHarmony</span>
@@ -231,7 +231,7 @@ export function CourseDetailPage() {
 
   if (notFound || !record) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-center text-zinc-100">
+      <div className="ch-light-theme flex min-h-screen flex-col items-center justify-center bg-[#FFFFFF] px-6 text-center text-slate-900">
         <Link to="/" className="mb-8 inline-flex items-center font-display text-2xl font-semibold text-white">
           <span>ClassHarmony</span>
           <span className="ml-1 text-amber-400">(CH+)</span>
@@ -253,7 +253,7 @@ export function CourseDetailPage() {
   const visibleSkills = showAllSkills ? record.skills : record.skills.slice(0, 9);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
       {/* TOP NAVIGATION BAR adapted to +masterclass obsidian aesthetic */}
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="flex items-center gap-5 shrink-0">

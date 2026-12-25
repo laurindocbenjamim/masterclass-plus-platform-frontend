@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Database,
@@ -30,6 +29,7 @@ import {
 import { EkoHeroScanner, HERO_SCAN_ITEMS } from '../components/EkoHeroScanner';
 import { EkoSemSimulation } from '../components/EkoSemSimulation';
 import { EkoScrollReveal } from '../components/EkoScrollReveal';
+import { EkoAuthModal, EkoAuthMode } from '../components/EkoAuthModal';
 import {
   detectInjectionAttempt,
   sanitizeSafeUrl,
@@ -98,9 +98,11 @@ export function EkoPage() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  // Header menus
-  const [openDropdown, setOpenDropdown] = useState<'solutions' | 'company' | null>(null);
-  const [infoModal, setInfoModal] = useState<'ekofile' | 'signin' | 'demo' | 'verify' | null>(null);
+  // Header scroll & modal state
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<EkoAuthMode>('register');
+  const [infoModal, setInfoModal] = useState<'ekofile' | 'demo' | 'verify' | null>(null);
   const [verifyUrlInput, setVerifyUrlInput] = useState('');
   const [verifyError, setVerifyError] = useState('');
   const [verifiedUrlPreview, setVerifiedUrlPreview] = useState('');
@@ -139,24 +141,22 @@ export function EkoPage() {
   const [formError, setFormError] = useState('');
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Sign-in modal state
-  const [signinEmail, setSigninEmail] = useState('');
-  const [signinNote, setSigninNote] = useState('');
-
   // Demo booking modal state
   const [selectedSlot, setSelectedSlot] = useState('Thu · 10:00 AM');
   const [demoBooked, setDemoBooked] = useState(false);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const openAuthModal = (mode: EkoAuthMode) => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
 
   useEffect(() => {
-    const closeOnOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
-      }
+    const onScroll = () => {
+      setIsHeaderScrolled(window.scrollY > 24);
     };
-    document.addEventListener('mousedown', closeOnOutside);
-    return () => document.removeEventListener('mousedown', closeOnOutside);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Hero product scanner ping-pong schedule (smooth adjacent pans, never teleports)
@@ -288,7 +288,6 @@ export function EkoPage() {
   const currentPromptText = WORKFLOW_PROMPTS[activeWorkflow].prompt.slice(0, typedLength);
 
   const scrollToId = (id: string) => {
-    setOpenDropdown(null);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -340,11 +339,14 @@ export function EkoPage() {
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#0B0B0D] font-sans antialiased">
       {/* ============================================================ */}
-      {/* 1. STICKY WHITE TOP NAVIGATION BAR                           */}
+      {/* 1. FLOATING HEADER — TRANSPARENT AT TOP, FROSTED ON SCROLL   */}
       {/* ============================================================ */}
       <header
-        ref={dropdownRef}
-        className="sticky top-0 z-50 border-b border-black/[0.06] bg-white/95 backdrop-blur-md"
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          isHeaderScrolled
+            ? 'border-b border-black/[0.08] bg-white/75 shadow-[0_8px_24px_rgba(12,12,18,0.06)] backdrop-blur-md'
+            : 'border-b border-transparent bg-transparent'
+        }`}
       >
         <div className="mx-auto flex h-[64px] max-w-[1380px] items-center justify-between gap-8 px-5 sm:px-8 lg:px-12">
           {/* Brand zone: single wordmark with + over o */}
@@ -357,44 +359,8 @@ export function EkoPage() {
             <EkoWordmark />
           </button>
 
-          {/* Center nav links */}
+          {/* Minimal center nav links */}
           <nav className="hidden items-center gap-7 text-[14px] font-medium text-[#16161A] md:flex">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === 'solutions' ? null : 'solutions'))
-                }
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
-              >
-                <span>Solutions</span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </button>
-              {openDropdown === 'solutions' && (
-                <div className="absolute left-0 top-full mt-3 w-64 rounded-xl border border-black/[0.08] bg-white p-2 shadow-xl eko-pop-in">
-                  {[
-                    { title: 'PDF medical analysis', desc: 'Extract & validate clinical reports', target: 0 },
-                    { title: 'Cells, proteins & foods', desc: 'Molecular & nutrient matrix scans', target: 1 },
-                    { title: 'Brain & processing', desc: 'MRI segmentation & EEG pipelines', target: 2 },
-                  ].map((item) => (
-                    <button
-                      key={item.title}
-                      type="button"
-                      onClick={() => {
-                        setActiveWorkflow(item.target);
-                        setWorkflowPaused(true);
-                        scrollToId('eko-workflows');
-                      }}
-                      className="block w-full rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[#F5F5F7]"
-                    >
-                      <p className="text-[13px] font-semibold text-[#0B0B0D]">{item.title}</p>
-                      <p className="text-[12px] text-[#6B6B76]">{item.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
             <button
               type="button"
               onClick={() => scrollToId('eko-services')}
@@ -410,62 +376,13 @@ export function EkoPage() {
             >
               SEM Lab
             </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToId('eko-hero-input')}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
-            >
-              Try it free
-            </button>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === 'company' ? null : 'company'))
-                }
-                className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
-              >
-                <span>Company</span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-60" />
-              </button>
-              {openDropdown === 'company' && (
-                <div className="absolute left-0 top-full mt-3 w-52 rounded-xl border border-black/[0.08] bg-white p-2 shadow-xl eko-pop-in">
-                  <button
-                    type="button"
-                    onClick={() => scrollToId('eko-file')}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#16161A] hover:bg-[#F5F5F7]"
-                  >
-                    About the DataFile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollToId('eko-testimonials')}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#16161A] hover:bg-[#F5F5F7]"
-                  >
-                    Research teams
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setOpenDropdown(null);
-                      setInfoModal('demo');
-                    }}
-                    className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#16161A] hover:bg-[#F5F5F7]"
-                  >
-                    Book a demo
-                  </button>
-                </div>
-              )}
-            </div>
           </nav>
 
           {/* Right action zone */}
           <div className="flex items-center gap-5 shrink-0">
             <button
               type="button"
-              onClick={() => setInfoModal('signin')}
+              onClick={() => openAuthModal('login')}
               className="hidden whitespace-nowrap text-[14px] font-medium text-[#16161A] transition-colors hover:text-[#635BFF] sm:inline-block"
             >
               Sign in
@@ -522,6 +439,23 @@ export function EkoPage() {
                   <span>Chemometrics</span>
                   <span aria-hidden="true" className="text-[#B4B4C0]">·</span>
                   <span>MRI &amp; EEG Signals</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('register')}
+                    className="inline-flex items-center gap-2 rounded-[7px] bg-[#0B0B0D] px-6 py-3 text-[14px] font-semibold text-white shadow-[0_10px_28px_rgba(11,11,13,0.16)] transition-all hover:bg-[#5B52F0]"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('login')}
+                    className="inline-flex items-center gap-1.5 rounded-[7px] border border-black/[0.14] bg-white/80 px-5 py-3 text-[14px] font-medium text-[#0B0B0D] backdrop-blur-sm transition-colors hover:border-[#5B52F0] hover:text-[#5B52F0]"
+                  >
+                    Sign in
+                  </button>
                 </div>
               </div>
 
@@ -1570,8 +1504,15 @@ export function EkoPage() {
       </footer>
 
       {/* ============================================================ */}
-      {/* INTERACTIVE MODALS (EkoFile / Verify / Sign in / Demo)       */}
+      {/* INTERACTIVE MODALS (Auth / EkoFile / Verify / Demo)          */}
       {/* ============================================================ */}
+      <EkoAuthModal
+        open={authModalOpen}
+        initialMode={authModalMode}
+        previewImage={bioSemCellsImg}
+        onClose={() => setAuthModalOpen(false)}
+      />
+
       {infoModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-sm"
@@ -1581,7 +1522,6 @@ export function EkoPage() {
             if (e.target === e.currentTarget) {
               setInfoModal(null);
               setDemoBooked(false);
-              setSigninNote('');
             }
           }}
         >
@@ -1592,11 +1532,9 @@ export function EkoPage() {
                 <h3 className="mt-1 font-eko-serif text-xl">
                   {infoModal === 'ekofile'
                     ? 'What is the DataFile?'
-                    : infoModal === 'signin'
-                      ? 'Sign in to research workspace'
-                      : infoModal === 'demo'
-                        ? 'Book a 30-minute walkthrough'
-                        : 'Source link queued'}
+                    : infoModal === 'demo'
+                      ? 'Book a 30-minute walkthrough'
+                      : 'Source link queued'}
                 </h3>
               </div>
               <button
@@ -1604,7 +1542,6 @@ export function EkoPage() {
                 onClick={() => {
                   setInfoModal(null);
                   setDemoBooked(false);
-                  setSigninNote('');
                 }}
                 aria-label="Close modal"
                 className="rounded-md p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
@@ -1653,36 +1590,6 @@ export function EkoPage() {
                   Request full report
                 </button>
               </div>
-            )}
-
-            {infoModal === 'signin' && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const check = validateEmail(signinEmail);
-                  setSigninNote(
-                    check.valid
-                      ? 'Demo magic link preview ready. Contact our team to activate your workspace.'
-                      : check.error ?? 'Enter a valid email address.'
-                  );
-                }}
-                className="mt-4 space-y-3"
-              >
-                <input
-                  type="email"
-                  value={signinEmail}
-                  onChange={(e) => setSigninEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  className="w-full rounded-[6px] border border-black/[0.15] px-3 py-2 text-[13.5px] focus:border-[#635BFF] focus:outline-none"
-                />
-                {signinNote && <p className="text-xs text-[#5B52F0]">{signinNote}</p>}
-                <button
-                  type="submit"
-                  className="w-full rounded-[6px] bg-[#0B0B0D] py-2.5 text-[13.5px] font-medium text-white hover:bg-[#23232A]"
-                >
-                  Continue
-                </button>
-              </form>
             )}
 
             {infoModal === 'demo' && (

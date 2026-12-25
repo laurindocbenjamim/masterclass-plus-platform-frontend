@@ -1324,7 +1324,7 @@ export function LessonPlayerPage() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-zinc-100">
+    <div className="ch-light-theme flex min-h-screen flex-col bg-[#FFFFFF] text-slate-900">
       {/* FOCUSED MINIMAL TOP BAR matching reference screenshots */}
       <header className="sticky top-0 z-40 flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090B]/95 px-4 backdrop-blur-xl sm:px-5">
         <div className="flex min-w-0 items-center gap-3">

@@ -121,7 +121,7 @@ export function HomePage() {
       <main>
         <HeroAndStorySections
           onGetStarted={() => navigate('/register')}
-          onExploreCourses={() => scrollToSection('courses')}
+          onExploreCourses={() => navigate('/courses')}
           onVideoVisibilityChange={setIsOverVideo}
           onGetStartedVisibilityChange={setIsGetStartedVisible}
         />

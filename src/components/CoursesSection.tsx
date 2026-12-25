@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Star } from 'lucide-react';
 import {
   COURSE_CATEGORIES,
@@ -127,7 +128,7 @@ export function CoursesSection({
 
           {/* Right-hand filterable course card grid */}
           <div>
-            <div className="mb-8 flex items-baseline justify-between border-b border-white/[0.08] pb-4">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
               <p className="text-sm text-zinc-300">
                 Showing{' '}
                 <span className="font-mono font-medium text-white tabular-nums">
@@ -136,15 +137,24 @@ export function CoursesSection({
                 {filteredCourses.length === 1 ? 'course' : 'courses'}
                 {selectedCategory !== 'All' ? ` · ${translateCategory(selectedCategory)}` : ''}
               </p>
-              {selectedCategory !== 'All' && (
-                <button
-                  type="button"
-                  onClick={() => onSelectCategory('All')}
-                  className="text-xs font-medium text-amber-400 transition-colors hover:text-amber-300"
+              <div className="flex items-center gap-4">
+                {selectedCategory !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectCategory('All')}
+                    className="text-xs font-medium text-amber-400 transition-colors hover:text-amber-300"
+                  >
+                    {t('showAll')}
+                  </button>
+                )}
+                <Link
+                  to="/courses"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#09090B] transition-colors hover:bg-amber-400"
                 >
-                  {t('showAll')}
-                </button>
-              )}
+                  <span>{t('allCourses')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
 
             <div
