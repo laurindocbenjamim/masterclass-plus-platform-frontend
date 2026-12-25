@@ -68,69 +68,72 @@ export function CornerReticle({
 }
 
 /**
- * Monochrome brand marks matching the Trusted By strip in the reference video.
+ * Monochrome institutional wordmarks for the Trusted By strip (biomedical & data research domain).
  */
 export function TrustedBrandLogos() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6 sm:justify-between">
-      {/* LEGO */}
-      <div className="flex h-10 w-16 items-center justify-center bg-[#9EA1A6] text-white font-display font-black italic tracking-tight text-sm select-none">
-        LEGO
+      <div className="font-display text-lg font-extrabold tracking-[0.14em] text-[#9EA1A6] uppercase select-none">
+        BIOGENIX
       </div>
-      {/* MATTEL */}
-      <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#9EA1A6] text-[#9EA1A6] font-display font-extrabold text-[8px] tracking-wider select-none">
-        MATTEL
+      <div className="font-eko-serif text-xl font-semibold tracking-tight text-[#9EA1A6] select-none">
+        NordicMed
       </div>
-      {/* P&G */}
-      <div className="font-display text-3xl font-black italic tracking-[-0.06em] text-[#9EA1A6] select-none">
-        P&amp;G
+      <div className="font-mono text-base font-bold tracking-[0.16em] text-[#9EA1A6] uppercase select-none">
+        HELIX·LAB
       </div>
-      {/* GRACO */}
-      <div className="font-display text-2xl font-extrabold tracking-[0.06em] text-[#9EA1A6] select-none">
-        GRACO
+      <div className="font-display text-lg font-bold tracking-[0.06em] text-[#9EA1A6] select-none">
+        Veritas Clinical
       </div>
-      {/* mockingbird */}
-      <div className="font-display text-2xl font-bold tracking-[-0.04em] text-[#9EA1A6] lowercase select-none">
-        mockingbird
+      <div className="font-display text-xl font-semibold tracking-[-0.03em] text-[#9EA1A6] lowercase select-none">
+        neurocore
       </div>
     </div>
   );
 }
 
 /**
- * Minimalist kettle descale diagram shown inside the hero kettle "How do I descale?" card.
+ * Minimalist neural EEG / signal-processing waveform diagram shown inside the Brain analysis card.
  */
-export function KettleDescaleDiagram() {
+export function BrainSignalDiagram() {
   return (
-    <svg viewBox="0 0 180 100" className="h-full w-full" role="img" aria-label="Kettle descaling step diagram">
-      <rect width="180" height="100" rx="8" fill="#F4F3F0" />
-      {/* Kettle body */}
+    <svg
+      viewBox="0 0 220 96"
+      className="h-full w-full"
+      role="img"
+      aria-label="Processed neural EEG alpha and beta signal waveform"
+    >
+      <rect width="220" height="96" rx="6" fill="#0F1016" />
+      {/* Faint calibration grid */}
       <path
-        d="M66 32 L106 32 L114 78 Q114 82 108 82 L64 82 Q58 82 58 78 Z"
-        fill="#FFFFFF"
-        stroke="#B8B6B0"
-        strokeWidth="1.5"
+        d="M0 24 H220 M0 48 H220 M0 72 H220 M55 0 V96 M110 0 V96 M165 0 V96"
+        stroke="#FFFFFF"
+        strokeOpacity="0.06"
+        strokeWidth="1"
       />
-      {/* Spout */}
-      <path d="M65 39 L51 35 L58 51" fill="#FFFFFF" stroke="#B8B6B0" strokeWidth="1.5" strokeLinejoin="round" />
-      {/* Lid */}
-      <path d="M68 32 Q86 24 104 32" fill="#ECEAE5" stroke="#B8B6B0" strokeWidth="1.5" />
-      {/* Handle */}
+      {/* Baseline EEG trace */}
       <path
-        d="M108 38 C126 38 128 70 112 72"
+        d="M8 58 Q20 42 32 58 T56 54 T80 62 T104 44 T128 56 T152 38 T176 58 T212 52"
         fill="none"
-        stroke="#7C6EE4"
-        strokeWidth="2.5"
+        stroke="#9A9AA8"
+        strokeOpacity="0.45"
+        strokeWidth="1.25"
         strokeLinecap="round"
       />
-      {/* Water fill line & bubbles */}
-      <path d="M61 60 Q86 55 111 60 L112 79 Q112 81 108 81 L64 81 Q60 81 60 79 Z" fill="#DDD9FA" />
-      <circle cx="76" cy="69" r="2.2" fill="#7C6EE4" opacity="0.6" />
-      <circle cx="88" cy="73" r="1.8" fill="#7C6EE4" opacity="0.5" />
-      <circle cx="96" cy="66" r="2.5" fill="#7C6EE4" opacity="0.65" />
-      {/* Measurement callout */}
-      <path d="M40 58 L54 58" stroke="#635BFF" strokeWidth="1.2" strokeDasharray="2 2" />
-      <circle cx="38" cy="58" r="2" fill="#635BFF" />
+      {/* Extracted cortical signal wave */}
+      <path
+        d="M8 48 L22 48 L30 34 L38 64 L46 28 L55 56 L64 46 L82 46 L90 30 L98 66 L108 22 L117 59 L126 45 L144 45 L152 33 L161 62 L170 29 L179 54 L190 46 L212 46"
+        fill="none"
+        stroke="#7A73FF"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+      {/* Peak detection markers */}
+      <circle cx="46" cy="28" r="2.8" fill="#FFFFFF" stroke="#635BFF" strokeWidth="1.5" />
+      <circle cx="108" cy="22" r="2.8" fill="#FFFFFF" stroke="#635BFF" strokeWidth="1.5" />
+      <circle cx="170" cy="29" r="2.8" fill="#FFFFFF" stroke="#635BFF" strokeWidth="1.5" />
     </svg>
   );
 }
+

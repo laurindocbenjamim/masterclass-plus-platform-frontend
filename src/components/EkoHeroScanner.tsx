@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CornerReticle, KettleDescaleDiagram } from './EkoBrandMark';
+import { BrainSignalDiagram, CornerReticle } from './EkoBrandMark';
 
-export type HeroScanKey = 'mixer' | 'headphones' | 'kettle';
+export type HeroScanKey = 'pdf' | 'bio' | 'brain';
 
 export interface HeroScanItem {
   key: HeroScanKey;
@@ -15,39 +15,39 @@ export interface HeroScanItem {
 
 export const HERO_SCAN_ITEMS: HeroScanItem[] = [
   {
-    key: 'mixer',
-    label: 'Stand Mixer',
-    normBox: { x: 0.22, y: 0.072, w: 0.145, h: 0.252 },
+    key: 'pdf',
+    label: 'PDF Medical Analysis',
+    normBox: { x: 0.318, y: 0.1, w: 0.109, h: 0.232 },
     panelSide: 'right',
-    maxSources: 14,
+    maxSources: 42,
     rows: [
-      { label: 'Capacity', value: '6 qt' },
-      { label: 'Wattage', value: '500 W' },
-      { label: 'Size', value: '38 × 22 cm' },
+      { label: 'Document', value: 'Lab PDF' },
+      { label: 'Biomarkers', value: '42 fields' },
+      { label: 'Confidence', value: '99.4%' },
     ],
   },
   {
-    key: 'headphones',
-    label: 'Over-Ear Headphones',
-    normBox: { x: 0.448, y: 0.402, w: 0.106, h: 0.186 },
+    key: 'bio',
+    label: 'Cells, Proteins & Foods',
+    normBox: { x: 0.442, y: 0.43, w: 0.165, h: 0.162 },
     panelSide: 'right',
-    maxSources: 10,
+    maxSources: 28,
     rows: [
-      { label: 'Color', value: 'Graphite' },
-      { label: 'Case', value: 'Included' },
-      { label: 'Finish', value: 'Matte' },
+      { label: 'Matrix', value: 'Cell / Protein' },
+      { label: 'Fold match', value: '98.4%' },
+      { label: 'Compounds', value: '19 food' },
     ],
   },
   {
-    key: 'kettle',
-    label: 'Electric Kettle',
-    normBox: { x: 0.662, y: 0.122, w: 0.118, h: 0.204 },
+    key: 'brain',
+    label: 'Brain & Processing',
+    normBox: { x: 0.718, y: 0.165, w: 0.106, h: 0.172 },
     panelSide: 'left',
-    maxSources: 12,
+    maxSources: 116,
     rows: [
-      { label: 'Manual', value: 'p. 14' },
-      { label: 'Capacity', value: '1.7 L' },
-      { label: 'Model', value: 'KT-170-EU-SS' },
+      { label: 'Modality', value: 'MRI + EEG' },
+      { label: 'Regions', value: '116 mapped' },
+      { label: 'Peak band', value: '10.2 Hz α' },
     ],
   },
 ];
@@ -100,7 +100,7 @@ function easeInOutQuint(t: number): number {
 
 interface EkoHeroScannerProps {
   heroImg: string;
-  headphonesLifestyleImg: string;
+  cellsPreviewImg: string;
   activeIdx: number;
   onSelectIdx: (idx: number) => void;
   paused: boolean;
@@ -108,7 +108,7 @@ interface EkoHeroScannerProps {
 
 export function EkoHeroScanner({
   heroImg,
-  headphonesLifestyleImg,
+  cellsPreviewImg,
   activeIdx,
   onSelectIdx,
 }: EkoHeroScannerProps) {
@@ -195,7 +195,7 @@ export function EkoHeroScanner({
       let px = targetItem.panelSide === 'right' ? rect.x + rect.w + gap : rect.x - panelW - gap;
       // Keep inside viewport bounds with generous margin
       px = Math.max(16, Math.min(p.cw - panelW - 16, px));
-      const py = Math.max(16, Math.min(p.ch - 260, rect.y + 4));
+      const py = Math.max(16, Math.min(p.ch - 295, rect.y + 4));
 
       panelRef.current.style.transform = `translate3d(${px}px, ${py}px, 0)`;
 
@@ -381,7 +381,7 @@ export function EkoHeroScanner({
     >
       <img
         src={heroImg}
-        alt="Clean studio shelves displaying white household products scanned by eko+"
+        alt="Minimalist studio shelves displaying medical PDF reports, cellular protein specimens, and an anatomical brain model scanned by eko+"
         referrerPolicy="no-referrer"
         className="h-full w-full object-cover object-[50%_22%]"
       />
@@ -501,15 +501,15 @@ export function EkoHeroScanner({
           isTraveling ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        {/* Primary EkoFile Specs Card */}
+        {/* Primary DataFile Specs Card */}
         <div className="overflow-hidden rounded-[8px] border border-black/[0.08] bg-white/95 shadow-[0_14px_38px_rgba(12,12,18,0.12)] backdrop-blur-md">
           <div className="flex items-center justify-between border-b border-black/[0.06] px-3 py-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0B0B0D]">
               <span className="h-2.5 w-2.5 rounded-[2px] border border-[#635BFF] bg-[#635BFF]/15" />
-              EkoFile
+              DataFile
             </span>
             <span className="font-mono text-[10px] text-[#7A7A86] tabular-nums">
-              {sourceTick} sources
+              {sourceTick} signals
             </span>
           </div>
           <div className="divide-y divide-black/[0.05] px-3 py-1">
@@ -530,51 +530,15 @@ export function EkoHeroScanner({
           </div>
         </div>
 
-        {/* Secondary Action Card */}
+        {/* Secondary Processing Card */}
         {heroPhase >= 2 && (
           <div className="overflow-hidden rounded-[8px] border border-black/[0.08] bg-white/95 shadow-[0_14px_38px_rgba(12,12,18,0.12)] backdrop-blur-md eko-pop-in">
-            {displayedItem.key === 'mixer' && (
+            {displayedItem.key === 'pdf' && (
               <div className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-semibold text-[#0B0B0D]">Fix listing</p>
-                    <p className="text-[10px] text-[#7A7A86]">Retailer page</p>
-                  </div>
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${
-                      heroPhase >= 3
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-rose-50 text-rose-600'
-                    }`}
-                  >
-                    {heroPhase >= 3 ? 'Fixed' : '1 mismatch'}
-                  </span>
-                </div>
-                <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/[0.06] pt-2 text-[10px]">
-                  <div>
-                    <p className="text-[#7A7A86]">Listing shows</p>
-                    <p className="mt-0.5 font-mono text-[12px] font-bold text-[#0B0B0D] tabular-nums">
-                      {heroPhase >= 3 ? '6 qt' : '4 qt'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[#7A7A86]">Real shows</p>
-                    <p className="mt-0.5 font-mono text-[12px] font-bold text-[#0B0B0D] tabular-nums">
-                      6 qt
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {displayedItem.key === 'headphones' && (
-              <div className="p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-semibold text-[#0B0B0D]">
-                      Make a lifestyle photo
-                    </p>
-                    <p className="text-[10px] text-[#7A7A86]">Graphite · case included</p>
+                    <p className="text-[11px] font-semibold text-[#0B0B0D]">Ingest &amp; verify</p>
+                    <p className="text-[10px] text-[#7A7A86]">Medical PDF · 4 pages</p>
                   </div>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${
@@ -583,14 +547,50 @@ export function EkoHeroScanner({
                         : 'bg-amber-50 text-amber-700'
                     }`}
                   >
-                    {heroPhase >= 3 ? 'Ready' : 'Making'}
+                    {heroPhase >= 3 ? 'Structured' : 'Parsing'}
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/[0.06] pt-2 text-[10px]">
+                  <div>
+                    <p className="text-[#7A7A86]">HbA1c raw</p>
+                    <p className="mt-0.5 font-mono text-[12px] font-bold text-[#0B0B0D] tabular-nums">
+                      {heroPhase >= 3 ? '5.7 %' : 'OCR…'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#7A7A86]">Ref range</p>
+                    <p className="mt-0.5 font-mono text-[12px] font-bold text-[#0B0B0D] tabular-nums">
+                      &lt; 5.7 %
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {displayedItem.key === 'bio' && (
+              <div className="p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-semibold text-[#0B0B0D]">
+                      Analyze cellular matrix
+                    </p>
+                    <p className="text-[10px] text-[#7A7A86]">Cells · Protein · Nutrients</p>
+                  </div>
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                      heroPhase >= 3
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-amber-50 text-amber-700'
+                    }`}
+                  >
+                    {heroPhase >= 3 ? 'Indexed' : 'Analyzing'}
                   </span>
                 </div>
                 <div className="relative h-24 overflow-hidden rounded-[6px] bg-[#ECEAE6]">
                   {heroPhase >= 3 ? (
                     <img
-                      src={headphonesLifestyleImg}
-                      alt="Graphite wireless headphones inside hard carrying case"
+                      src={cellsPreviewImg}
+                      alt="Translucent cells, folded protein ribbon, and botanical food cross-section"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover eko-pop-in"
                     />
@@ -603,12 +603,12 @@ export function EkoHeroScanner({
               </div>
             )}
 
-            {displayedItem.key === 'kettle' && (
+            {displayedItem.key === 'brain' && (
               <div className="p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-semibold text-[#0B0B0D]">How do I descale?</p>
-                    <p className="text-[10px] text-[#7A7A86]">Shopper question</p>
+                    <p className="text-[11px] font-semibold text-[#0B0B0D]">Process EEG &amp; MRI</p>
+                    <p className="text-[10px] text-[#7A7A86]">Cortical signal trace</p>
                   </div>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${
@@ -617,20 +617,20 @@ export function EkoHeroScanner({
                         : 'bg-[#EEF0FF] text-[#5B52F0]'
                     }`}
                   >
-                    {heroPhase >= 3 ? 'Answered' : 'Answering'}
+                    {heroPhase >= 3 ? 'Processed' : 'Filtering'}
                   </span>
                 </div>
-                <div className="relative h-24 overflow-hidden rounded-[6px] border border-black/[0.06] bg-[#F4F3F0]">
+                <div className="relative h-24 overflow-hidden rounded-[6px] border border-black/[0.06] bg-[#0F1016]">
                   {heroPhase >= 3 ? (
                     <>
-                      <KettleDescaleDiagram />
+                      <BrainSignalDiagram />
                       <span className="absolute bottom-1.5 left-1.5 rounded bg-white/95 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#0B0B0D] shadow-sm">
-                        p. 14
+                        α · 10.2 Hz
                       </span>
                     </>
                   ) : (
-                    <div className="relative h-full w-full overflow-hidden bg-[#F0EFEA]">
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/80 to-transparent eko-shimmer" />
+                    <div className="relative h-full w-full overflow-hidden bg-[#171822]">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent eko-shimmer" />
                     </div>
                   )}
                 </div>

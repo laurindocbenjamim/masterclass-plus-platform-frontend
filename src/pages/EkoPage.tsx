@@ -12,12 +12,12 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import heroShelvesImg from '../assets/images/eko_hero_shelves_1798160389175.jpg';
-import headphonesLifestyleImg from '../assets/images/eko_headphones_lifestyle_1798160389244.jpg';
-import flatlayDevicesImg from '../assets/images/eko_flatlay_devices_1798160389808.jpg';
-import flatlayAppliancesImg from '../assets/images/eko_flatlay_appliances_1798160390912.jpg';
-import strollerLifestyleImg from '../assets/images/eko_stroller_lifestyle_1798160393134.jpg';
-import espressoFrothImg from '../assets/images/eko_espresso_froth_1798160392324.jpg';
+import bioHeroWallImg from '../assets/images/eko_bio_hero_wall_1798161311565.jpg';
+import bioPdfAnalysisImg from '../assets/images/eko_bio_pdf_analysis_1798161311863.jpg';
+import bioCellsProteinsImg from '../assets/images/eko_bio_cells_proteins_1798161312067.jpg';
+import bioBrainScanImg from '../assets/images/eko_bio_brain_scan_1798161313033.jpg';
+import bioFlatlayPipelineImg from '../assets/images/eko_bio_flatlay_pipeline_1798161313340.jpg';
+import bioFlatlayMolecularImg from '../assets/images/eko_bio_flatlay_molecular_1798161313331.jpg';
 import {
   CornerReticle,
   EkoWordmark,
@@ -37,24 +37,24 @@ import { usePageSeo } from '../utils/seo';
 const WORKFLOW_PROMPTS = [
   {
     id: 0,
-    prompt: 'Catch the retailer page showing a 6-pack, not a 12-pack.',
-    title: 'Retailer listings, made right',
+    prompt: 'Extract all 42 blood biomarkers from this 4-page clinical PDF.',
+    title: 'PDF medical analysis, structured',
     description:
-      "Eko finds what's wrong on each retailer page and prepares the fix.",
+      'Ingest scanned lab reports and pathology PDFs into clean, range-checked clinical records.',
   },
   {
     id: 1,
-    prompt: 'Turn our existing fan photos into a heat-wave campaign.',
-    title: 'Create true-to-product visuals',
+    prompt: 'Map folded protein motifs against cellular uptake and food compounds.',
+    title: 'Cells, proteins & food profiles',
     description:
-      'New settings and formats, made from your real product and checked against it.',
+      'Parse biological imagery, molecular structures, and nutrient matrices against validated references.',
   },
   {
     id: 2,
-    prompt: 'Show a parent exactly how to attach the second stroller seat.',
-    title: 'Support answers, shown',
+    prompt: 'Segment cortical regions and filter alpha-band spikes from this scan.',
+    title: 'Brain imaging & signal processing',
     description:
-      'Your support agent answers with the clip of the exact step.',
+      'Process MRI and EEG traces into labeled regions, clean waveforms, and traceable insights.',
   },
 ];
 
@@ -62,28 +62,28 @@ const TESTIMONIALS = [
   {
     id: 't1',
     quote:
-      'If I could have one source of truth where we can tap in and see the health of an item, that offers a lot to my team.',
-    author: 'KITCHEN APPLIANCES BRAND',
+      'Having one validated pipeline where we ingest a messy clinical PDF and instantly verify every biomarker saves our lab hours every day.',
+    author: 'CLINICAL DIAGNOSTICS DIRECTOR',
   },
   {
     id: 't2',
     quote:
-      'I can tell instantly if the logo looks weird, if the wheels look weird, the straps look weird.',
-    author: 'BAG BRAND, ON AI-MADE PRODUCT IMAGES',
+      'We can inspect cell morphology, protein folding confidence, and food bioactives side by side without rebuilding spreadsheets.',
+    author: 'STRUCTURAL BIOLOGY LEAD',
   },
   {
     id: 't3',
     quote:
-      "This is amazing. That's going to save us a ton of time.",
-    author: 'LAWN AND GARDEN BRAND, AFTER A DEMO',
+      'Going from raw EEG and MRI slices to clean region-level outputs took minutes instead of weeks of manual preprocessing.',
+    author: 'COMPUTATIONAL NEUROSCIENCE TEAM',
   },
 ];
 
 export function EkoPage() {
   usePageSeo({
-    title: 'eko+ — Your product knowledge, put to work.',
+    title: 'eko+ — Your biological data, put to work.',
     description:
-      'Eko verifies your product facts and puts them to work across retailer listings, media, and support answers.',
+      'Eko+ collects, ingests, and analyzes PDF medical reports, cellular and food profiles, and brain imaging signals.',
     path: '/eko',
   });
 
@@ -279,7 +279,6 @@ export function EkoPage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const currentHero = HERO_SCAN_ITEMS[heroIdx];
   const currentPromptText = WORKFLOW_PROMPTS[activeWorkflow].prompt.slice(0, typedLength);
 
   const scrollToId = (id: string) => {
@@ -292,7 +291,7 @@ export function EkoPage() {
     e.preventDefault();
     const raw = verifyUrlInput.trim();
     if (!raw) {
-      setVerifyError('Paste a product URL (e.g. https://retailer.com/product/stand-mixer).');
+      setVerifyError('Paste a lab report PDF or study URL (e.g. https://lab.example/report.pdf).');
       return;
     }
     if (detectInjectionAttempt(raw)) {
@@ -368,9 +367,9 @@ export function EkoPage() {
               {openDropdown === 'solutions' && (
                 <div className="absolute left-0 top-full mt-3 w-64 rounded-xl border border-black/[0.08] bg-white p-2 shadow-xl eko-pop-in">
                   {[
-                    { title: 'Retailer listings', desc: 'Catch & fix spec mismatches', target: 0 },
-                    { title: 'True-to-product visuals', desc: 'Verified campaign imagery', target: 1 },
-                    { title: 'Support answers', desc: 'Show exact step video clips', target: 2 },
+                    { title: 'PDF medical analysis', desc: 'Extract & validate clinical reports', target: 0 },
+                    { title: 'Cells, proteins & foods', desc: 'Molecular & nutrient matrix scans', target: 1 },
+                    { title: 'Brain & processing', desc: 'MRI segmentation & EEG pipelines', target: 2 },
                   ].map((item) => (
                     <button
                       key={item.title}
@@ -416,14 +415,14 @@ export function EkoPage() {
                     onClick={() => scrollToId('eko-file')}
                     className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#16161A] hover:bg-[#F5F5F7]"
                   >
-                    About the EkoFile
+                    About the DataFile
                   </button>
                   <button
                     type="button"
                     onClick={() => scrollToId('eko-testimonials')}
                     className="block w-full rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#16161A] hover:bg-[#F5F5F7]"
                   >
-                    Customer stories
+                    Research teams
                   </button>
                   <button
                     type="button"
@@ -470,8 +469,8 @@ export function EkoPage() {
         {/* Full-width Studio Shelf Backdrop + GPU-Accelerated Optical Scanner */}
         <div className="relative mx-auto max-w-[1600px]">
           <EkoHeroScanner
-            heroImg={heroShelvesImg}
-            headphonesLifestyleImg={headphonesLifestyleImg}
+            heroImg={bioHeroWallImg}
+            cellsPreviewImg={bioCellsProteinsImg}
             activeIdx={heroIdx}
             onSelectIdx={selectHeroItem}
             paused={heroPaused}
@@ -482,9 +481,9 @@ export function EkoPage() {
             <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <h1 className="font-eko-serif text-[clamp(2.8rem,5.2vw,4.5rem)] font-normal leading-[1.03] tracking-[-0.025em] text-[#0B0B0D] [text-wrap:balance]">
-                  Your product
+                  Your biological
                   <br />
-                  knowledge,
+                  data,
                   <br />
                   put to work.
                 </h1>
@@ -493,8 +492,8 @@ export function EkoPage() {
               <div id="eko-hero-input" className="lg:col-span-5 lg:col-start-8">
                 <div className="rounded-[10px] border border-black/[0.06] bg-white/92 p-5 shadow-[0_18px_48px_rgba(12,12,18,0.08)] backdrop-blur-md">
                   <p className="text-[14.5px] leading-relaxed text-[#2C2C33]">
-                    <EkoWordmark capitalized className="text-[14.5px]" /> verifies your product
-                    facts and puts them to work across listings, media, and support.
+                    <EkoWordmark capitalized className="text-[14.5px]" /> collects, ingests, and
+                    analyzes PDF medical reports, cellular and food profiles, and brain signals.
                   </p>
 
                   <form
@@ -510,8 +509,8 @@ export function EkoPage() {
                           setVerifyUrlInput(e.target.value);
                           if (verifyError) setVerifyError('');
                         }}
-                        placeholder="Paste a product page link"
-                        aria-label="Paste a product page link"
+                        placeholder="Paste a lab PDF or dataset link"
+                        aria-label="Paste a lab PDF or dataset link"
                         className="w-full min-w-0 bg-transparent text-[13.5px] text-[#0B0B0D] placeholder:text-[#8A8A96] focus:outline-none"
                       />
                     </div>
@@ -564,14 +563,14 @@ export function EkoPage() {
       </section>
 
       {/* ============================================================ */}
-      {/* 3. DARK SECTION: "Start with the problem on your desk."      */}
+      {/* 3. DARK SECTION: "Start with the data on your bench."        */}
       {/* ============================================================ */}
       <section id="eko-workflows" className="bg-[#0A0A0D] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto max-w-[1320px]">
           <h2 className="font-eko-serif text-[clamp(2.4rem,4.6vw,4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white [text-wrap:balance]">
-            Start with the problem
+            Start with the data
             <br />
-            on your desk.
+            on your bench.
           </h2>
 
           {/* Typewriter prompt line */}
@@ -601,7 +600,7 @@ export function EkoPage() {
               />
             </div>
 
-            {/* Card 1: Retailer Listings (Ketchup mismatch) */}
+            {/* Card 1: PDF Medical Analysis */}
             <button
               type="button"
               onClick={() => selectWorkflowItem(0)}
@@ -619,67 +618,48 @@ export function EkoPage() {
                     <CornerReticle colorClass="border-[#635BFF]" sizeClass="h-5 w-5" strokeClass="border-[2px]" />
                   </div>
                 )}
-                {/* Clean retailer product listing mockup */}
-                <div className="flex h-full flex-col justify-between bg-[#F8F8FA] p-5 text-[#0B0B0D]">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-28 w-20 shrink-0 flex-col items-center justify-center rounded-md bg-gradient-to-b from-[#B91C1C] to-[#7F1D1D] text-white shadow-sm">
-                      <span className="font-eko-serif text-[10px] font-semibold">Tomato</span>
-                      <span className="font-display text-[11px] font-bold">Ketchup</span>
-                      <span className="mt-2 font-mono text-[8px] opacity-85">32 oz</span>
+                {/* Clean clinical PDF ingestion & biomarker extraction card */}
+                <div className="flex h-full flex-col justify-between bg-[#F8F8FA] p-4 text-[#0B0B0D]">
+                  <div className="relative h-36 w-full overflow-hidden rounded-[6px] border border-black/[0.06] bg-[#EAEAEF]">
+                    <img
+                      src={bioPdfAnalysisImg}
+                      alt="Printed medical PDF biomarker lab reports and microscope slides"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  {/* Extracted biomarkers table */}
+                  <div className="rounded-[6px] border border-black/[0.06] bg-white p-3">
+                    <div className="flex items-center justify-between text-[9.5px] text-[#6A6A76]">
+                      <span className="font-semibold text-[#0B0B0D]">Extracted panel</span>
+                      <span className="font-mono tabular-nums">42 fields</span>
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <p className="text-[11px] font-semibold leading-snug">
-                        Heinz Tomato Ketchup, 32 oz Bottle
-                      </p>
-                      <p className="font-mono text-[10px] text-amber-600">
-                        4.8 ★ <span className="text-[#7A7A86]">(2.4k reviews)</span>
-                      </p>
-                      <p className="text-[18px] font-bold tracking-tight tabular-nums">$4.78</p>
-                      <div className="flex items-center gap-2 pt-1">
-                        <span className="rounded bg-[#0071CE] px-2.5 py-1 text-[9px] font-semibold text-white">
-                          Add to cart
-                        </span>
-                        <span
-                          className={`rounded px-2 py-0.5 font-mono text-[9px] font-semibold ${
-                            activeWorkflow === 0
-                              ? 'bg-[#635BFF]/12 text-[#5B52F0]'
-                              : 'bg-zinc-200 text-zinc-600'
-                          }`}
-                        >
-                          Pack: {activeWorkflow === 0 ? '12 → Fix' : '6-pack'}
-                        </span>
+                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-black/[0.05] pt-2 font-mono text-[10px] tabular-nums">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[#7A7A86]">HbA1c</span>
+                        <span className="font-bold text-[#0B0B0D]">5.7 %</span>
+                      </div>
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[#7A7A86]">LDL</span>
+                        <span className="font-bold text-[#0B0B0D]">118 mg</span>
+                      </div>
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[#7A7A86]">CRP</span>
+                        <span className="font-bold text-[#0B0B0D]">0.8 mg</span>
+                      </div>
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[#7A7A86]">Vit D</span>
+                        <span className="font-bold text-[#0B0B0D]">38 ng</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Nutrition strip */}
-                  <div className="rounded-lg border border-black/[0.06] bg-white p-3">
-                    <p className="text-[9.5px] font-semibold text-[#6A6A76]">Nutrition summary</p>
-                    <div className="mt-2 grid grid-cols-4 gap-2 text-center font-mono text-[10px] tabular-nums">
-                      <div>
-                        <p className="font-bold text-[#0B0B0D]">20</p>
-                        <p className="text-[8.5px] text-[#7A7A86]">kcal</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-[#0B0B0D]">160mg</p>
-                        <p className="text-[8.5px] text-[#7A7A86]">sodium</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-[#0B0B0D]">0g</p>
-                        <p className="text-[8.5px] text-[#7A7A86]">fat</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-[#0B0B0D]">4g</p>
-                        <p className="text-[8.5px] text-[#7A7A86]">sugars</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom highlight strip */}
+                  {/* Bottom verification strip */}
                   <div className="flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[10px]">
-                    <span className="text-[#6A6A76]">Verified against EkoFile</span>
+                    <span className="text-[#6A6A76]">Parsed from lab_report_04.pdf</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <Check className="h-3 w-3" /> Ready to sync
+                      <Check className="h-3 w-3" /> Validated
                     </span>
                   </div>
                 </div>
@@ -694,7 +674,7 @@ export function EkoPage() {
               </div>
             </button>
 
-            {/* Card 2: True-to-Product Visuals (Stroller campaign grid) */}
+            {/* Card 2: Cells, Proteins & Food Profiles */}
             <button
               type="button"
               onClick={() => selectWorkflowItem(1)}
@@ -715,48 +695,45 @@ export function EkoPage() {
                 <div className="grid h-full grid-cols-2 grid-rows-2 gap-1.5 bg-[#0F1014] p-2">
                   <div className="relative overflow-hidden rounded-[5px]">
                     <img
-                      src={strollerLifestyleImg}
-                      alt="Matte black stroller holiday campaign tile"
+                      src={bioCellsProteinsImg}
+                      alt="Translucent cells, folded protein ribbon, and botanical food cross-section"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-left"
                     />
-                    <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent p-2.5 text-white">
-                      <p className="text-[9px] font-bold uppercase leading-tight tracking-wider">
-                        Hands free for
-                        <br />
-                        the holidays
-                      </p>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 text-white">
+                      <p className="text-[9.5px] font-semibold leading-tight">Cell morphology</p>
+                      <p className="font-mono text-[8.5px] text-white/80 tabular-nums">128 nuclei</p>
                     </div>
                   </div>
                   <div className="relative flex flex-col justify-between overflow-hidden rounded-[5px] bg-[#E8E6E1] p-2.5 text-[#0B0B0D]">
                     <p className="text-[9px] font-semibold leading-tight text-[#52525B]">
-                      Lifestyle · 1:1
+                      Protein fold
                     </p>
                     <img
-                      src={strollerLifestyleImg}
-                      alt="Stroller lifestyle square preview"
+                      src={bioCellsProteinsImg}
+                      alt="Folded protein molecular ribbon detail"
                       referrerPolicy="no-referrer"
                       className="h-24 w-full rounded object-cover object-center"
                     />
-                    <p className="text-[9.5px] font-semibold">One-hand fold, out the door</p>
+                    <p className="font-mono text-[9.5px] font-semibold tabular-nums">98.4% match</p>
                   </div>
                   <div className="relative overflow-hidden rounded-[5px] bg-[#161922] p-2.5 text-white">
-                    <p className="text-[9px] font-medium text-zinc-400">Site banner · 16:9</p>
+                    <p className="text-[9px] font-medium text-zinc-400">Food bioactives</p>
                     <img
-                      src={strollerLifestyleImg}
-                      alt="Stroller banner crop"
+                      src={bioCellsProteinsImg}
+                      alt="Whole-food botanical cross-section sample"
                       referrerPolicy="no-referrer"
-                      className="mt-2 h-24 w-full rounded object-cover object-bottom brightness-90"
+                      className="mt-2 h-24 w-full rounded object-cover object-right brightness-95"
                     />
                   </div>
                   <div className="relative overflow-hidden rounded-[5px] bg-[#EDEBE6] p-2.5 text-[#0B0B0D]">
-                    <p className="text-[9px] font-semibold text-[#52525B]">Detail check</p>
-                    <div className="mt-2 flex h-24 items-center justify-center rounded border border-[#635BFF]/35 bg-white">
+                    <p className="text-[9px] font-semibold text-[#52525B]">Assay slides</p>
+                    <div className="mt-2 flex h-24 items-center justify-center rounded border border-[#635BFF]/30 bg-white">
                       <img
-                        src={headphonesLifestyleImg}
-                        alt="Studio product angle check"
+                        src={bioFlatlayMolecularImg}
+                        alt="Micro-centrifuge vials and botanical food nutrition sample"
                         referrerPolicy="no-referrer"
-                        className="h-full w-full rounded object-cover"
+                        className="h-full w-full rounded object-cover object-right"
                       />
                     </div>
                   </div>
@@ -772,7 +749,7 @@ export function EkoPage() {
               </div>
             </button>
 
-            {/* Card 3: Support Answers, Shown (Assistant chat + Espresso clip) */}
+            {/* Card 3: Brain Imaging & Signal Processing */}
             <button
               type="button"
               onClick={() => selectWorkflowItem(2)}
@@ -792,37 +769,39 @@ export function EkoPage() {
                 )}
                 <div className="flex h-full flex-col justify-between bg-[#FFFFFF] p-4 text-[#0B0B0D]">
                   <div className="flex items-center justify-between border-b border-black/[0.07] pb-2.5">
-                    <span className="text-[11px] font-semibold">Assistant</span>
-                    <span className="text-[10px] text-[#7A7A86]">Live clip ready</span>
+                    <span className="text-[11px] font-semibold">Signal processor</span>
+                    <span className="font-mono text-[10px] text-[#7A7A86] tabular-nums">116 ROI</span>
                   </div>
 
                   <div className="my-3 flex-1 space-y-2.5">
-                    <div className="ml-auto max-w-[82%] rounded-xl rounded-tr-sm bg-[#F2F2F5] px-3 py-2 text-[10.5px] font-medium text-[#0B0B0D]">
-                      How do I froth milk with it?
+                    <div className="ml-auto max-w-[85%] rounded-xl rounded-tr-sm bg-[#F2F2F5] px-3 py-2 text-[10.5px] font-medium text-[#0B0B0D]">
+                      Which cortical bands spiked during recall?
                     </div>
 
                     {assistantStep >= 1 && (
-                      <div className="max-w-[92%] space-y-2 eko-pop-in">
+                      <div className="max-w-[95%] space-y-2 eko-pop-in">
                         <p className="text-[10px] leading-relaxed text-[#45454E]">
-                          First select the steam function and wait for the ready light. Submerge the
-                          tip just beneath the surface at a slight angle so it spins cleanly.
+                          Prefrontal and hippocampal tracts show elevated alpha coherence peaking at
+                          10.2 Hz after bandpass filtering.
                         </p>
 
                         {assistantStep >= 2 && (
                           <div className="relative overflow-hidden rounded-lg border border-black/[0.08] bg-[#0B0B0D] eko-pop-in">
                             <img
-                              src={espressoFrothImg}
-                              alt="Video clip showing milk frothing steam wand technique"
+                              src={bioBrainScanImg}
+                              alt="Translucent white human brain MRI cross-section with indigo neural tractography pathways"
                               referrerPolicy="no-referrer"
                               className="h-32 w-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                            <div className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#5B52F0] px-2.5 py-0.5 text-[9.5px] font-semibold text-white shadow">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                            <div className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-[#5B52F0] px-2 py-0.5 font-mono text-[9px] font-semibold text-white">
                               <Sparkles className="h-2.5 w-2.5" />
-                              With Eko
+                              MRI + EEG
                             </div>
                             <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between text-white">
-                              <span className="text-[10px] font-medium">Tip just under. Let it spin.</span>
+                              <span className="font-mono text-[10px] font-medium tabular-nums">
+                                α-band · 10.2 Hz peak
+                              </span>
                               <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#0B0B0D]">
                                 <Play className="h-3 w-3 fill-current" />
                               </span>
@@ -833,8 +812,8 @@ export function EkoPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between rounded-full border border-black/[0.1] bg-[#F8F8FA] px-3 py-1.5 text-[10px] text-[#7A7A86]">
-                    <span>Ask anything</span>
+                  <div className="flex items-center justify-between rounded-[6px] border border-black/[0.1] bg-[#F8F8FA] px-3 py-1.5 text-[10px] text-[#7A7A86]">
+                    <span>Query processed scan</span>
                     <ArrowRight className="h-3 w-3 text-[#0B0B0D]" />
                   </div>
                 </div>
@@ -876,17 +855,17 @@ export function EkoPage() {
       </section>
 
       {/* ============================================================ */}
-      {/* 4. DARK SPLIT: "The AI selling your product never held it."  */}
+      {/* 4. DARK SPLIT: "Your raw data never spoke to itself."        */}
       {/* ============================================================ */}
       <section id="eko-file" className="bg-[#0A0A0D] px-5 py-20 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h2 className="font-eko-serif text-[clamp(2.35rem,4.2vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.02em] text-white [text-wrap:balance]">
-              The AI selling your
+              Models reading your
               <br />
-              product{' '}
+              data{' '}
               <span className="relative inline-block">
-                <span>never held it.</span>
+                <span>never linked it.</span>
                 <span
                   aria-hidden="true"
                   className="absolute inset-x-0 -bottom-1 h-[3px] bg-[#635BFF] eko-draw-line"
@@ -894,14 +873,15 @@ export function EkoPage() {
               </span>
             </h2>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#C4C4CE]">
-              The EkoFile: everything known about a product, checked against the real thing.
+              The DataFile: every medical PDF, cell assay, protein model, food matrix, and brain
+              scan ingested into one verified record.
             </p>
             <button
               type="button"
               onClick={() => setInfoModal('ekofile')}
               className="mt-7 inline-flex items-center gap-1.5 text-[14px] font-medium text-white transition-colors hover:text-[#9892FF]"
             >
-              <span>About the EkoFile</span>
+              <span>About the DataFile</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -909,16 +889,16 @@ export function EkoPage() {
           <div className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#ECEBE8]">
               <img
-                src={flatlayDevicesImg}
-                alt="Isometric white product hardware, drill, tablet and specs flat-lay"
+                src={bioFlatlayPipelineImg}
+                alt="Isometric flat-lay of diagnostic reader, glass microscope slides, folded protein model, medical report folio, and brain scan card"
                 referrerPolicy="no-referrer"
                 className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                   flatlayIdx === 0 ? 'opacity-100' : 'opacity-0'
                 }`}
               />
               <img
-                src={flatlayAppliancesImg}
-                alt="Isometric white appliances, manual and swatch cards flat-lay"
+                src={bioFlatlayMolecularImg}
+                alt="Isometric flat-lay of neural EEG headband, centrifuge vials, botanical food nutrient samples, and archival index cards"
                 referrerPolicy="no-referrer"
                 className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
                   flatlayIdx === 1 ? 'opacity-100' : 'opacity-0'
@@ -1059,7 +1039,8 @@ export function EkoPage() {
               Rather talk it through?
             </h2>
             <p className="mt-3 text-[15px] text-[#4E4E58]">
-              Tell <EkoWordmark capitalized className="text-[15px]" /> what you sell and where.
+              Tell <EkoWordmark capitalized className="text-[15px]" /> what data you collect, ingest,
+              and analyze.
             </p>
             <button
               type="button"
@@ -1081,7 +1062,7 @@ export function EkoPage() {
                   <h3 className="mt-4 font-eko-serif text-2xl text-[#0B0B0D]">Message received</h3>
                   <p className="mx-auto mt-2 max-w-md text-[14px] text-[#5B5B66]">
                     Thank you for contacting <EkoWordmark capitalized className="text-[14px]" />. A
-                    product specialist will follow up within one business day.
+                    data engineering specialist will follow up within one business day.
                   </p>
                   <button
                     type="button"
@@ -1228,9 +1209,9 @@ export function EkoPage() {
       <footer className="bg-[#0A0A0D] px-5 pb-14 pt-20 text-white sm:px-8 lg:px-12 lg:pt-24">
         <div className="mx-auto max-w-[1320px]">
           <h2 className="font-eko-serif text-[clamp(2.4rem,4.8vw,4.2rem)] font-normal leading-[1.06] tracking-[-0.025em] text-white [text-wrap:balance]">
-            The real product,{' '}
+            The real signal,{' '}
             <span className="relative inline-block">
-              <span>everywhere it sells.</span>
+              <span>everywhere it runs.</span>
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 -bottom-1 h-[3px] bg-[#635BFF]"
@@ -1275,7 +1256,7 @@ export function EkoPage() {
                     }}
                     className="hover:text-white"
                   >
-                    Listings
+                    PDF analysis
                   </button>
                 </li>
                 <li>
@@ -1288,7 +1269,7 @@ export function EkoPage() {
                     }}
                     className="hover:text-white"
                   >
-                    Media
+                    Cells &amp; proteins
                   </button>
                 </li>
                 <li>
@@ -1301,7 +1282,7 @@ export function EkoPage() {
                     }}
                     className="hover:text-white"
                   >
-                    Answers
+                    Brain processing
                   </button>
                 </li>
               </ul>
@@ -1312,12 +1293,12 @@ export function EkoPage() {
               <ul className="mt-3.5 space-y-2 text-[12.5px] text-[#9A9AA6]">
                 <li>
                   <button type="button" onClick={() => scrollToId('eko-file')} className="hover:text-white">
-                    About Eko
+                    About Eko+
                   </button>
                 </li>
                 <li>
                   <button type="button" onClick={() => setInfoModal('ekofile')} className="hover:text-white">
-                    The EkoFile
+                    The DataFile
                   </button>
                 </li>
                 <li>
@@ -1391,12 +1372,12 @@ export function EkoPage() {
                 <EkoWordmark capitalized className="text-[20px]" />
                 <h3 className="mt-1 font-eko-serif text-xl">
                   {infoModal === 'ekofile'
-                    ? 'What is the EkoFile?'
+                    ? 'What is the DataFile?'
                     : infoModal === 'signin'
-                      ? 'Sign in to workspace'
+                      ? 'Sign in to research workspace'
                       : infoModal === 'demo'
                         ? 'Book a 30-minute walkthrough'
-                        : 'Product link queued'}
+                        : 'Source link queued'}
                 </h3>
               </div>
               <button
@@ -1416,18 +1397,18 @@ export function EkoPage() {
             {infoModal === 'ekofile' && (
               <div className="mt-4 space-y-3 text-[13.5px] leading-relaxed text-[#45454E]">
                 <p>
-                  Every EkoFile gathers manuals, CAD drawings, lab specs, packaging photography, and
-                  retailer listings into a single verified record.
+                  Every DataFile gathers clinical PDF reports, cellular and protein assays, food
+                  nutrition matrices, and processed brain imaging into a single validated record.
                 </p>
                 <ul className="space-y-1.5 border-t border-black/[0.06] pt-3 text-[13px]">
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#5B52F0]" /> Cross-checked specs & pack counts
+                    <Check className="h-4 w-4 text-[#5B52F0]" /> Structured medical PDF biomarker extraction
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#5B52F0]" /> Geometry-verified lifestyle imagery
+                    <Check className="h-4 w-4 text-[#5B52F0]" /> Cells, protein fold &amp; food compound indexing
                   </li>
                   <li className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#5B52F0]" /> Step-by-step video support clips
+                    <Check className="h-4 w-4 text-[#5B52F0]" /> Segmented MRI &amp; filtered EEG signal outputs
                   </li>
                 </ul>
               </div>
@@ -1439,8 +1420,8 @@ export function EkoPage() {
                   {verifiedUrlPreview}
                 </p>
                 <p>
-                  Sample scan preview ready: compare listing claims, dimensions, pack counts, and
-                  visuals inside a live EkoFile.
+                  Sample ingestion preview ready: parse PDF biomarkers, biological matrix attributes,
+                  and neural waveforms inside a live DataFile.
                 </p>
                 <button
                   type="button"
@@ -1462,7 +1443,7 @@ export function EkoPage() {
                   const check = validateEmail(signinEmail);
                   setSigninNote(
                     check.valid
-                      ? 'Demo magic link preview ready. Contact sales to activate your catalog.'
+                      ? 'Demo magic link preview ready. Contact our team to activate your workspace.'
                       : check.error ?? 'Enter a valid email address.'
                   );
                 }}
