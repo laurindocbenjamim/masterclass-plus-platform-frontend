@@ -6,10 +6,10 @@ A dark-mode educational platform built by **kemetizlab** showcasing practitioner
 
 - **Fixed Summit Hero & Scroll Choreography**: A full-screen hero overlaid on a continuous looping summit presentation GIF with minimal floating controls (top-left `ClassHarmony (CH+)` wordmark, bottom-left social icons, top-right Search & Contact actions), a 3-slide value proposition carousel, and a sticky scroll-driven **About Us → Our Vision** glassmorphism panel.
 - **Scroll-Aware Floating Login Trigger**: Once the hero **Get Started** button scrolls out of view, a crisp white **Login** button smoothly slides into place directly beneath the top-right **Contact** button.
-- **Filterable Courses Catalog & Pricing**: Sticky category sidebar paired with animated course cards displaying price, duration, level, rating, view count, **Syllabus** preview button, and **Start Now** button. All catalog, series, module, lesson-content, faculty, and testimonial data now load dynamically from the FastAPI backend database — the former frontend static course database has been removed.
+- **Filterable Courses Catalog & Pricing**: Sticky category sidebar paired with animated course cards displaying price, duration, level, rating, view count, **Syllabus** preview button, and **Start Now** button. All catalog, series, module, lesson content (transcripts, reading, files, quizzes, labs, peer prompts, interactive text), faculty, testimonials, categories, and filter facets load dynamically from the FastAPI backend database — the former frontend static course database and client-side content generators have been removed.
 - **Ranked Top Courses Showcase**: Sticky summary panel with interactive sorting (`Highest Rated` / `Most Viewed`) alongside ranked series cards.
 - **Full-Width Team & Testimonials Carousels**: Horizontal scroll-snap slideshows featuring generated studio faculty portraits (`Meet Our Team`) and bespoke editorial reviewer portrait avatars (`Testimonials`) with verified outcome statements.
-- **Authentication & Course Dashboard**: Dedicated `/login` and `/register` routes with social login buttons (Google, Apple, LinkedIn, GitHub). Clicking **Start Now** on any course launches the `/dashboard/:courseId` workspace with a demo learner session, enrolled course switcher, interactive lesson player, and live completion tracking.
+- **Authentication & Course Dashboard**: Dedicated `/login` and `/register` routes backed by real FastAPI auth: email/password (PBKDF2 hashed), plus **Continue with Google** through the Kemetiz Auth Manager login flow (`/api/v1/auth/sso/login` -> Kemetiz login -> ticket callback). No hardcoded demo users or sessions: protected routes (`/dashboard`, `/my-learning`, `/tutor`, `/adaptive`, `/pods`) redirect to `/login`, and learner enrollments, paid courses, and completed lessons load from `GET /api/v1/enrollments`.
 - **Interactive Search & Contact Modals**: Centered search popup (`⌘K` / `Ctrl+K`) backed by the backend `/api/courses` query API with advanced filters (category, level, skill, rating, price, sort), plus a validated contact form modal.
 - **Bunny Stream Lesson Video Player**: Lesson player renders the backend-registered Bunny Stream embed iframe (`LessonVideoPlayer`) for lessons with an external `lesson_videos` record (e.g. the `mde-c12` Introduction lesson) and marks those lessons complete manually.
 - **AI Tutor, Adaptive Path & Study Pods UI**: Split-screen AI tutor/grading workspace (`/tutor`), adaptive diagnostic + syllabus timeline with student skip override (`/adaptive`), and Study Pods with matching preferences, private chat polling, shared progress tracker, leaving, and moderation reporting (`/pods`). Backend auth cookies, enrollment checkout, progress sync, issues, and CSRF headers are wired through `src/services/platformApi.ts`.
@@ -21,11 +21,11 @@ A dark-mode educational platform built by **kemetizlab** showcasing practitioner
 | Route | Page | Purpose |
 | --- | --- | --- |
 | `/` | `HomePage` | Full landing experience (Hero, About Us, Our Vision, Courses, Top Courses, Team, Testimonials, Footer) |
-| `/register` | `AuthPage` | Account creation with social login buttons and validated email/password form |
-| `/login` | `AuthPage` | Member sign-in with social login buttons and demo dashboard shortcut |
+| `/register` | `AuthPage` | Account creation with real email/password and Google (Kemetiz SSO) |
+| `/login` | `AuthPage` | Member sign-in with real email/password and Google (Kemetiz SSO) |
 | `/courses` | `CoursesPage` | Standalone full catalog with category filters, prices, Syllabus, and Start Now |
 | `/courses/:courseId` | `CourseDetailPage` | Dedicated SEO-indexed course detail page with Schema.org `Course` JSON-LD |
-| `/dashboard` | `DashboardPage` | Learning dashboard panel (auto-loads demo session when visited directly) |
+| `/dashboard` | `DashboardPage` | Authenticated learning dashboard (redirects guests to `/login`) |
 | `/dashboard/:courseId` | `DashboardPage` | Opens a specific course inside the learning dashboard with module progress |
 | `/sitemap` | `SitemapPage` | Interactive HTML sitemap linking all public routes, courses, and XML maps |
 | `/tutor` · `/tutor/:courseId` | `TutorPage` | Split-screen course-scoped AI tutor + rubric assignment grading |
@@ -59,7 +59,7 @@ This project runs on **React 19 + Vite + TypeScript + Tailwind CSS v4** with cli
 │   │   ├── TestimonialsSection.tsx # Full-width reviewer carousel
 │   │   └── TopCoursesSection.tsx # Ranked Top Courses showcase with sort toggle
 │   ├── context/
-│   │   ├── AuthContext.tsx      # In-memory demo session, enrollments & lesson completion
+│   │   ├── AuthContext.tsx      # Real backend session, enrollments, payments & lesson completion
 │   │   ├── CourseCatalogContext.tsx # Dynamic backend catalog provider (records, loading, retry)
 │   │   └── SiteContentContext.tsx   # Dynamic faculty/testimonials/hero content provider
 │   ├── data/

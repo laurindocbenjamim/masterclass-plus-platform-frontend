@@ -1,25 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Globe, Search } from 'lucide-react';
-import { COURSE_CATEGORIES, Course, CourseCategory } from '../data/platformData';
+import { Course, CourseCategory } from '../data/platformData';
 import { CoursesSection } from '../components/CoursesSection';
 import { CoursePreviewModal } from '../components/CoursePreviewModal';
 import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { Footer } from '../components/Footer';
-import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteContent } from '../context/SiteContentContext';
 import { sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
 export function CoursesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { loginDemoUser } = useAuth();
   const { t, shortCode, openLanguageModal } = useLanguage();
 
+  const { siteContent } = useSiteContent();
+  const categories = siteContent.courseCategories ?? (['All'] as CourseCategory[]);
   const initialCategoryParam = searchParams.get('category');
-  const validatedCategory: CourseCategory = COURSE_CATEGORIES.includes(
+  const validatedCategory: CourseCategory = categories.includes(
     initialCategoryParam as CourseCategory
   )
     ? (initialCategoryParam as CourseCategory)
@@ -44,12 +45,10 @@ export function CoursesPage() {
   });
 
   const handleOpenCoursePage = (course: Course) => {
-    loginDemoUser();
     navigate(`/courses/${course.id}`);
   };
 
   const handleStartCourse = (course: Course) => {
-    loginDemoUser(course.id);
     navigate(`/courses/${course.id}`);
   };
 

@@ -25,10 +25,6 @@ export interface CourseRuleSettings {
 
 export interface GlobalCourseAccessConfig {
   defaults: CourseRuleSettings;
-  /** Add any course ID here to make all its modules completely free (no payment required). */
-  freeCourseIds: string[];
-  /** Per-course rule overrides keyed by course ID (e.g., 'mde-c12', 'masterclass-data-engineering'). */
-  courseOverrides: Record<string, Partial<CourseRuleSettings>>;
 }
 
 export const COURSE_ACCESS_RULES: GlobalCourseAccessConfig = {
@@ -37,27 +33,6 @@ export const COURSE_ACCESS_RULES: GlobalCourseAccessConfig = {
     freeTrialModuleCount: 1, // Only Module 1 is unlocked in trial mode
     requireSequentialCompletion: true,
     enforceFullVideoWatch: false,
-  },
-
-  // Courses listed here bypass payment gating completely.
-  freeCourseIds: [
-    // Example: 'applied-data-storytelling',
-  ],
-
-  // Course-specific overrides.
-  courseOverrides: {
-    'mde-c12': {
-      enableTrialPaywall: true,
-      freeTrialModuleCount: 1, // Module 1 (What Is Big Data?) is free trial; Modules 2-7 require payment
-      requireSequentialCompletion: true,
-      enforceFullVideoWatch: true, // Videos must be watched completely to unlock the next lesson
-    },
-    'masterclass-data-engineering': {
-      enableTrialPaywall: true,
-      freeTrialModuleCount: 1, // Course 1 is free trial; Courses 2-16 require payment
-      requireSequentialCompletion: true,
-      enforceFullVideoWatch: false,
-    },
   },
 };
 
@@ -81,12 +56,11 @@ export interface AccessCheckResult {
  * Resolves the effective access rules for a course record.
  */
 export function resolveCourseRules(
-  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos'>
+  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos' | 'accessRules'>
 ): ResolvedCourseRules {
-  const override = COURSE_ACCESS_RULES.courseOverrides[record.id] ?? {};
-  const isFreeFromList = COURSE_ACCESS_RULES.freeCourseIds.includes(record.id);
+  const override = record.accessRules ?? {};
   const isFreeFromPrice = record.course.price <= 0;
-  const isFree = override.isFree ?? (isFreeFromList || isFreeFromPrice);
+  const isFree = override.isFree ?? isFreeFromPrice;
 
   const enableTrialPaywall =
     override.enableTrialPaywall ?? COURSE_ACCESS_RULES.defaults.enableTrialPaywall;
@@ -120,7 +94,7 @@ export function resolveCourseRules(
  * Checks payment/trial paywall first, then sequential completion.
  */
 export function checkModuleAccess(params: {
-  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos'>;
+  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos' | 'accessRules'>;
   moduleIdx: number;
   hasPaid: boolean;
   isPrevModuleCompleted: boolean;
@@ -153,7 +127,7 @@ export function checkModuleAccess(params: {
  * Checks module trial/payment paywall first, then previous lesson completion when sequential mode is enabled.
  */
 export function checkLessonAccess(params: {
-  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos'>;
+  record: Pick<DetailedCourseRecord, 'id' | 'course' | 'strictSequentialVideos' | 'accessRules'>;
   moduleIdx: number;
   lessonPosition: number;
   hasPaid: boolean;

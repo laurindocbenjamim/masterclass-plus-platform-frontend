@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { useEffect, type ReactElement } from 'react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { CourseCatalogProvider } from './context/CourseCatalogContext';
 import { SiteContentProvider } from './context/SiteContentContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -25,6 +25,23 @@ function ScrollToTopOnRouteChange() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [pathname]);
   return null;
+}
+
+function RequireAuth({ children }: { children: ReactElement }) {
+  const { user, authReady } = useAuth();
+  const location = useLocation();
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-zinc-400">
+        Checking your session…
+      </div>
+    );
+  }
+  if (!user) {
+    const next = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?next=${next}`} replace />;
+  }
+  return children;
 }
 
 function NotFoundPage() {
@@ -67,17 +84,17 @@ export default function App() {
               <Route path="/courses" element={<CoursesPage />} />
               <Route path="/courses/:courseId" element={<CourseDetailPage />} />
               <Route path="/courses/:courseId/module/:moduleId" element={<IndividualCoursePage />} />
-              <Route path="/my-learning" element={<MyLearningPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/dashboard/:courseId" element={<DashboardPage />} />
-              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
-              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
+              <Route path="/my-learning" element={<RequireAuth><MyLearningPage /></RequireAuth>} />
+              <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+              <Route path="/dashboard/:courseId" element={<RequireAuth><DashboardPage /></RequireAuth>} />
+              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<RequireAuth><LessonPlayerPage /></RequireAuth>} />
+              <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<RequireAuth><LabWorkspacePage /></RequireAuth>} />
               <Route path="/sitemap" element={<SitemapPage />} />
-              <Route path="/tutor" element={<TutorPage />} />
-              <Route path="/tutor/:courseId" element={<TutorPage />} />
-              <Route path="/adaptive" element={<AdaptivePage />} />
-              <Route path="/adaptive/:courseId" element={<AdaptivePage />} />
-              <Route path="/pods" element={<PodsPage />} />
+              <Route path="/tutor" element={<RequireAuth><TutorPage /></RequireAuth>} />
+              <Route path="/tutor/:courseId" element={<RequireAuth><TutorPage /></RequireAuth>} />
+              <Route path="/adaptive" element={<RequireAuth><AdaptivePage /></RequireAuth>} />
+              <Route path="/adaptive/:courseId" element={<RequireAuth><AdaptivePage /></RequireAuth>} />
+              <Route path="/pods" element={<RequireAuth><PodsPage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <LanguageModal />

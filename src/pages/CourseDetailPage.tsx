@@ -70,7 +70,7 @@ export function CourseDetailPage() {
   const { courseId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, authReady, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const { user, enrolledCourseIds, enrollCourse } = useAuth();
   const { siteContent } = useSiteContent();
   const testimonials = siteContent.testimonials;
   const {
@@ -107,13 +107,6 @@ export function CourseDetailPage() {
   const [headerSearch, setHeaderSearch] = useState('');
   const [showExploreMenu, setShowExploreMenu] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Ensure logged-in demo profile is displayed when viewing a course
-  useEffect(() => {
-    if (authReady && !user) {
-      loginDemoUser();
-    }
-  }, [authReady, user, loginDemoUser]);
 
   // Fetch course record from the static database server
   useEffect(() => {
@@ -192,12 +185,6 @@ export function CourseDetailPage() {
     window.setTimeout(() => setToastMessage(null), 2600);
   };
 
-  const activeUser = user ?? {
-    name: 'Alex Morgan',
-    initials: 'AM',
-    email: 'alex.morgan@classharmony-demo.com',
-  };
-
   const isEnrolled = record ? enrolledCourseIds.includes(record.id) : false;
 
   const startDateLabel = new Date().toLocaleDateString(locale, {
@@ -207,7 +194,11 @@ export function CourseDetailPage() {
 
   const handleEnrollOrContinue = () => {
     if (!record) return;
-    enrollCourse(record.id);
+    if (!user) {
+      navigate(`/login?next=${encodeURIComponent(`/courses/${record.id}`)}`);
+      return;
+    }
+    void enrollCourse(record.id);
     navigate(`/dashboard/${record.id}`);
   };
 
@@ -375,11 +366,20 @@ export function CourseDetailPage() {
           >
             <Bell className="h-4.5 w-4.5" />
           </button>
-          <ProfileMenu
-            initials={activeUser.initials}
-            userName={activeUser.name}
-            onNotify={triggerToast}
-          />
+          {user ? (
+            <ProfileMenu
+              initials={user.initials}
+              userName={user.name}
+              onNotify={triggerToast}
+            />
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </header>
 

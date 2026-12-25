@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, SlidersHorizontal, Search, Star, X } from 'lucide-react';
+import { Course, CourseCategory } from '../data/platformData';
 import {
-  Course,
-  CourseCategory,
-  SEARCH_QUICK_TAGS,
-} from '../data/platformData';
-import { searchCourses } from '../services/courseApi';
+  fetchCourseFacets,
+  searchCourses,
+  type CourseFacets,
+} from '../services/courseApi';
+import { useSiteContent } from '../context/SiteContentContext';
 import {
   detectInjectionAttempt,
   sanitizeSearchQuery,
@@ -20,16 +21,6 @@ interface SearchModalProps {
 }
 
 type SortMode = 'rating' | 'views' | 'price' | 'title';
-
-const LEVELS = ['Foundation', 'Intermediate', 'Executive'];
-const MIN_RATINGS = ['4.5', '4.8', '4.9'];
-const MAX_PRICES = [
-  { label: '€49 or less', value: '49' },
-  { label: '€149 or less', value: '149' },
-  { label: '€199 or less', value: '199' },
-  { label: '€249 or less', value: '249' },
-  { label: '€299 or less', value: '299' },
-];
 
 export function SearchModal({
   isOpen,
@@ -52,8 +43,25 @@ export function SearchModal({
   const [total, setTotal] = useState(0);
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [facets, setFacets] = useState<CourseFacets | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestIdRef = useRef(0);
+  const { siteContent } = useSiteContent();
+  const quickTags = siteContent.searchQuickTags ?? (['All'] as CourseCategory[]);
+  const levelOptions = facets?.levels.map((item) => item.value) ?? [];
+  const ratingOptions = (facets?.ratingOptions ?? []).map((value) => String(value));
+  const priceOptions = facets?.priceOptions ?? [];
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let active = true;
+    void fetchCourseFacets().then((res) => {
+      if (active && res.ok && res.data) setFacets(res.data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -186,7 +194,7 @@ export function SearchModal({
 
         {/* Instant Filter Tags */}
         <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] px-5 py-3">
-          {SEARCH_QUICK_TAGS.map((tag) => {
+          {quickTags.map((tag) => {
             const isActive = activeTag === tag;
             return (
               <button
@@ -230,7 +238,7 @@ export function SearchModal({
                 className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
               >
                 <option value="">All levels</option>
-                {LEVELS.map((item) => (
+                {levelOptions.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
@@ -262,7 +270,7 @@ export function SearchModal({
                 className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
               >
                 <option value="">Any rating</option>
-                {MIN_RATINGS.map((item) => (
+                {ratingOptions.map((item) => (
                   <option key={item} value={item}>
                     {item}★ and up
                   </option>
@@ -279,9 +287,9 @@ export function SearchModal({
                 className="rounded-lg border border-white/12 bg-[#0B0B0E] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
               >
                 <option value="">Any price</option>
-                {MAX_PRICES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
+                {priceOptions.map((value) => (
+                  <option key={value} value={String(value)}>
+                    €{value} or less
                   </option>
                 ))}
               </select>

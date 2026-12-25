@@ -11,12 +11,10 @@ import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { CoursePreviewModal } from '../components/CoursePreviewModal';
 import { Footer } from '../components/Footer';
-import { useAuth } from '../context/AuthContext';
 import { usePageSeo } from '../utils/seo';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { loginDemoUser } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<CourseCategory>('All');
   const [isOverVideo, setIsOverVideo] = useState(true);
@@ -94,18 +92,16 @@ export function HomePage() {
 
   const handleStartCourse = useCallback(
     (course: Course) => {
-      loginDemoUser(course.id);
       navigate(`/courses/${course.id}`);
     },
-    [loginDemoUser, navigate]
+    [navigate]
   );
 
   const handleOpenCoursePage = useCallback(
     (course: Course) => {
-      loginDemoUser();
       navigate(`/courses/${course.id}`);
     },
-    [loginDemoUser, navigate]
+    [navigate]
   );
 
   return (

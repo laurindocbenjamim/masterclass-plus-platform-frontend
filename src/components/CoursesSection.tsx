@@ -1,12 +1,9 @@
 import { ArrowRight, ArrowUpRight, Star } from 'lucide-react';
-import {
-  COURSE_CATEGORIES,
-  Course,
-  CourseCategory,
-} from '../data/platformData';
+import { Course, CourseCategory } from '../data/platformData';
 import { EditorialArtwork } from './EditorialArtwork';
 import { useLanguage } from '../context/LanguageContext';
 import { useCourseCatalog } from '../context/CourseCatalogContext';
+import { useSiteContent } from '../context/SiteContentContext';
 
 interface CoursesSectionProps {
   selectedCategory: CourseCategory;
@@ -23,6 +20,8 @@ export function CoursesSection({
 }: CoursesSectionProps) {
   const { t, translateCategory, translateLevel } = useLanguage();
   const { courses, loading, error, reload } = useCourseCatalog();
+  const { siteContent } = useSiteContent();
+  const categories = siteContent.courseCategories ?? (['All'] as CourseCategory[]);
   const filteredCourses =
     selectedCategory === 'All'
       ? courses
@@ -55,7 +54,7 @@ export function CoursesSection({
               className="mt-8 hidden flex-col border-t border-white/[0.08] lg:flex"
               aria-label="Course categories"
             >
-              {COURSE_CATEGORIES.map((category) => {
+              {categories.map((category) => {
                 const isActive = selectedCategory === category;
                 return (
                   <button
@@ -98,7 +97,7 @@ export function CoursesSection({
               role="group"
               aria-label="Course categories"
             >
-              {COURSE_CATEGORIES.map((category) => {
+              {categories.map((category) => {
                 const isActive = selectedCategory === category;
                 return (
                   <button

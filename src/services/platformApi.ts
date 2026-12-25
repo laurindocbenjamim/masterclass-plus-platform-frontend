@@ -93,22 +93,34 @@ export interface AuthSessionPayload {
 export async function apiRegister(payload: {
   name: string;
   email: string;
+  password?: string;
   provider?: string;
 }): Promise<AuthSessionPayload> {
   return request<AuthSessionPayload>('/api/v1/auth/register', {
     method: 'POST',
-    body: { name: payload.name, email: payload.email, provider: payload.provider ?? 'email' },
+    body: {
+      name: payload.name,
+      email: payload.email,
+      provider: payload.provider ?? 'email',
+      ...(payload.password ? { password: payload.password } : {}),
+    },
   });
 }
 
 export async function apiLogin(payload: {
   email: string;
+  password?: string;
   name?: string;
   provider?: string;
 }): Promise<AuthSessionPayload> {
   return request<AuthSessionPayload>('/api/v1/auth/login', {
     method: 'POST',
-    body: { email: payload.email, name: payload.name, provider: payload.provider ?? 'email' },
+    body: {
+      email: payload.email,
+      name: payload.name,
+      provider: payload.provider ?? 'email',
+      ...(payload.password ? { password: payload.password } : {}),
+    },
   });
 }
 
@@ -118,6 +130,21 @@ export async function apiMe(): Promise<AuthSessionPayload> {
 
 export async function apiLogout(): Promise<{ ok: boolean }> {
   return request<{ ok: boolean }>('/api/v1/auth/logout', { method: 'POST', body: {} });
+}
+
+export interface LearnerStatePayload {
+  enrollments: Array<{
+    id: string;
+    user_id: string;
+    course_id: string;
+    status: string;
+  }>;
+  paid_course_ids: string[];
+  completed_lessons: Record<string, number[]>;
+}
+
+export async function apiLearnerState(): Promise<LearnerStatePayload> {
+  return request<LearnerStatePayload>('/api/v1/enrollments');
 }
 
 export async function apiEnroll(courseId: string): Promise<unknown> {
@@ -453,7 +480,7 @@ export async function apiIssueCertificate(courseId: string): Promise<Certificate
   });
 }
 
-/** Retry once after a short delay when a just-created demo session cookie isn't visible yet. */
+/** Retry once after a short delay when a just-created backend session cookie isn't visible yet. */
 export async function withBackendSession<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();

@@ -1,5 +1,10 @@
 describe('Dynamic backend-backed course catalog', () => {
   beforeEach(() => {
+    cy.request({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      body: { email: 'cypress-catalog@example.com', name: 'Cypress Catalog', provider: 'email' },
+    });
     cy.intercept('GET', '**/api/courses?*').as('courses');
     cy.intercept('GET', '**/api/site-content').as('siteContent');
   });
@@ -104,6 +109,39 @@ describe('Dynamic backend-backed course catalog', () => {
     cy.contains('ClassHarmony (CH+) Data Engineering Professional Certificate').should(
       'be.visible'
     );
+  });
+
+  it('loads per-lesson content from the backend lesson content API', () => {
+    cy.intercept(
+      'GET',
+      '**/api/courses/mde-c12/lessons/mde-c12-m0-l3/content'
+    ).as('lessonContent');
+    cy.visit('/dashboard/mde-c12/module/0/lesson/mde-c12-m0-l3');
+    cy.wait('@lessonContent', { timeout: 20000 }).then((interception) => {
+      const body = interception.response?.body as {
+        data?: { interactiveText?: { eyebrow?: string } };
+      };
+      expect(body?.data?.interactiveText?.eyebrow).to.eq('TROUBLESHOOTING');
+    });
+    cy.contains('TROUBLESHOOTING', { timeout: 20000 }).should('exist');
+  });
+
+  it('loads lab dataset and exercises from the backend lesson content API', () => {
+    cy.intercept(
+      'GET',
+      '**/api/courses/mde-c12/lessons/mde-c12-m0-l10/content'
+    ).as('labContent');
+    cy.visit('/dashboard/mde-c12/module/0/lesson/mde-c12-m0-l10/lab');
+    cy.wait('@labContent', { timeout: 20000 }).then((interception) => {
+      const body = interception.response?.body as {
+        data?: { labWorkspace?: { rows?: unknown[]; exercises?: unknown[] } };
+      };
+      expect(body?.data?.labWorkspace?.rows?.length).to.be.greaterThan(0);
+      expect(body?.data?.labWorkspace?.exercises?.length).to.be.greaterThan(0);
+    });
+    cy.contains('Execute the following query to check the maximum price.', {
+      timeout: 20000,
+    }).should('exist');
   });
 
   it('loads the registered Bunny Stream video for the mde-c12 introduction lesson', () => {

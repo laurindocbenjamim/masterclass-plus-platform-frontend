@@ -25,4 +25,3 @@ export type {
   VisualMotif,
 } from '../types/course';
 
-export { COURSE_CATEGORIES, SEARCH_QUICK_TAGS } from '../types/course';

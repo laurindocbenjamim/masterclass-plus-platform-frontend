@@ -27,141 +27,59 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import type { StructuredPlanContent } from '../types/content';
 import { downloadLessonTranscript } from '../utils/downloadTranscript';
 
 interface StructuringPlanLessonProps {
   courseTitle: string;
   lessonTitle: string;
   instructorName: string;
+  content: StructuredPlanContent;
   isCompleted: boolean;
   onComplete: () => void;
   onStartNextQuiz: () => void;
   onNotify: (msg: string) => void;
 }
 
-const STAGE_LABELS = [
-  { id: 0, label: 'Blueprint Acts', xp: 50 },
-  { id: 1, label: 'Executive Summary Lab', xp: 75 },
-  { id: 2, label: 'Sequence Builder', xp: 100 },
-  { id: 3, label: 'Audience Calibration', xp: 75 },
-  { id: 4, label: 'Mastery Check', xp: 100 },
-] as const;
-
-const ACTS = [
-  {
-    id: 'act-1',
-    act: 'Act I',
-    title: 'The Opening Hook',
-    pages: '1–2 pages',
-    icon: Sparkles,
-    summary:
-      'Capture decision-makers in 90 seconds with the Executive Summary — your opportunity, traction, revenue model, and ask.',
-    tip: 'Always draft Act I last so every metric matches your final financial model.',
-  },
-  {
-    id: 'act-2',
-    act: 'Act II',
-    title: 'Market & Opportunity',
-    pages: '3–5 pages',
-    icon: BarChart3,
-    summary:
-      'Prove real customer pain exists via Company Mission, Market Sizing (TAM/SAM/SOM), competitive landscape, and Value Proposition.',
-    tip: 'Replace adjectives like "huge market" with verifiable segment counts and pricing.',
-  },
-  {
-    id: 'act-3',
-    act: 'Act III',
-    title: 'Execution Engine',
-    pages: '3–4 pages',
-    icon: Cog,
-    summary:
-      'Show exactly how the business wins and delivers: Go-to-Market channels, sales funnel, operations, technology, and core team.',
-    tip: 'Readers bet on execution — name the concrete milestones and key role owners.',
-  },
-  {
-    id: 'act-4',
-    act: 'Act IV',
-    title: 'Numbers, Risk & Proof',
-    pages: '3–5 pages + Appendix',
-    icon: ShieldCheck,
-    summary:
-      'Translate every claim into 3-year P&L, cash flow, break-even math, risk mitigations, ESG ethics, and supporting appendices.',
-    tip: 'Place dense survey tables, specs, and contracts in an indexed Appendix.',
-  },
-];
-
-const CORRECT_SEQUENCE = [
-  { id: 's1', title: 'Executive Summary', role: '1–2 page overview & ask', icon: FileText },
-  { id: 's2', title: 'Company & Mission', role: 'Legal identity & vision', icon: Building2 },
-  { id: 's3', title: 'Market & Competitor Analysis', role: 'Segments, sizing & rivals', icon: BarChart3 },
-  { id: 's4', title: 'Products & Value Proposition', role: 'Offer, pricing & edge', icon: Sparkles },
-  { id: 's5', title: 'Marketing & Sales Strategy', role: 'Acquisition & retention', icon: Megaphone },
-  { id: 's6', title: 'Operations & Team', role: 'Delivery, tools & roles', icon: Cog },
-  { id: 's7', title: 'Financial Projections', role: 'P&L, cash flow & break-even', icon: TrendingUp },
-  { id: 's8', title: 'Risk & Sustainability Plan', role: 'Mitigation & ESG ethics', icon: ShieldCheck },
-];
-
-const INITIAL_SCRAMBLED_IDS = ['s3', 's1', 's5', 's2', 's7', 's4', 's8', 's6'];
-
-const AUDIENCE_PROFILES = [
-  {
-    id: 'investor',
-    label: 'Equity Investor',
-    icon: TrendingUp,
-    length: '12–16 pages',
-    readTime: '6–8 min skim',
-    leadFocus: 'Market size, scalable moat, early traction, and capital efficiency.',
-    prioritize: ['Executive Summary', 'Market Analysis', 'Value Proposition', 'Financial Projections'],
-    mustHaveMetric: 'CAC, LTV, gross margin, and 3-year revenue curve.',
-  },
-  {
-    id: 'bank',
-    label: 'Bank / Lender',
-    icon: Landmark,
-    length: '10–14 pages',
-    readTime: '10 min review',
-    leadFocus: 'Predictable cash flow, repayment coverage, collateral, and downside safety.',
-    prioritize: ['Financial Projections', 'Operations & Team', 'Risk & Sustainability', 'Company Description'],
-    mustHaveMetric: 'DSCR (debt coverage), monthly cash balance, and break-even point.',
-  },
-  {
-    id: 'team',
-    label: 'Internal Team',
-    icon: Users,
-    length: '6–10 pages',
-    readTime: 'Quarterly workshop',
-    leadFocus: 'Clear annual priorities, team ownership, budget guardrails, and KPIs.',
-    prioritize: ['Go-to-Market Strategy', 'Operations & Team', 'Value Proposition', 'Milestones'],
-    mustHaveMetric: 'Quarterly OKRs, hiring sequence, and unit delivery SLAs.',
-  },
-  {
-    id: 'lean',
-    label: 'Lean Startup Draft',
-    icon: Compass,
-    length: '1–2 pages',
-    readTime: '2 min snapshot',
-    leadFocus: 'Fast hypothesis testing before spending significant capital.',
-    prioritize: ['Problem Statement', 'Target Customer', 'Revenue Model', '30-Day Test'],
-    mustHaveMetric: 'Validated customer interviews and first paid conversion rate.',
-  },
-];
-
-const READINESS_ITEMS = [
-  'My plan follows the logical 4-act flow from Executive Summary to Risk & Appendix.',
-  'My core document stays concise (12–16 pages) with raw data cleanly moved to an Appendix.',
-  'Every narrative promise connects directly to a realistic assumption in the financial section.',
-  'I know which sections to emphasize depending on whether a lender, investor, or teammate reads it.',
-];
 
 export function StructuringPlanLesson({
   courseTitle,
   lessonTitle,
   instructorName,
+  content,
   isCompleted,
   onComplete,
   onStartNextQuiz,
   onNotify,
 }: StructuringPlanLessonProps) {
+  const ICONS: Record<string, typeof Sparkles> = {
+    sparkles: Sparkles,
+    'bar-chart': BarChart3,
+    cog: Cog,
+    'shield-check': ShieldCheck,
+    'file-text': FileText,
+    building: Building2,
+    megaphone: Megaphone,
+    'trending-up': TrendingUp,
+    landmark: Landmark,
+    users: Users,
+    compass: Compass,
+  };
+  const STAGE_LABELS = content.stageLabels;
+  const ACTS = content.acts.map((item) => ({
+    ...item,
+    icon: ICONS[item.iconKey] ?? Sparkles,
+  }));
+  const CORRECT_SEQUENCE = content.correctSequence.map((item) => ({
+    ...item,
+    icon: ICONS[item.iconKey] ?? FileText,
+  }));
+  const INITIAL_SCRAMBLED_IDS = content.initialScrambledIds;
+  const AUDIENCE_PROFILES = content.audienceProfiles.map((profile) => ({
+    ...profile,
+    icon: ICONS[profile.iconKey] ?? Users,
+  }));
+  const READINESS_ITEMS = content.readinessItems;
   const [activeStage, setActiveStage] = useState(0);
   const [completedStages, setCompletedStages] = useState<Record<number, boolean>>(
     isCompleted ? { 0: true, 1: true, 2: true, 3: true, 4: true } : {}

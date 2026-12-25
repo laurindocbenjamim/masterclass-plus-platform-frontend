@@ -1,5 +1,5 @@
 import type { Course, DetailedCourseRecord, SiteContentPayload } from '../types/course';
-import type { CourseContentPayload } from '../types/content';
+import type { CourseContentPayload, LessonContentPayload } from '../types/content';
 import { sanitizeSearchQuery, sanitizeText } from '../utils/security';
 
 export interface ApiResponse<T> {
@@ -42,6 +42,8 @@ export interface CourseFacets {
   languagesList: string[];
   priceRange: { min: number; max: number };
   ratingRange: { min: number; max: number };
+  priceOptions: number[];
+  ratingOptions: number[];
 }
 
 interface BackendEnvelope<T> {
@@ -233,6 +235,27 @@ export async function fetchCourseContent(
     };
   }
   return request<CourseContentPayload>(`/api/courses/${encodeURIComponent(safeId)}/content`);
+}
+
+export async function fetchLessonContent(
+  rawCourseId: string,
+  rawLessonId: string
+): Promise<ApiResponse<LessonContentPayload>> {
+  const safeId = sanitizeId(rawCourseId);
+  const safeLessonId = sanitizeText(rawLessonId, 120).replace(/[^a-zA-Z0-9._-]/g, '');
+  if (!safeId || !safeLessonId) {
+    return {
+      ok: false,
+      status: 400,
+      data: null,
+      error: 'A valid course and lesson id are required.',
+      source: 'masterclass-backend',
+      latencyMs: 1,
+    };
+  }
+  return request<LessonContentPayload>(
+    `/api/courses/${encodeURIComponent(safeId)}/lessons/${encodeURIComponent(safeLessonId)}/content`
+  );
 }
 
 export async function fetchSiteContent(): Promise<ApiResponse<SiteContentPayload>> {

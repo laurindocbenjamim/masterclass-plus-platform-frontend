@@ -25,35 +25,16 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLessonContent } from '../hooks/useLessonContent';
 import { useLanguage } from '../context/LanguageContext';
 import { useCourseCatalog } from '../context/CourseCatalogContext';
 import type { DetailedCourseRecord } from '../types/course';
+import type { LabDatasetRow, LabWorkspaceData } from '../types/content';
 import { buildAllModuleGroups, formatTimeSec } from '../utils/lessonData';
 import { BusinessPlanLabWorkspace } from '../components/BusinessPlanLabWorkspace';
 import { labIdToType } from '../data/businessPlanLabs';
 
-interface CarSaleRow {
-  price: number;
-  mileage: number;
-  engType: string;
-  year: number;
-  model: string;
-}
-
-const CAR_SALES_ROWS: CarSaleRow[] = [
-  { price: 3300, mileage: 350, engType: 'Diesel', year: 1995, model: 'Discovery' },
-  { price: 3500, mileage: 200, engType: 'Petrol', year: 2003, model: 'Freelander' },
-  { price: 3550, mileage: 255, engType: 'Diesel', year: 2001, model: 'Discovery' },
-  { price: 3700, mileage: 124, engType: 'Petrol', year: 2005, model: 'Freelander' },
-  { price: 3900, mileage: 290, engType: 'Diesel', year: 1998, model: 'Range Rover' },
-  { price: 6600, mileage: 298, engType: 'Diesel', year: 1997, model: 'Discovery' },
-  { price: 6900, mileage: 167, engType: 'Gas', year: 2003, model: 'Freelander' },
-  { price: 7000, mileage: 190, engType: 'Diesel', year: 2004, model: 'Discovery' },
-  { price: 7800, mileage: 215, engType: 'Diesel', year: 2006, model: 'Range Rover' },
-  { price: 12400, mileage: 142, engType: 'Petrol', year: 2011, model: 'Defender' },
-  { price: 18900, mileage: 98, engType: 'Diesel', year: 2014, model: 'Range Rover Sport' },
-  { price: 26500, mileage: 64, engType: 'Diesel', year: 2018, model: 'Velar' },
-];
+type CarSaleRow = LabDatasetRow;
 
 type QueryRow = Record<string, string | number>;
 
@@ -64,22 +45,25 @@ interface QueryResult {
   error?: string;
 }
 
-const VALID_COLUMNS = ['price', 'mileage', 'engType', 'year', 'model'] as const;
-
-function canonicalCol(name: string): (typeof VALID_COLUMNS)[number] | null {
+function canonicalCol(name: string, validColumns: string[]): string | null {
   const lower = name.trim().toLowerCase();
-  const match = VALID_COLUMNS.find((c) => c.toLowerCase() === lower);
+  const match = validColumns.find((c) => c.toLowerCase() === lower);
   return match ?? null;
 }
 
-function runCarSalesQuery(rawInput: string): QueryResult {
+function runCarSalesQuery(
+  rawInput: string,
+  rows: CarSaleRow[],
+  tableName: string,
+  validColumns: string[]
+): QueryResult {
   const trimmed = rawInput.trim().replace(/;+\s*$/, '').replace(/\s+/g, ' ');
   if (!trimmed) {
     return {
       columns: [],
       rows: [],
       echoSql: '',
-      error: 'Enter a SELECT query targeting exercise03_car_sales_data.',
+      error: `Enter a SELECT query targeting ${tableName}.`,
     };
   }
 
@@ -95,36 +79,39 @@ function runCarSalesQuery(rawInput: string): QueryResult {
     };
   }
 
-  if (!lower.includes('exercise03_car_sales_data')) {
+  if (!lower.includes(tableName.toLowerCase())) {
     return {
       columns: [],
       rows: [],
       echoSql,
-      error: 'Table not found. Use FROM exercise03_car_sales_data.',
+      error: `Table not found. Use FROM ${tableName}.`,
     };
   }
 
-  const selectMatch = trimmed.match(/^select\s+(.+?)\s+from\s+exercise03_car_sales_data(?:\s+(.*))?$/i);
+  const escapedTable = tableName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const selectMatch = trimmed.match(
+    new RegExp(`^select\\s+(.+?)\\s+from\\s+${escapedTable}(?:\\s+(.*))?$`, 'i')
+  );
   if (!selectMatch) {
     return {
       columns: [],
       rows: [],
       echoSql,
-      error: 'Could not parse SELECT ... FROM exercise03_car_sales_data syntax.',
+      error: `Could not parse SELECT ... FROM ${tableName} syntax.`,
     };
   }
 
   const projectionRaw = selectMatch[1].trim();
   const clausesRaw = (selectMatch[2] ?? '').trim();
 
-  let workingRows: CarSaleRow[] = [...CAR_SALES_ROWS];
+  let workingRows: CarSaleRow[] = [...rows];
 
   // WHERE clause (supports simple =, !=, >, >=, <, <=)
   const whereMatch = clausesRaw.match(
     /\bwhere\s+([a-zA-Z_]+)\s*(=|!=|>=|<=|>|<)\s*(?:'([^']*)'|"([^"]*)"|([0-9.]+|[a-zA-Z_]+))/i
   );
   if (whereMatch) {
-    const col = canonicalCol(whereMatch[1]);
+    const col = canonicalCol(whereMatch[1], validColumns);
     const op = whereMatch[2];
     const rhsRaw = whereMatch[3] ?? whereMatch[4] ?? whereMatch[5] ?? '';
     if (!col) {
@@ -160,7 +147,7 @@ function runCarSalesQuery(rawInput: string): QueryResult {
   // GROUP BY check (e.g. SELECT engType, COUNT(*) ... GROUP BY engType)
   const groupMatch = clausesRaw.match(/\bgroup\s+by\s+([a-zA-Z_]+)/i);
   if (groupMatch) {
-    const groupCol = canonicalCol(groupMatch[1]);
+    const groupCol = canonicalCol(groupMatch[1], validColumns);
     if (!groupCol) {
       return {
         columns: [],
@@ -209,7 +196,7 @@ function runCarSalesQuery(rawInput: string): QueryResult {
         echoSql,
       };
     }
-    const col = canonicalCol(target);
+    const col = canonicalCol(target, validColumns);
     if (!col || col === 'engType' || col === 'model') {
       return {
         columns: [],
@@ -237,13 +224,13 @@ function runCarSalesQuery(rawInput: string): QueryResult {
   // DISTINCT(col) or DISTINCT col
   const distinctMatch = projectionRaw.match(/^distinct\s*\(?\s*([a-zA-Z_]+)\s*\)?$/i);
   if (distinctMatch) {
-    const col = canonicalCol(distinctMatch[1]);
+    const col = canonicalCol(distinctMatch[1], validColumns);
     if (!col) {
       return {
         columns: [],
         rows: [],
         echoSql,
-        error: `Unknown column "${distinctMatch[1]}". Available: ${VALID_COLUMNS.join(', ')}.`,
+        error: `Unknown column "${distinctMatch[1]}". Available: ${validColumns.join(', ')}.`,
       };
     }
     const seen = new Set<string | number>();
@@ -260,7 +247,7 @@ function runCarSalesQuery(rawInput: string): QueryResult {
   // ORDER BY clause
   const orderMatch = clausesRaw.match(/\border\s+by\s+([a-zA-Z_]+)(?:\s+(asc|desc))?/i);
   if (orderMatch) {
-    const orderCol = canonicalCol(orderMatch[1]);
+    const orderCol = canonicalCol(orderMatch[1], validColumns);
     const dir = (orderMatch[2] ?? 'asc').toLowerCase() === 'desc' ? -1 : 1;
     if (orderCol) {
       workingRows.sort((a, b) => {
@@ -279,18 +266,18 @@ function runCarSalesQuery(rawInput: string): QueryResult {
   }
 
   // Column projection
-  let columns: (typeof VALID_COLUMNS)[number][] = [...VALID_COLUMNS];
+  let columns: string[] = [...validColumns];
   if (projectionRaw !== '*') {
-    const requested = projectionRaw.split(',').map((p) => canonicalCol(p));
+    const requested = projectionRaw.split(',').map((p) => canonicalCol(p, validColumns));
     if (requested.some((c) => c === null)) {
       return {
         columns: [],
         rows: [],
         echoSql,
-        error: `Invalid column list. Available columns: ${VALID_COLUMNS.join(', ')}.`,
+        error: `Invalid column list. Available columns: ${validColumns.join(', ')}.`,
       };
     }
-    columns = requested as (typeof VALID_COLUMNS)[number][];
+    columns = requested as string[];
   }
 
   const outRows: QueryRow[] = workingRows.map((row) => {
@@ -302,80 +289,37 @@ function runCarSalesQuery(rawInput: string): QueryResult {
   return { columns, rows: outRows, echoSql };
 }
 
-interface LabExerciseItem {
+type LabExerciseItem = {
   id: number;
   instruction: string;
   sql: string;
   previewColumns: string[];
   previewRows: QueryRow[];
-}
-
-const LAB_EXERCISES: LabExerciseItem[] = [
-  {
-    id: 1,
-    instruction: 'Execute the following query to check the maximum price.',
-    sql: 'select max(price) as max_price from exercise03_car_sales_data',
-    previewColumns: ['max_price'],
-    previewRows: [{ max_price: 26500 }],
-  },
-  {
-    id: 2,
-    instruction: 'Execute the following query to display the distinct models.',
-    sql: 'select distinct(model) from exercise03_car_sales_data;',
-    previewColumns: ['model'],
-    previewRows: [
-      { model: 'Discovery' },
-      { model: 'Freelander' },
-      { model: 'Range Rover' },
-      { model: 'Defender' },
-      { model: 'Range Rover Sport' },
-      { model: 'Velar' },
-    ],
-  },
-  {
-    id: 3,
-    instruction: 'Filter Diesel listings ordered by highest price first.',
-    sql: "SELECT model, year, price, mileage FROM exercise03_car_sales_data WHERE engType = 'Diesel' ORDER BY price DESC;",
-    previewColumns: ['model', 'year', 'price', 'mileage'],
-    previewRows: [
-      { model: 'Velar', year: 2018, price: 26500, mileage: 64 },
-      { model: 'Range Rover Sport', year: 2014, price: 18900, mileage: 98 },
-      { model: 'Range Rover', year: 2006, price: 7800, mileage: 215 },
-    ],
-  },
-  {
-    id: 4,
-    instruction: 'Group records by engine type to compare count and average price.',
-    sql: 'SELECT engType, COUNT(*), AVG(price) FROM exercise03_car_sales_data GROUP BY engType;',
-    previewColumns: ['engType', 'count', 'avg_price'],
-    previewRows: [
-      { engType: 'Diesel', count: 8, avg_price: 9694 },
-      { engType: 'Petrol', count: 3, avg_price: 6533 },
-      { engType: 'Gas', count: 1, avg_price: 6900 },
-    ],
-  },
-];
+};
 
 type RailDrawer = 'guide' | 'assistant' | 'inbox' | 'whatsnew' | 'support' | null;
 
-const DEFAULT_QUERY = 'SELECT * FROM exercise03_car_sales_data;';
-
 export function LabWorkspacePage() {
-  const { courseId } = useParams();
+  const { courseId, lessonId } = useParams();
   const { records, loading, error, reload } = useCourseCatalog();
+  const {
+    content: lessonContent,
+    loading: labLoading,
+    error: labError,
+  } = useLessonContent(courseId, lessonId);
   const record = (courseId ? records.find((item) => item.id === courseId) : undefined) ?? records[0];
 
-  if (loading) {
+  if (loading || labLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-zinc-400">
         Loading lab workspace from the backend…
       </div>
     );
   }
-  if (error || !record) {
+  if (error || labError || !record || !lessonContent?.labWorkspace) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-6 text-center text-sm text-rose-300">
-        <p>{error ?? 'The requested course lab could not be found.'}</p>
+        <p>{error ?? labError ?? 'The requested course lab could not be found.'}</p>
         <button
           type="button"
           onClick={() => void reload()}
@@ -386,10 +330,16 @@ export function LabWorkspacePage() {
       </div>
     );
   }
-  return <LabWorkspaceContent record={record} />;
+  return <LabWorkspaceContent record={record} labData={lessonContent.labWorkspace} />;
 }
 
-function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
+function LabWorkspaceContent({
+  record,
+  labData,
+}: {
+  record: DetailedCourseRecord;
+  labData: LabWorkspaceData;
+}) {
   const { moduleIdx: moduleIdxParam, lessonId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -404,6 +354,13 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
   }, [moduleGroups, parsedModuleIdx, lessonId]);
 
   const backToLessonPath = `/dashboard/${record.id}/module/${parsedModuleIdx}/lesson/${lessonId ?? 'l10'}`;
+  const {
+    tableName,
+    defaultQuery,
+    validColumns,
+    rows: datasetRows,
+    exercises,
+  } = labData;
 
   // Split layout controls: resize horizontally & shift/swap positions
   const containerRef = useRef<HTMLDivElement>(null);
@@ -419,8 +376,10 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
   // Query state & dynamic execution
-  const [queryText, setQueryText] = useState(DEFAULT_QUERY);
-  const [queryResult, setQueryResult] = useState<QueryResult>(() => runCarSalesQuery(DEFAULT_QUERY));
+  const [queryText, setQueryText] = useState(defaultQuery);
+  const [queryResult, setQueryResult] = useState<QueryResult>(() =>
+    runCarSalesQuery(defaultQuery, datasetRows, tableName, validColumns)
+  );
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -474,9 +433,9 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
 
   const executeQuery = useCallback((sqlToRun?: string) => {
     const sql = sqlToRun ?? queryText;
-    const res = runCarSalesQuery(sql);
+    const res = runCarSalesQuery(sql, datasetRows, tableName, validColumns);
     setQueryResult(res);
-  }, [queryText]);
+  }, [queryText, datasetRows, tableName, validColumns]);
 
   const handleCopySql = async (item: LabExerciseItem) => {
     try {
@@ -490,14 +449,14 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
   };
 
   const handleDownloadGuide = () => {
-    const content = LAB_EXERCISES.map(
+    const content = exercises.map(
       (ex) => `-- Exercise ${ex.id}: ${ex.instruction}\n${ex.sql};\n`
     ).join('\n');
     const blob = new Blob([content], { type: 'text/sql;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'exercise03_car_sales_lab.sql';
+    link.download = `${tableName}_lab.sql`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -507,8 +466,8 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
     setPanelsSwapped(false);
     setGuideVisible(true);
     setGuideFontPct(100);
-    setQueryText(DEFAULT_QUERY);
-    setQueryResult(runCarSalesQuery(DEFAULT_QUERY));
+    setQueryText(defaultQuery);
+    setQueryResult(runCarSalesQuery(defaultQuery, datasetRows, tableName, validColumns));
     setActiveRail('guide');
     showToast(t('labResetToast'));
   };
@@ -517,7 +476,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
     record.course.category === 'Data & AI'
       ? 'Carsalesdata'
       : `${record.partnerName.replace(/\s+/g, '')}Lab`;
-  const userInitial = (user?.name ?? 'Alex Morgan').charAt(0).toUpperCase();
+  const userInitial = (user?.name ?? 'L').charAt(0).toUpperCase();
 
   if (record.id === 'business-plan-development-v1') {
     return (
@@ -551,7 +510,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           <BusinessPlanLabWorkspace
             standalone
-            userId={user?.email || user?.name || 'demo-learner'}
+            userId={user?.email || user?.name || 'learner'}
             userName={user?.name || 'Learner'}
             courseId={record.id}
             courseTitle={record.course.title}
@@ -664,7 +623,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
         </h2>
 
         <div className="mt-6 space-y-8">
-          {LAB_EXERCISES.map((item) => (
+          {exercises.map((item) => (
             <article key={item.id} className="space-y-3">
               <p className="text-[0.92em] leading-relaxed text-zinc-200">
                 <span className="mr-1.5 font-semibold text-white">{item.id}.</span>
@@ -820,7 +779,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {VALID_COLUMNS.map((col) => (
+            {validColumns.map((col) => (
               <span
                 key={col}
                 className={`rounded border px-2 py-0.5 font-mono text-[10.5px] ${
@@ -1087,7 +1046,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
             {darkConsole ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
           </button>
           <div
-            title={user?.name ?? 'Alex Morgan'}
+            title={user?.name ?? 'Learner'}
             className={`mt-0 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold md:mt-1 ${
               darkConsole
                 ? 'bg-amber-400 text-[#09090B]'
@@ -1171,7 +1130,7 @@ function LabWorkspaceContent({ record }: { record: DetailedCourseRecord }) {
                 <p className="font-mono text-[11px]">Ctrl/Cmd + Enter · Submit query</p>
                 <p className="font-mono text-[11px]">Double-click divider · Reset width (46%)</p>
                 <p className="font-mono text-[11px]">
-                  Loaded rows: {CAR_SALES_ROWS.length} · Session time: {formatTimeSec(0)}
+                  Loaded rows: {datasetRows.length} · Session time: {formatTimeSec(0)}
                 </p>
               </div>
             )}

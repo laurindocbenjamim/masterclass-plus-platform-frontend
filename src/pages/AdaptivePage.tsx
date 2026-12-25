@@ -25,7 +25,6 @@ export function AdaptivePage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const { records, loading } = useCourseCatalog();
-  const { user, authReady, loginDemoUser } = useAuth();
   const [questions, setQuestions] = useState<DiagnosticQuestionApi[]>([]);
   const [syllabus, setSyllabus] = useState<SyllabusItemApi[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -52,10 +51,6 @@ export function AdaptivePage() {
     description: 'Take a short diagnostic and get a personalized syllabus timeline with skip and boost badges.',
     path: courseId ? `/adaptive/${courseId}` : '/adaptive',
   });
-
-  useEffect(() => {
-    if (authReady && !user) loginDemoUser();
-  }, [authReady, user, loginDemoUser]);
 
   useEffect(() => {
     if (!record) return;

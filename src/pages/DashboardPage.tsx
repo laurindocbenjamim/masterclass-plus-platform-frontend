@@ -114,12 +114,10 @@ function DashboardPageContent({
   const navigate = useNavigate();
   const {
     user,
-    enrolledCourseIds,
-    enrollCourse,
     hasPaidCourse,
     purchaseCourse,
-    loginDemoUser,
-    authReady,
+    completedLessons,
+    toggleLessonComplete,
   } = useAuth();
   const {
     t,
@@ -150,33 +148,7 @@ function DashboardPageContent({
   const [notes, setNotes] = useState<SavedNote[]>([]);
   const [replyInput, setReplyInput] = useState('');
   const [replyWarning, setReplyWarning] = useState('');
-  const [discussions, setDiscussions] = useState<DiscussionPost[]>([
-    {
-      id: 'd1',
-      author: 'Maya Lin',
-      role: 'Staff Engineer',
-      message:
-        'The checklist in Module 1 helped our platform team cut onboarding friction during our quarterly architecture review.',
-      timeAgo: '2d ago',
-    },
-    {
-      id: 'd2',
-      author: 'Daniel Costa',
-      role: 'Data Architect',
-      message:
-        'Curious how others balance batch latency vs. streaming complexity in the applied practice exercise.',
-      timeAgo: '5d ago',
-    },
-  ]);
-
-  useEffect(() => {
-    if (!authReady) return;
-    if (!user) {
-      loginDemoUser(record.id);
-    } else if (!enrolledCourseIds.includes(record.id)) {
-      enrollCourse(record.id);
-    }
-  }, [authReady, user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
+  const [discussions, setDiscussions] = useState<DiscussionPost[]>([]);
 
   // Brief clean loading transition mirroring reference screenshot 1
   useEffect(() => {
@@ -246,28 +218,17 @@ function DashboardPageContent({
 
   const isLessonLocked = (itemId: string) => !getLessonAccess(itemId).allowed;
 
-  // Initialize first few items as completed for existing pre-seeded courses, keeping fresh/strict courses unlocked at Lesson 1 only
+  // Load lesson completion from the backend learner state, not from hardcoded seeds.
   useEffect(() => {
-    if (
-      record.id !== 'masterclass-data-engineering' &&
-      record.id !== 'business-plan-development-v1' &&
-      !strictVideoLock
-    ) {
-      setCompletedItemIds((prev) => {
-        const next = { ...prev };
-        const firstGroups = allModuleGroups[0] ?? [];
-        firstGroups.forEach((group, gIdx) => {
-          group.items.forEach((item, iIdx) => {
-            if (next[item.id] === undefined) {
-              if (gIdx === 0 && iIdx !== 3) next[item.id] = true;
-              else if (gIdx === 1) next[item.id] = true;
-            }
-          });
-        });
-        return next;
-      });
+    const next: Record<string, boolean> = {};
+    for (const index of completedLessons[record.id] ?? []) {
+      const entry = flatCourseLessons[index];
+      if (entry) next[entry.item.id] = true;
     }
+    setCompletedItemIds(next);
+  }, [record.id, flatCourseLessons, completedLessons]);
 
+  useEffect(() => {
     setExpandedGroups((prev) => {
       const next = { ...prev };
       moduleGroups.forEach((g) => {
@@ -275,7 +236,7 @@ function DashboardPageContent({
       });
       return next;
     });
-  }, [record.id, allModuleGroups, moduleGroups]);
+  }, [moduleGroups]);
 
   const helpfulCourses = useMemo(
     () => allRecords.filter((rec) => rec.id !== record.id).slice(0, 2),
@@ -283,10 +244,10 @@ function DashboardPageContent({
   );
 
   const activeUser = user ?? {
-    name: 'Alex Morgan',
-    email: 'alex.morgan@classharmony-demo.com',
-    initials: 'AM',
-    role: 'Engineering Manager',
+    name: '',
+    email: '',
+    initials: '',
+    role: '',
   };
 
   usePageSeo({
@@ -302,10 +263,13 @@ function DashboardPageContent({
   };
 
   const toggleItemComplete = (itemId: string) => {
+    const index = flatCourseLessons.findIndex((entry) => entry.item.id === itemId);
+    if (index < 0) return;
     setCompletedItemIds((prev) => ({
       ...prev,
       [itemId]: !prev[itemId],
     }));
+    void toggleLessonComplete(record.id, index);
   };
 
   const handleCourseSearch = (event: FormEvent) => {

@@ -28,7 +28,7 @@ function defaultTimezone(): string {
 
 export function PodsPage() {
   const { courses, loading } = useCourseCatalog();
-  const { user, authReady, loginDemoUser } = useAuth();
+  const { user } = useAuth();
   const [courseId, setCourseId] = useState('');
   const [timezone, setTimezone] = useState(defaultTimezone());
   const [weeklyHours, setWeeklyHours] = useState(6);
@@ -50,10 +50,6 @@ export function PodsPage() {
     description: 'Join a study pod matched by timezone, weekly study hours, and learning goal.',
     path: '/pods',
   });
-
-  useEffect(() => {
-    if (authReady && !user) loginDemoUser();
-  }, [authReady, user, loginDemoUser]);
 
   useEffect(() => {
     if (!courseId && courses.length > 0) setCourseId(courses[0].id);

@@ -272,7 +272,7 @@ async function startServer() {
       if (typeof req.headers['x-csrf-token'] === 'string') {
         proxyHeaders['x-csrf-token'] = req.headers['x-csrf-token'];
       }
-      const init: RequestInit = { method: req.method, headers: proxyHeaders };
+      const init: RequestInit = { method: req.method, headers: proxyHeaders, redirect: 'manual' };
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         proxyHeaders['content-type'] = 'application/json';
         init.body = JSON.stringify(req.body ?? {});
@@ -284,6 +284,8 @@ async function startServer() {
         'content-type',
         upstream.headers.get('content-type') ?? 'application/json'
       );
+      const location = upstream.headers.get('location');
+      if (location) res.setHeader('location', location);
       const setCookies =
         typeof upstream.headers.getSetCookie === 'function'
           ? upstream.headers.getSetCookie()

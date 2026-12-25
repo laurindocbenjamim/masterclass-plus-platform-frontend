@@ -141,8 +141,7 @@ function IsometricHorizonIllustration() {
 
 export function MyLearningPage() {
   const navigate = useNavigate();
-  const { user, authReady, enrolledCourseIds, completedLessons, loginDemoUser, enrollCourse } =
-    useAuth();
+  const { user, enrolledCourseIds, completedLessons, enrollCourse } = useAuth();
   const { t, shortCode, openLanguageModal } = useLanguage();
   const {
     records: catalogRecords,
@@ -171,12 +170,6 @@ export function MyLearningPage() {
   const [pageSize, setPageSize] = useState(4);
   const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    if (authReady && !user) {
-      loginDemoUser();
-    }
-  }, [authReady, user, loginDemoUser]);
-
   usePageSeo({
     title: 'My Learning — ClassHarmony (CH+)',
     description:
@@ -185,12 +178,7 @@ export function MyLearningPage() {
     noIndex: true,
   });
 
-  const activeUser = user ?? {
-    name: 'Alex Morgan',
-    initials: 'AM',
-    email: 'alex.morgan@classharmony-demo.com',
-  };
-
+  const activeUser = user ?? { name: '', initials: '', email: '' };
   // Combine user's enrolled courses with catalog records loaded from the backend.
   const recordById = useMemo(
     () => new Map(catalogRecords.map((record) => [record.id, record])),

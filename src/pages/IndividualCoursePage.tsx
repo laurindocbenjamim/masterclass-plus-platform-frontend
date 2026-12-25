@@ -57,12 +57,10 @@ export function IndividualCoursePage() {
   const navigate = useNavigate();
   const {
     user,
-    authReady,
     enrolledCourseIds,
     enrollCourse,
     hasPaidCourse,
     purchaseCourse,
-    loginDemoUser,
   } = useAuth();
   const {
     t,
@@ -83,10 +81,6 @@ export function IndividualCoursePage() {
   const [showExploreMenu, setShowExploreMenu] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (authReady && !user) loginDemoUser();
-  }, [authReady, user, loginDemoUser]);
 
   useEffect(() => {
     let active = true;
@@ -164,12 +158,6 @@ export function IndividualCoursePage() {
     type: 'article',
   });
 
-  const activeUser = user ?? {
-    name: 'Alex Morgan',
-    initials: 'AM',
-    email: 'alex.morgan@classharmony-demo.com',
-  };
-
   const triggerToast = (msg: string) => {
     setToastMsg(msg);
     window.setTimeout(() => setToastMsg(null), 2600);
@@ -181,9 +169,22 @@ export function IndividualCoursePage() {
     navigate(safe ? `/courses?q=${encodeURIComponent(safe)}` : '/courses');
   };
 
+  const requireLogin = (nextPath: string): boolean => {
+    if (user) return true;
+    navigate(`/login?next=${encodeURIComponent(nextPath)}`);
+    return false;
+  };
+
+  const handlePurchase = (courseId: string) => {
+    if (!requireLogin(courseId ? `/courses/${courseId}` : '/courses')) return;
+    void purchaseCourse(courseId);
+    triggerToast(t('courseUnlockedToast'));
+  };
+
   const handleGoToCourse = () => {
     if (!record) return;
-    enrollCourse(record.id);
+    if (!requireLogin(`/courses/${record.id}/module/${moduleId ?? ''}`)) return;
+    void enrollCourse(record.id);
     if (topic?.courseModules && topic.courseModules.length > 0) {
       navigate(`/dashboard/${topic.id}`);
       return;
@@ -341,11 +342,20 @@ export function IndividualCoursePage() {
           >
             <Bell className="h-4.5 w-4.5" />
           </button>
-          <ProfileMenu
-            initials={activeUser.initials}
-            userName={activeUser.name}
-            onNotify={triggerToast}
-          />
+          {user ? (
+            <ProfileMenu
+              initials={user.initials}
+              userName={user.name}
+              onNotify={triggerToast}
+            />
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/20"
+            >
+              Sign in
+            </Link>
+          )}
         </div>
       </header>
 
@@ -689,11 +699,7 @@ export function IndividualCoursePage() {
                             </span>
                             <button
                               type="button"
-                              onClick={() => {
-                                purchaseCourse(topic.id);
-                                purchaseCourse(record.id);
-                                triggerToast(t('courseUnlockedToast'));
-                              }}
+                              onClick={() => handlePurchase(record.id)}
                               className="rounded-md bg-amber-400 px-2.5 py-1 text-[11px] font-semibold text-[#09090B] hover:bg-amber-300"
                             >
                               {t('upgradeToUnlockBtn')}
@@ -801,11 +807,7 @@ export function IndividualCoursePage() {
                             {needsPayment ? (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  purchaseCourse(topic.id);
-                                  purchaseCourse(record.id);
-                                  triggerToast(t('courseUnlockedToast'));
-                                }}
+                                onClick={() => handlePurchase(record.id)}
                                 className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2 text-xs font-semibold text-[#09090B] hover:bg-amber-300"
                               >
                                 <Lock className="h-3.5 w-3.5" />

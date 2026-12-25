@@ -1,9 +1,9 @@
 /**
  * Shared frontend course domain types.
  *
- * All course records, series, module lesson groups, faculty, and testimonials
- * are loaded dynamically from the backend API. Only the type contracts and the
- * fixed category taxonomy live in the frontend.
+ * All course records, series, module lesson groups, faculty, testimonials,
+ * category taxonomy, facets, and access rules are loaded dynamically from the
+ * backend API. Only shared type contracts live in the frontend.
  */
 
 export type CourseCategory =
@@ -13,24 +13,6 @@ export type CourseCategory =
   | 'Design'
   | 'Leadership'
   | 'Data & AI';
-
-export const COURSE_CATEGORIES: CourseCategory[] = [
-  'All',
-  'Business',
-  'Tech',
-  'Design',
-  'Leadership',
-  'Data & AI',
-];
-
-export const SEARCH_QUICK_TAGS: CourseCategory[] = [
-  'All',
-  'Data & AI',
-  'Business',
-  'Tech',
-  'Design',
-  'Leadership',
-];
 
 export type VisualMotif =
   | 'orbit'
@@ -214,6 +196,14 @@ export interface DetailedCourseRecord {
   reviews: CourseReviewRecord[];
   advisor: CourseAdvisorKnowledge;
   strictSequentialVideos?: boolean;
+  /** Per-course access rules seeded from the backend catalog record. */
+  accessRules?: {
+    isFree?: boolean;
+    enableTrialPaywall?: boolean;
+    freeTrialModuleCount?: number;
+    requireSequentialCompletion?: boolean;
+    enforceFullVideoWatch?: boolean;
+  };
 }
 
 export interface SiteContentPayload {

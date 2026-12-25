@@ -47,6 +47,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCourseCatalog } from '../context/CourseCatalogContext';
 import { useSiteContent } from '../context/SiteContentContext';
 import { useCourseContent } from '../hooks/useCourseContent';
+import { useLessonContent } from '../hooks/useLessonContent';
 import type { DetailedCourseRecord, TeamMember } from '../types/course';
 import {
   checkLessonAccess,
@@ -56,14 +57,6 @@ import {
 import { ProfileMenu } from '../components/ProfileMenu';
 import {
   buildAllModuleGroups,
-  buildInitialProgress,
-  buildInteractiveTextLessonData,
-  buildLabData,
-  buildLessonFiles,
-  buildPeerReviewData,
-  buildQuizQuestions,
-  buildReadingContent,
-  buildTranscriptCues,
   formatTimeSec,
   LessonItemKind,
   ModuleLessonItem,
@@ -300,11 +293,10 @@ function LessonPlayerContent({
   const {
     user,
     enrolledCourseIds,
-    enrollCourse,
     hasPaidCourse,
     purchaseCourse,
-    loginDemoUser,
-    authReady,
+    completedLessons,
+    toggleLessonComplete,
   } = useAuth();
   const { t, locale, shortCode, openLanguageModal } = useLanguage();
   const { content: courseContent } = useCourseContent(record.id);
@@ -338,37 +330,61 @@ function LessonPlayerContent({
   const nextEntry = flatItems[currentFlatIndex + 1] ?? flatItems[0];
   const prerequisiteEntry = currentFlatIndex > 0 ? flatItems[currentFlatIndex - 1] : null;
 
-  // Ensure auth demo user & enrollment (after any existing session restore settles)
-  useEffect(() => {
-    if (!authReady) return;
-    if (!user) {
-      loginDemoUser(record.id);
-    } else if (!enrolledCourseIds.includes(record.id)) {
-      enrollCourse(record.id);
-    }
-  }, [authReady, user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
+  // Backend-resolved lesson content (transcript, reading, files, quiz, lab).
+  const { content: lessonContent } = useLessonContent(record.id, currentLesson.id);
 
-  // Persistent-within-session progress & grades
-  const initialSeed = useMemo(() => buildInitialProgress(record), [record]);
-  const [completedIds, setCompletedIds] = useState<Record<string, boolean>>(
-    initialSeed.completed
-  );
-  const [gradesMap, setGradesMap] = useState<Record<string, number | 'pending'>>(
-    initialSeed.grades
-  );
+  // Progress is loaded from the backend learner state and written back on changes.
+  const [completedIds, setCompletedIds] = useState<Record<string, boolean>>({});
+  const [gradesMap, setGradesMap] = useState<Record<string, number | 'pending'>>({});
   const [dailyCompletedCount, setDailyCompletedCount] = useState(0);
+  const syncedProgressRef = useRef<Set<string>>(new Set());
+  const progressInitializedRef = useRef<string | null>(null);
+  const hydratingProgressRef = useRef(true);
   const isQuizLockedByPrereq =
     (currentLesson.kind === 'practice' || currentLesson.kind === 'graded') &&
     Boolean(prerequisiteEntry) &&
     !completedIds[prerequisiteEntry!.item.id];
 
-  // Sync seed when switching courses
   useEffect(() => {
-    const seed = buildInitialProgress(record);
-    setCompletedIds(seed.completed);
-    setGradesMap(seed.grades);
+    hydratingProgressRef.current = true;
+    const next: Record<string, boolean> = {};
+    for (const index of completedLessons[record.id] ?? []) {
+      const entry = flatItems[index];
+      if (entry) next[entry.item.id] = true;
+    }
+    syncedProgressRef.current = new Set(Object.keys(next));
+    progressInitializedRef.current = record.id;
+    setCompletedIds(next);
+    setGradesMap({});
     setDailyCompletedCount(0);
-  }, [record]);
+  }, [record.id, flatItems]);
+
+  useEffect(() => {
+    if (progressInitializedRef.current !== record.id) return;
+    if (hydratingProgressRef.current) {
+      hydratingProgressRef.current = false;
+      return;
+    }
+    const currentTrue = new Set(
+      Object.keys(completedIds).filter((lessonId) => completedIds[lessonId])
+    );
+    for (const lessonId of currentTrue) {
+      if (syncedProgressRef.current.has(lessonId)) continue;
+      const index = flatItems.findIndex((entry) => entry.item.id === lessonId);
+      if (index >= 0) {
+        syncedProgressRef.current.add(lessonId);
+        void toggleLessonComplete(record.id, index);
+      }
+    }
+    for (const lessonId of Array.from(syncedProgressRef.current)) {
+      if (currentTrue.has(lessonId)) continue;
+      const index = flatItems.findIndex((entry) => entry.item.id === lessonId);
+      if (index >= 0) {
+        syncedProgressRef.current.delete(lessonId);
+        void toggleLessonComplete(record.id, index);
+      }
+    }
+  }, [completedIds, flatItems, record.id, toggleLessonComplete]);
 
   // Sidebar & layout state
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -629,23 +645,13 @@ function LessonPlayerContent({
   });
 
   const activeUser = user ?? {
-    name: 'Alex Morgan',
-    email: 'alex.morgan@classharmony-demo.com',
-    initials: 'AM',
-    role: 'Engineering Manager',
+    name: '',
+    email: '',
+    initials: '',
+    role: '',
   };
 
-  const transcriptCues = useMemo(
-    () =>
-      buildTranscriptCues(
-        currentLesson.title,
-        activeModuleTitle,
-        record.course.instructor,
-        record.partnerName,
-        record.course.category
-      ),
-    [currentLesson.title, activeModuleTitle, record]
-  );
+  const transcriptCues = lessonContent?.transcriptCues ?? [];
 
   const filteredCues = useMemo(() => {
     const q = transcriptQuery.trim().toLowerCase();
@@ -663,23 +669,24 @@ function LessonPlayerContent({
     for (const cue of transcriptCues) {
       if (currentTime >= cue.timeSec) found = cue;
     }
-    return found;
+    return (
+      found ?? {
+        id: '',
+        timeSec: 0,
+        timeLabel: '0:00',
+        speaker: '',
+        text: '',
+      }
+    );
   }, [transcriptCues, currentTime]);
 
-  const lessonFiles = useMemo(
-    () => buildLessonFiles(activeModuleTitle, record.course.category),
-    [activeModuleTitle, record.course.category]
-  );
+  const lessonFiles = lessonContent?.files ?? [];
 
-  const readingContent = useMemo(
-    () =>
-      buildReadingContent(
-        activeModuleTitle,
-        record.course.category,
-        record.tools
-      ),
-    [activeModuleTitle, record.course.category, record.tools]
-  );
+  const readingContent = lessonContent?.reading ?? {
+    intro: '',
+    bullets: [],
+    paragraphs: [],
+  };
 
   const readingNarrationSegments = useMemo(() => {
     const countWords = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
@@ -709,31 +716,13 @@ function LessonPlayerContent({
     voice: 'Kore',
   });
 
-  const interactiveTextData = useMemo(
-    () => buildInteractiveTextLessonData(activeModuleTitle, record.course.category),
-    [activeModuleTitle, record.course.category]
-  );
+  const interactiveTextData = lessonContent?.interactiveText ?? null;
 
   const customQuizEntry = courseContent?.quizzes?.[currentLesson.id];
 
-  const quizQuestions = useMemo(
-    () =>
-      customQuizEntry
-        ? customQuizEntry.questions
-        : buildQuizQuestions(
-            currentLesson.title,
-            activeModuleTitle,
-            record.course.category,
-            currentLesson.kind === 'graded' ? 'graded' : 'practice'
-          ),
-    [
-      customQuizEntry,
-      currentLesson.title,
-      currentLesson.kind,
-      activeModuleTitle,
-      record.course.category,
-    ]
-  );
+  const quizQuestions = customQuizEntry
+    ? customQuizEntry.questions
+    : lessonContent?.quizQuestions ?? [];
 
   const quizMeta = useMemo(
     () =>
@@ -792,21 +781,8 @@ function LessonPlayerContent({
     }
   };
 
-  const peerPrompts = useMemo(
-    () => buildPeerReviewData(activeModuleTitle, record.course.category),
-    [activeModuleTitle, record.course.category]
-  );
-
-  const labDetails = useMemo(
-    () =>
-      buildLabData(
-        currentLesson.title,
-        activeModuleTitle,
-        record.course.category,
-        record.partnerName
-      ),
-    [currentLesson.title, activeModuleTitle, record.course.category, record.partnerName]
-  );
+  const peerPrompts = lessonContent?.peerPrompts ?? [];
+  const labDetails = lessonContent?.lab ?? null;
 
   const facultyExperts = useMemo(() => {
     const lead = teamMembers.find((m) => m.name === record.course.instructor);
@@ -1967,7 +1943,7 @@ function LessonPlayerContent({
               {/* ============================================= */}
               {/* 2. SUMMARY / READING VIEW (Screenshot 3)      */}
               {/* ============================================= */}
-              {!currentLesson.contentPending && currentLesson.kind === 'text' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'text' && interactiveTextData && (
                 <InteractiveTextLesson
                   lessonTitle={currentLesson.title}
                   moduleTitle={activeModuleTitle}
@@ -1995,11 +1971,13 @@ function LessonPlayerContent({
               {!currentLesson.contentPending &&
                 currentLesson.kind === 'reading' &&
                 record.id === 'business-plan-development-v1' &&
-                currentLesson.id === 'bpd-v1-l2' && (
+                currentLesson.id === 'bpd-v1-l2' &&
+                lessonContent?.structuredPlan && (
                   <StructuringPlanLesson
                     courseTitle={record.course.title}
                     lessonTitle={currentLesson.title}
                     instructorName={record.course.instructor}
+                    content={lessonContent.structuredPlan}
                     isCompleted={isCompleted}
                     onComplete={() => {
                       if (!completedIds[currentLesson.id]) {
@@ -2841,11 +2819,11 @@ function LessonPlayerContent({
               {/* ============================================= */}
               {/* 5. HANDS-ON LAB VIEW (Screenshot 2)           */}
               {/* ============================================= */}
-              {!currentLesson.contentPending && currentLesson.kind === 'lab' && (
+              {!currentLesson.contentPending && currentLesson.kind === 'lab' && labDetails && (
                 record.id === 'business-plan-development-v1' ? (
                   <div className="mx-auto max-w-[1040px]">
                     <BusinessPlanLabWorkspace
-                      userId={user?.email || user?.name || 'demo-learner'}
+                      userId={user?.email || user?.name || 'learner'}
                       userName={user?.name || 'Learner'}
                       courseId={record.id}
                       courseTitle={record.course.title}

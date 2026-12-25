@@ -35,6 +35,33 @@ describe('Frontend form validation, sanitization, and dynamic data', () => {
     cy.url().should('include', '/dashboard');
   });
 
+  it('logs in with the registered email and password against the backend', () => {
+    cy.visit('/login');
+    cy.get('[data-testid="auth-email-input"]').type('ada@example.com');
+    cy.get('#auth-password').type('password123');
+    cy.get('[data-testid="auth-submit-button"]').click();
+    cy.url().should('include', '/dashboard');
+    cy.request('/api/v1/auth/me')
+      .its('body.user.email')
+      .should('eq', 'ada@example.com');
+  });
+
+  it('shows the real Google sign-in button and redirects through Kemetiz SSO', () => {
+    cy.visit('/login');
+    cy.get('[data-testid="auth-google-button"]')
+      .should('be.visible')
+      .and('contain', 'Continue with Google');
+    cy.request({
+      url: '/api/v1/auth/sso/login?next=/my-learning',
+      followRedirect: false,
+    }).then((res) => {
+      expect(res.status).to.eq(307);
+      expect(res.headers.location).to.include('https://dashman.kemetiz.com/login');
+      expect(res.headers.location).to.include('redirect_to=');
+      expect(res.headers.location).to.include('api%2Fv1%2Fauth%2Fsso%2Fcallback');
+    });
+  });
+
   it('validates and sanitizes the contact form', () => {
     cy.visit('/');
     cy.get('[data-testid="open-contact-button"]').click();
