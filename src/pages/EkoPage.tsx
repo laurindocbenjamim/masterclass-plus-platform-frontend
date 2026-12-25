@@ -6,16 +6,20 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Database,
+  FileSearch,
+  FlaskConical,
   Link2,
   Play,
   ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
-import bioHeroWallImg from '../assets/images/eko_bio_hero_wall_1798161311565.jpg';
-import bioPdfAnalysisImg from '../assets/images/eko_bio_pdf_analysis_1798161311863.jpg';
+import bioHeroWallImg from '../assets/images/eko_bio_hero_wall_clean_1798162049558.jpg';
+import bioBloodReportImg from '../assets/images/eko_bio_blood_report_1798162050565.jpg';
 import bioCellsProteinsImg from '../assets/images/eko_bio_cells_proteins_1798161312067.jpg';
 import bioBrainScanImg from '../assets/images/eko_bio_brain_scan_1798161313033.jpg';
+import bioSemCellsImg from '../assets/images/eko_bio_sem_cells_1798162050098.jpg';
 import bioFlatlayPipelineImg from '../assets/images/eko_bio_flatlay_pipeline_1798161313340.jpg';
 import bioFlatlayMolecularImg from '../assets/images/eko_bio_flatlay_molecular_1798161313331.jpg';
 import {
@@ -24,6 +28,8 @@ import {
   TrustedBrandLogos,
 } from '../components/EkoBrandMark';
 import { EkoHeroScanner, HERO_SCAN_ITEMS } from '../components/EkoHeroScanner';
+import { EkoSemSimulation } from '../components/EkoSemSimulation';
+import { EkoScrollReveal } from '../components/EkoScrollReveal';
 import {
   detectInjectionAttempt,
   sanitizeSafeUrl,
@@ -37,10 +43,10 @@ import { usePageSeo } from '../utils/seo';
 const WORKFLOW_PROMPTS = [
   {
     id: 0,
-    prompt: 'Extract all 42 blood biomarkers from this 4-page clinical PDF.',
-    title: 'PDF medical analysis, structured',
+    prompt: 'Extract CBC and metabolic rows from this scanned blood analysis PDF.',
+    title: 'Blood analysis PDFs, structured',
     description:
-      'Ingest scanned lab reports and pathology PDFs into clean, range-checked clinical records.',
+      'Ingest tabular bloodwork reports and clinical dossiers into clean, range-checked records.',
   },
   {
     id: 1,
@@ -391,6 +397,22 @@ export function EkoPage() {
 
             <button
               type="button"
+              onClick={() => scrollToId('eko-services')}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
+            >
+              Services
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToId('eko-sem')}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
+            >
+              SEM Lab
+            </button>
+
+            <button
+              type="button"
               onClick={() => scrollToId('eko-hero-input')}
               className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
             >
@@ -479,7 +501,7 @@ export function EkoPage() {
           {/* Bottom Split Hero Content: Editorial Headline Left + Try It Free Input Right */}
           <div className="relative z-20 mx-auto max-w-[1380px] px-5 pb-12 pt-6 sm:px-8 lg:-mt-24 lg:px-12">
             <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-6 space-y-4">
                 <h1 className="font-eko-serif text-[clamp(2.8rem,5.2vw,4.5rem)] font-normal leading-[1.03] tracking-[-0.025em] text-[#0B0B0D] [text-wrap:balance]">
                   Your biological
                   <br />
@@ -487,6 +509,20 @@ export function EkoPage() {
                   <br />
                   put to work.
                 </h1>
+                <p className="max-w-lg text-[15px] leading-relaxed text-[#3D3D47]">
+                  From raw clinical blood analysis PDFs and scanning electron microscopy cell
+                  cultures to protein structures, food matrices, and brain signal processing — eko+
+                  unifies extraction, ingestion, and chemometric analysis in one reliable workflow.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-1 text-[12.5px] font-medium text-[#52525E]">
+                  <span>Bloodwork PDFs</span>
+                  <span aria-hidden="true" className="text-[#B4B4C0]">·</span>
+                  <span>SEM Cell Cultures</span>
+                  <span aria-hidden="true" className="text-[#B4B4C0]">·</span>
+                  <span>Chemometrics</span>
+                  <span aria-hidden="true" className="text-[#B4B4C0]">·</span>
+                  <span>MRI &amp; EEG Signals</span>
+                </div>
               </div>
 
               <div id="eko-hero-input" className="lg:col-span-5 lg:col-start-8">
@@ -567,17 +603,19 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-workflows" className="bg-[#0A0A0D] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto max-w-[1320px]">
-          <h2 className="font-eko-serif text-[clamp(2.4rem,4.6vw,4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white [text-wrap:balance]">
-            Start with the data
-            <br />
-            on your bench.
-          </h2>
+          <EkoScrollReveal>
+            <h2 className="font-eko-serif text-[clamp(2.4rem,4.6vw,4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white [text-wrap:balance]">
+              Start with the data
+              <br />
+              on your bench.
+            </h2>
 
-          {/* Typewriter prompt line */}
-          <div className="mt-5 min-h-[28px] text-[15px] text-[#A4A4B0] sm:text-[16px]">
-            <span>{currentPromptText}</span>
-            <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] bg-[#635BFF] eko-caret" />
-          </div>
+            {/* Typewriter prompt line */}
+            <div className="mt-5 min-h-[28px] text-[15px] text-[#A4A4B0] sm:text-[16px]">
+              <span>{currentPromptText}</span>
+              <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] bg-[#635BFF] eko-caret" />
+            </div>
+          </EkoScrollReveal>
 
           {/* 3 Interactive Problem Showcase Cards with single gliding reticle */}
           <div className="relative mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -618,48 +656,66 @@ export function EkoPage() {
                     <CornerReticle colorClass="border-[#635BFF]" sizeClass="h-5 w-5" strokeClass="border-[2px]" />
                   </div>
                 )}
-                {/* Clean clinical PDF ingestion & biomarker extraction card */}
+                {/* Realistic tabular clinical blood analysis report ingestion card */}
                 <div className="flex h-full flex-col justify-between bg-[#F8F8FA] p-4 text-[#0B0B0D]">
-                  <div className="relative h-36 w-full overflow-hidden rounded-[6px] border border-black/[0.06] bg-[#EAEAEF]">
+                  <div className="relative h-24 w-full overflow-hidden rounded-[6px] border border-black/[0.06] bg-[#EAEAEF]">
                     <img
-                      src={bioPdfAnalysisImg}
-                      alt="Printed medical PDF biomarker lab reports and microscope slides"
+                      src={bioBloodReportImg}
+                      alt="Printed clinical blood analysis report beside blood smear microscope slides"
                       referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-[50%_18%]"
                     />
                   </div>
 
-                  {/* Extracted biomarkers table */}
+                  {/* Structured CBC & Biochemistry Blood Analysis Ledger */}
                   <div className="rounded-[6px] border border-black/[0.06] bg-white p-3">
-                    <div className="flex items-center justify-between text-[9.5px] text-[#6A6A76]">
-                      <span className="font-semibold text-[#0B0B0D]">Extracted panel</span>
-                      <span className="font-mono tabular-nums">42 fields</span>
+                    <div className="flex items-center justify-between border-b border-black/[0.06] pb-1.5 text-[9.5px]">
+                      <span className="font-semibold text-[#0B0B0D]">Blood Analysis Report</span>
+                      <span className="font-mono text-[#6A6A76] tabular-nums">CBC · Chem</span>
                     </div>
-                    <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-black/[0.05] pt-2 font-mono text-[10px] tabular-nums">
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[#7A7A86]">HbA1c</span>
-                        <span className="font-bold text-[#0B0B0D]">5.7 %</span>
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[#7A7A86]">LDL</span>
-                        <span className="font-bold text-[#0B0B0D]">118 mg</span>
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[#7A7A86]">CRP</span>
-                        <span className="font-bold text-[#0B0B0D]">0.8 mg</span>
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[#7A7A86]">Vit D</span>
-                        <span className="font-bold text-[#0B0B0D]">38 ng</span>
-                      </div>
-                    </div>
+                    <table className="mt-1.5 w-full text-left font-mono text-[9.5px] tabular-nums">
+                      <thead>
+                        <tr className="text-[8.5px] text-[#8A8A96]">
+                          <th className="pb-1 font-medium">Parameter</th>
+                          <th className="pb-1 font-medium">Result</th>
+                          <th className="pb-1 text-right font-medium">Ref</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-black/[0.04]">
+                        <tr>
+                          <td className="py-1 text-[#4A4A55]">WBC</td>
+                          <td className="py-1 font-bold text-[#0B0B0D]">6.4 ×10³/µL</td>
+                          <td className="py-1 text-right text-[#7A7A86]">4.0–11.0</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-[#4A4A55]">Hemoglobin</td>
+                          <td className="py-1 font-bold text-[#0B0B0D]">14.2 g/dL</td>
+                          <td className="py-1 text-right text-[#7A7A86]">13.5–17.5</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-[#4A4A55]">Platelets</td>
+                          <td className="py-1 font-bold text-[#0B0B0D]">248 ×10³/µL</td>
+                          <td className="py-1 text-right text-[#7A7A86]">150–400</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-[#4A4A55]">Glucose</td>
+                          <td className="py-1 font-bold text-[#0B0B0D]">92 mg/dL</td>
+                          <td className="py-1 text-right text-[#7A7A86]">70–99</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-[#4A4A55]">HbA1c</td>
+                          <td className="py-1 font-bold text-[#0B0B0D]">5.4 %</td>
+                          <td className="py-1 text-right text-[#7A7A86]">&lt; 5.7 %</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
 
                   {/* Bottom verification strip */}
-                  <div className="flex items-center justify-between border-t border-black/[0.06] pt-2.5 text-[10px]">
-                    <span className="text-[#6A6A76]">Parsed from lab_report_04.pdf</span>
+                  <div className="flex items-center justify-between border-t border-black/[0.06] pt-2 text-[9.5px]">
+                    <span className="font-mono text-[#6A6A76]">blood_panel_1018.pdf</span>
                     <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <Check className="h-3 w-3" /> Validated
+                      <Check className="h-3 w-3" /> Verified
                     </span>
                   </div>
                 </div>
@@ -855,11 +911,174 @@ export function EkoPage() {
       </section>
 
       {/* ============================================================ */}
-      {/* 4. DARK SPLIT: "Your raw data never spoke to itself."        */}
+      {/* 3B. SEM OBSERVATION & CELL CULTURE SCAN SIMULATION           */}
+      {/* ============================================================ */}
+      <section id="eko-sem" className="border-t border-white/[0.06] bg-[#07080B] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-28">
+        <div className="mx-auto max-w-[1320px]">
+          <EkoScrollReveal className="mb-10 max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A95FF]">
+              Interactive microscopy simulation
+            </p>
+            <h2 className="mt-3 font-eko-serif text-[clamp(2.25rem,4.2vw,3.6rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white [text-wrap:balance]">
+              Observe cell cultures, then scan every contour.
+            </h2>
+            <p className="mt-4 text-[15px] leading-relaxed text-[#A4A4B0]">
+              Step inside a simulated Scanning Electron Microscope (SEM) pass. Switch
+              magnification, watch the electron beam sweep across adherent mammalian cells, and
+              inspect extracted diameter, area, and viability records.
+            </p>
+          </EkoScrollReveal>
+
+          <EkoSemSimulation semImage={bioSemCellsImg} />
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* 3C. PROVIDED SERVICES — FIXED PANEL + CENTERED SERVICE CARDS */}
+      {/* ============================================================ */}
+      <section
+        id="eko-services"
+        className="relative border-t border-black/[0.06] bg-[#F5F4F0] text-[#0B0B0D]"
+      >
+        {/* Subtle fixed atmospheric grid backdrop visible while scrolling */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 z-0 h-screen w-full -mb-[100vh] bg-[radial-gradient(circle_at_15%_25%,rgba(91,82,240,0.08),transparent_42%),radial-gradient(circle_at_85%_75%,rgba(11,11,13,0.05),transparent_40%),linear-gradient(to_right,rgba(11,11,13,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(11,11,13,0.035)_1px,transparent_1px)] bg-[size:100%_100%,100%_100%,48px_48px,48px_48px]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+            {/* Fixed / Sticky Left Panel */}
+            <div className="lg:col-span-4 lg:sticky lg:top-28">
+              <EkoScrollReveal>
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5B52F0]">
+                  Provided services
+                </p>
+                <h2 className="mt-3 font-eko-serif text-[clamp(2.25rem,4vw,3.35rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#0B0B0D] [text-wrap:balance]">
+                  Built for rigorous scientific data.
+                </h2>
+                <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#4A4A55]">
+                  This panel stays anchored while you explore our three core pipelines — moving
+                  from raw laboratory artifacts to validated analytical insight.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => scrollToId('eko-contact')}
+                  className="mt-7 inline-flex items-center gap-1.5 rounded-[6px] bg-[#0B0B0D] px-4 py-2.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#23232A]"
+                >
+                  <span>Discuss a pipeline</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </EkoScrollReveal>
+            </div>
+
+            {/* Middle Column: 3 Core Service Cards */}
+            <div className="lg:col-span-5 space-y-8">
+              {[
+                {
+                  num: '01',
+                  icon: FileSearch,
+                  title: 'Biotech Data Extraction',
+                  summary:
+                    'Convert scanned clinical blood analysis PDFs, ELISA plates, pathology dossiers, HPLC sheets, and SEM micrographs into clean, audit-ready tables.',
+                  bullets: [
+                    'Tabular bloodwork OCR with unit & reference-range validation',
+                    'Automated metadata capture for microscopy & assay images',
+                    'Structured JSON / CSV exports linked to source pages',
+                  ],
+                },
+                {
+                  num: '02',
+                  icon: Database,
+                  title: 'Data Analysis and Processing',
+                  summary:
+                    'Clean, normalize, and analyze multi-modal datasets across cellular assays, nutrition composition records, and neural MRI/EEG time-series signals.',
+                  bullets: [
+                    'Artifact removal, bandpass filtering & peak detection',
+                    'Cohort statistics, outlier flagging & reproducibility logs',
+                    'Cross-modal record linking inside a unified DataFile',
+                  ],
+                },
+                {
+                  num: '03',
+                  icon: FlaskConical,
+                  title: 'Chemometric Data Processing and Analysis',
+                  summary:
+                    'Extract quantitative structure from complex spectral and chemical matrices using calibrated multivariate modeling across food, protein, and biotech samples.',
+                  bullets: [
+                    'PCA, PLS-DA & multivariate regression calibration',
+                    'Spectral preprocessing for FTIR, Raman & NIR curves',
+                    'Baseline correction, peak deconvolution & QC classification',
+                  ],
+                },
+              ].map((service, idx) => {
+                const Icon = service.icon;
+                return (
+                  <EkoScrollReveal key={service.num} delayMs={idx * 90}>
+                    <article className="relative overflow-hidden rounded-[12px] border border-black/[0.08] bg-white/95 p-7 shadow-[0_18px_48px_rgba(12,12,18,0.06)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1">
+                      <CornerReticle
+                        colorClass="border-[#5B52F0]/45"
+                        sizeClass="h-4 w-4"
+                        strokeClass="border-[1.75px]"
+                      />
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-[#5B52F0]">
+                          SERVICE {service.num}
+                        </span>
+                        <Icon className="h-5 w-5 text-[#5B52F0]" />
+                      </div>
+                      <h3 className="mt-4 font-eko-serif text-[26px] leading-[1.15] text-[#0B0B0D]">
+                        {service.title}
+                      </h3>
+                      <p className="mt-3 text-[14.5px] leading-relaxed text-[#4A4A55]">
+                        {service.summary}
+                      </p>
+                      <ul className="mt-5 space-y-2 border-t border-black/[0.06] pt-4 text-[13px] text-[#2C2C33]">
+                        {service.bullets.map((bullet) => (
+                          <li key={bullet} className="flex items-start gap-2.5">
+                            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5B52F0]" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  </EkoScrollReveal>
+                );
+              })}
+            </div>
+
+            {/* Sticky Right Summary Rail (frames the service cards right in the middle) */}
+            <aside className="hidden lg:col-span-3 lg:sticky lg:top-28 lg:block">
+              <div className="border-t border-black/[0.12] pt-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A7A86]">
+                  Pipeline stages
+                </p>
+                <ol className="mt-4 space-y-3 text-[13px] text-[#4A4A55]">
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">01</span>
+                    <span>Biotech data extraction</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">02</span>
+                    <span>Analysis &amp; processing</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">03</span>
+                    <span>Chemometric modeling</span>
+                  </li>
+                </ol>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* 4. DARK SPLIT: "Models reading your data never linked it."   */}
       {/* ============================================================ */}
       <section id="eko-file" className="bg-[#0A0A0D] px-5 py-20 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <EkoScrollReveal className="lg:col-span-5">
             <h2 className="font-eko-serif text-[clamp(2.35rem,4.2vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.02em] text-white [text-wrap:balance]">
               Models reading your
               <br />
@@ -884,7 +1103,7 @@ export function EkoPage() {
               <span>About the DataFile</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </div>
+          </EkoScrollReveal>
 
           <div className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#ECEBE8]">
@@ -1034,7 +1253,7 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-contact" className="bg-[#FAF9F7] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5 lg:pt-8">
+          <EkoScrollReveal className="lg:col-span-5 lg:pt-8">
             <h2 className="font-eko-serif text-[clamp(2.4rem,4vw,3.4rem)] font-normal leading-[1.08] tracking-[-0.02em] text-[#0B0B0D]">
               Rather talk it through?
             </h2>
@@ -1050,7 +1269,7 @@ export function EkoPage() {
               <span>Or book 30 minutes</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </div>
+          </EkoScrollReveal>
 
           <div className="lg:col-span-7">
             <div className="rounded-[12px] border border-black/[0.08] bg-white p-6 shadow-[0_14px_40px_rgba(12,12,18,0.05)] sm:p-8">
