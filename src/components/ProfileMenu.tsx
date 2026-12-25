@@ -99,6 +99,19 @@ export function ProfileMenu({ initials, userName, onNotify }: ProfileMenuProps) 
               role="menuitem"
               onClick={() => {
                 setIsOpen(false);
+                navigate('/profile');
+              }}
+              data-testid="profile-nav-profile"
+              className="block w-full px-5 py-2.5 text-left text-sm text-zinc-200 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              Profile &amp; MFA
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setIsOpen(false);
                 navigate('/tutor');
               }}
               data-testid="profile-nav-tutor"

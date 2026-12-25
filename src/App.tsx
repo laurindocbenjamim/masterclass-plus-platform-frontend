@@ -18,6 +18,7 @@ import { SitemapPage } from './pages/SitemapPage';
 import { TutorPage } from './pages/TutorPage';
 import { AdaptivePage } from './pages/AdaptivePage';
 import { PodsPage } from './pages/PodsPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 function ScrollToTopOnRouteChange() {
   const { pathname } = useLocation();
@@ -95,6 +96,7 @@ export default function App() {
               <Route path="/adaptive" element={<RequireAuth><AdaptivePage /></RequireAuth>} />
               <Route path="/adaptive/:courseId" element={<RequireAuth><AdaptivePage /></RequireAuth>} />
               <Route path="/pods" element={<RequireAuth><PodsPage /></RequireAuth>} />
+              <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             <LanguageModal />

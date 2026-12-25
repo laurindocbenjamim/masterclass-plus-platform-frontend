@@ -81,6 +81,7 @@ export interface ApiUserProfile {
   initials: string;
   role: string;
   provider: string;
+  mfa_enabled?: boolean;
   memberSince: string;
 }
 
@@ -126,6 +127,30 @@ export async function apiLogin(payload: {
 
 export async function apiMe(): Promise<AuthSessionPayload> {
   return request<AuthSessionPayload>('/api/v1/auth/me');
+}
+
+export async function apiUpdateProfile(payload: {
+  name?: string;
+  mfa_enabled?: boolean;
+}): Promise<AuthSessionPayload> {
+  return request<AuthSessionPayload>('/api/v1/auth/me', {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function apiVerifyMfaOtp(code: string): Promise<AuthSessionPayload> {
+  return request<AuthSessionPayload>('/api/v1/auth/mfa/verify-otp', {
+    method: 'POST',
+    body: { code },
+  });
+}
+
+export async function apiResendMfaOtp(): Promise<{ ok: boolean; masked_email: string }> {
+  return request<{ ok: boolean; masked_email: string }>('/api/v1/auth/mfa/resend-otp', {
+    method: 'POST',
+    body: {},
+  });
 }
 
 export async function apiLogout(): Promise<{ ok: boolean }> {

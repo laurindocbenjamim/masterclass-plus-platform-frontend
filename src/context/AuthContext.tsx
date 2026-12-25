@@ -29,6 +29,7 @@ export interface AuthUser {
   initials: string;
   role: string;
   provider: AuthProviderType;
+  mfaEnabled: boolean;
   memberSince: string;
 }
 
@@ -51,6 +52,7 @@ interface AuthContextValue {
   purchaseCourse: (courseId: string) => Promise<void>;
   toggleLessonComplete: (courseId: string, lessonIndex: number) => Promise<void>;
   refreshLearningState: () => Promise<void>;
+  applySessionUser: (profile: ApiUserProfile) => AuthUser;
   logout: () => void;
 }
 
@@ -70,6 +72,7 @@ function mapApiProfile(profile: ApiUserProfile): AuthUser {
     initials: profile.initials,
     role: profile.role,
     provider: normalizeProvider(profile.provider),
+    mfaEnabled: Boolean(profile.mfa_enabled),
     memberSince: profile.memberSince,
   };
 }
@@ -246,6 +249,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const applySessionUser = useCallback(
+    (profile: ApiUserProfile): AuthUser => {
+      const nextUser = mapApiProfile(profile);
+      setUser(nextUser);
+      void refreshLearningState();
+      return nextUser;
+    },
+    [refreshLearningState]
+  );
+
   const logout = useCallback(() => {
     setUser(null);
     clearLearningState();
@@ -265,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       purchaseCourse,
       toggleLessonComplete,
       refreshLearningState,
+      applySessionUser,
       logout,
     }),
     [
@@ -279,6 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       purchaseCourse,
       toggleLessonComplete,
       refreshLearningState,
+      applySessionUser,
       logout,
     ]
   );

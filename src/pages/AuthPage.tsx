@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { MfaOtpForm } from '../components/MfaOtpForm';
 import { useAuth } from '../context/AuthContext';
 import {
   sanitizeSafeUrl,
@@ -28,6 +29,17 @@ function GoogleIcon() {
         fill="#EA4335"
         d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"
       />
+    </svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <svg viewBox="0 0 21 21" className="h-4 w-4" aria-hidden="true">
+      <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+      <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
     </svg>
   );
 }
@@ -106,10 +118,12 @@ export function AuthPage({ mode }: AuthPageProps) {
     }
   };
 
-  const handleGoogleLogin = () => {
-    // Real Google/Gmail sign-in via the Kemetiz Auth Manager login flow.
+  const isMfaStep = searchParams.get('mfa') === '1';
+  const mfaEmail = searchParams.get('email') ?? '';
+
+  const handleSocialLogin = (provider: 'google' | 'microsoft') => {
     window.location.assign(
-      `${API_BASE}/api/v1/auth/sso/login?next=${encodeURIComponent(nextPath)}`
+      `${API_BASE}/api/v1/auth/social/${provider}/login?next=${encodeURIComponent(nextPath)}`
     );
   };
 
@@ -166,6 +180,10 @@ export function AuthPage({ mode }: AuthPageProps) {
 
         {/* Right Auth Card */}
         <div className="mx-auto w-full max-w-md rounded-2xl border border-white/12 bg-[#111114] p-7 shadow-2xl shadow-black/50 sm:p-8">
+          {isMfaStep ? (
+            <MfaOtpForm maskedEmail={mfaEmail} nextPath={nextPath} />
+          ) : (
+            <>
           {/* Route-backed Register / Login Tabs */}
           <div className="grid grid-cols-2 rounded-lg border border-white/10 bg-[#0B0B0E] p-1">
             <Link
@@ -199,19 +217,30 @@ export function AuthPage({ mode }: AuthPageProps) {
               : 'Sign in to resume your enrolled courses and progress.'}
           </p>
 
-          {/* Real Google/Gmail sign-in via Kemetiz Auth Manager */}
+          {/* Real Google / Microsoft sign-in via Kemetiz Auth Manager */}
           <div className="mt-6">
-            <button
-              type="button"
-              data-testid="auth-google-button"
-              onClick={handleGoogleLogin}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/12 bg-[#16161B] px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              <GoogleIcon />
-              <span>Continue with Google</span>
-            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                data-testid="auth-google-button"
+                onClick={() => handleSocialLogin('google')}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/12 bg-[#16161B] px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <GoogleIcon />
+                <span>Google</span>
+              </button>
+              <button
+                type="button"
+                data-testid="auth-microsoft-button"
+                onClick={() => handleSocialLogin('microsoft')}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-white/12 bg-[#16161B] px-3 text-xs font-medium text-zinc-200 transition-colors duration-150 hover:border-white/30 hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              >
+                <MicrosoftIcon />
+                <span>Microsoft</span>
+              </button>
+            </div>
             <p className="mt-2 text-center text-[11px] text-zinc-500">
-              Google sign-in is handled securely by Kemetiz. You will return here automatically.
+              Social sign-in is handled securely by Kemetiz. You will return here automatically.
             </p>
           </div>
 
@@ -332,6 +361,8 @@ export function AuthPage({ mode }: AuthPageProps) {
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-amber-400" />
             <span>Inputs are validated and filtered against script injection.</span>
           </p>
+            </>
+          )}
         </div>
       </main>
     </div>
