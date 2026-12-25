@@ -194,7 +194,7 @@ export function IndividualCoursePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#09090B] text-zinc-100">
+      <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
           <Link to="/" className="font-display text-xl font-semibold text-white">
             ClassHarmony <span className="ml-0.5 text-amber-400">(CH+)</span>
@@ -212,7 +212,7 @@ export function IndividualCoursePage() {
 
   if (!record || !topic) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#09090B] px-6 text-center text-zinc-100">
+      <div className="ch-light-theme flex min-h-screen flex-col items-center justify-center bg-[#FFFFFF] px-6 text-center text-slate-900">
         <h1 className="font-display text-3xl font-semibold text-white">Course not found</h1>
         <Link
           to="/courses"
@@ -232,7 +232,7 @@ export function IndividualCoursePage() {
   const isEnrolled = enrolledCourseIds.includes(record.id);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100">
+    <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/92 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
         <div className="flex shrink-0 items-center gap-5">
