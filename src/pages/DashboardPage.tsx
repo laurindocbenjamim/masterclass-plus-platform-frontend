@@ -119,6 +119,7 @@ function DashboardPageContent({
     hasPaidCourse,
     purchaseCourse,
     loginDemoUser,
+    authReady,
   } = useAuth();
   const {
     t,
@@ -169,12 +170,13 @@ function DashboardPageContent({
   ]);
 
   useEffect(() => {
+    if (!authReady) return;
     if (!user) {
       loginDemoUser(record.id);
     } else if (!enrolledCourseIds.includes(record.id)) {
       enrollCourse(record.id);
     }
-  }, [user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
+  }, [authReady, user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
 
   // Brief clean loading transition mirroring reference screenshot 1
   useEffect(() => {

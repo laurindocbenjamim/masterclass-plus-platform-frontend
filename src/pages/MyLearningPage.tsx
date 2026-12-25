@@ -141,7 +141,8 @@ function IsometricHorizonIllustration() {
 
 export function MyLearningPage() {
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, completedLessons, loginDemoUser, enrollCourse } = useAuth();
+  const { user, authReady, enrolledCourseIds, completedLessons, loginDemoUser, enrollCourse } =
+    useAuth();
   const { t, shortCode, openLanguageModal } = useLanguage();
   const {
     records: catalogRecords,
@@ -171,10 +172,10 @@ export function MyLearningPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
-    if (!user) {
+    if (authReady && !user) {
       loginDemoUser();
     }
-  }, [user, loginDemoUser]);
+  }, [authReady, user, loginDemoUser]);
 
   usePageSeo({
     title: 'My Learning — ClassHarmony (CH+)',

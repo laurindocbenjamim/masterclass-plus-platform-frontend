@@ -70,7 +70,7 @@ export function CourseDetailPage() {
   const { courseId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
+  const { user, authReady, enrolledCourseIds, enrollCourse, loginDemoUser } = useAuth();
   const { siteContent } = useSiteContent();
   const testimonials = siteContent.testimonials;
   const {
@@ -110,10 +110,10 @@ export function CourseDetailPage() {
 
   // Ensure logged-in demo profile is displayed when viewing a course
   useEffect(() => {
-    if (!user) {
+    if (authReady && !user) {
       loginDemoUser();
     }
-  }, [user, loginDemoUser]);
+  }, [authReady, user, loginDemoUser]);
 
   // Fetch course record from the static database server
   useEffect(() => {

@@ -25,7 +25,7 @@ export function AdaptivePage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const { records, loading } = useCourseCatalog();
-  const { user, loginDemoUser } = useAuth();
+  const { user, authReady, loginDemoUser } = useAuth();
   const [questions, setQuestions] = useState<DiagnosticQuestionApi[]>([]);
   const [syllabus, setSyllabus] = useState<SyllabusItemApi[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -54,8 +54,8 @@ export function AdaptivePage() {
   });
 
   useEffect(() => {
-    if (!user) loginDemoUser();
-  }, [user, loginDemoUser]);
+    if (authReady && !user) loginDemoUser();
+  }, [authReady, user, loginDemoUser]);
 
   useEffect(() => {
     if (!record) return;

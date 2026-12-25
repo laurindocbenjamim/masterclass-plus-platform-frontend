@@ -304,6 +304,7 @@ function LessonPlayerContent({
     hasPaidCourse,
     purchaseCourse,
     loginDemoUser,
+    authReady,
   } = useAuth();
   const { t, locale, shortCode, openLanguageModal } = useLanguage();
   const { content: courseContent } = useCourseContent(record.id);
@@ -337,14 +338,15 @@ function LessonPlayerContent({
   const nextEntry = flatItems[currentFlatIndex + 1] ?? flatItems[0];
   const prerequisiteEntry = currentFlatIndex > 0 ? flatItems[currentFlatIndex - 1] : null;
 
-  // Ensure auth demo user & enrollment
+  // Ensure auth demo user & enrollment (after any existing session restore settles)
   useEffect(() => {
+    if (!authReady) return;
     if (!user) {
       loginDemoUser(record.id);
     } else if (!enrolledCourseIds.includes(record.id)) {
       enrollCourse(record.id);
     }
-  }, [user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
+  }, [authReady, user, record.id, enrolledCourseIds, loginDemoUser, enrollCourse]);
 
   // Persistent-within-session progress & grades
   const initialSeed = useMemo(() => buildInitialProgress(record), [record]);

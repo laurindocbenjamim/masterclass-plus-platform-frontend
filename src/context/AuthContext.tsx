@@ -33,6 +33,8 @@ type ProviderType = DemoUser['provider'];
 
 interface AuthContextValue {
   user: DemoUser | null;
+  /** True once the initial /api/v1/auth/me restore attempt has settled. */
+  authReady: boolean;
   enrolledCourseIds: string[];
   paidCourseIds: string[];
   completedLessons: Record<string, number[]>;
@@ -91,6 +93,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Session state is kept in React memory; backend cookies (HttpOnly) hold the real session.
   const [user, setUser] = useState<DemoUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([
     'enterprise-ai-architecture',
     'strategic-capital-allocation',
@@ -110,6 +113,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         // No active backend session — demo/local flows remain available.
+      })
+      .finally(() => {
+        if (active) setAuthReady(true);
       });
     return () => {
       active = false;
@@ -237,6 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      authReady,
       enrolledCourseIds,
       paidCourseIds,
       completedLessons,
@@ -250,6 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
+      authReady,
       enrolledCourseIds,
       paidCourseIds,
       completedLessons,

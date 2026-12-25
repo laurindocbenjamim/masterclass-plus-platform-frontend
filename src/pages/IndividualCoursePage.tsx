@@ -57,6 +57,7 @@ export function IndividualCoursePage() {
   const navigate = useNavigate();
   const {
     user,
+    authReady,
     enrolledCourseIds,
     enrollCourse,
     hasPaidCourse,
@@ -84,8 +85,8 @@ export function IndividualCoursePage() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) loginDemoUser();
-  }, [user, loginDemoUser]);
+    if (authReady && !user) loginDemoUser();
+  }, [authReady, user, loginDemoUser]);
 
   useEffect(() => {
     let active = true;
