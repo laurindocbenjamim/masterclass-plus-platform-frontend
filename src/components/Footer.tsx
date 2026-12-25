@@ -126,6 +126,11 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   XML Map
                 </a>
               </li>
+              <li>
+                <Link to="/eko" className="transition-colors hover:text-white">
+                  eko
+                </Link>
+              </li>
             </ul>
           </div>
 

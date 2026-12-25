@@ -13,6 +13,7 @@ import { LessonPlayerPage } from './pages/LessonPlayerPage';
 import { LabWorkspacePage } from './pages/LabWorkspacePage';
 import { MyLearningPage } from './pages/MyLearningPage';
 import { SitemapPage } from './pages/SitemapPage';
+import { EkoPage } from './pages/EkoPage';
 
 function ScrollToTopOnRouteChange() {
   const { pathname } = useLocation();
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId" element={<LessonPlayerPage />} />
           <Route path="/dashboard/:courseId/module/:moduleIdx/lesson/:lessonId/lab" element={<LabWorkspacePage />} />
           <Route path="/sitemap" element={<SitemapPage />} />
+          <Route path="/eko" element={<EkoPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <LanguageModal />
