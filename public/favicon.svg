@@ -1,22 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#5B52F0" stroke="#7C75FF" stroke-width="4" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#5B52F0" stroke-width="3" />
   <text
-    x="33"
-    y="45"
+    x="32"
+    y="46"
     text-anchor="middle"
-    fill="#FFFFFF"
+    fill="#5B52F0"
     font-family="Outfit, system-ui, -apple-system, sans-serif"
-    font-size="29"
+    font-size="34"
     font-weight="800"
-    letter-spacing="-1.1"
+    letter-spacing="-1.2"
+    textLength="54"
+    lengthAdjust="spacingAndGlyphs"
   >.eko</text>
   <text
-    x="47"
-    y="21"
+    x="46"
+    y="18"
     text-anchor="middle"
-    fill="#FFFFFF"
+    fill="#5B52F0"
     font-family="system-ui, -apple-system, sans-serif"
-    font-size="18"
+    font-size="21"
     font-weight="800"
   >+</text>
 </svg>
