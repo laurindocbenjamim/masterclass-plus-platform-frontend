@@ -32,6 +32,7 @@ import type { DetailedCourseRecord } from '../types/course';
 import type { LabDatasetRow, LabWorkspaceData } from '../types/content';
 import { buildAllModuleGroups, formatTimeSec } from '../utils/lessonData';
 import { BusinessPlanLabWorkspace } from '../components/BusinessPlanLabWorkspace';
+import { EkoLogo } from '../components/EkoLogo';
 import { labIdToType } from '../data/businessPlanLabs';
 
 type CarSaleRow = LabDatasetRow;
@@ -483,6 +484,10 @@ function LabWorkspaceContent({
       <div className="ch-light-theme flex min-h-screen flex-col bg-[#FFFFFF] text-slate-900">
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#111319]/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" aria-label="EKO home" className="inline-flex shrink-0 items-center">
+              <EkoLogo surface="dark" imgClassName="h-6 w-auto" />
+            </Link>
+            <span className="text-zinc-700">|</span>
             <button
               type="button"
               onClick={() => navigate(backToLessonPath)}
@@ -538,6 +543,10 @@ function LabWorkspaceContent({
       {/* Guide top toolbar */}
       <header className="flex shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#1E2128] px-4 py-2.5">
         <div className="flex items-center gap-2">
+          <Link to="/" aria-label="EKO home" className="inline-flex shrink-0 items-center">
+            <EkoLogo surface="dark" imgClassName="h-6 w-auto" />
+          </Link>
+          <span className="text-zinc-600">|</span>
           <button
             type="button"
             onClick={() => navigate(backToLessonPath)}
