@@ -198,7 +198,7 @@ export function IndividualCoursePage() {
       <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
           <Link to="/" aria-label="EKO home" className="inline-flex items-center">
-            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
+            <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
           </Link>
           <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
         </header>
@@ -242,7 +242,7 @@ export function IndividualCoursePage() {
             aria-label="EKO home"
             className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-85"
           >
-            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
+            <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">

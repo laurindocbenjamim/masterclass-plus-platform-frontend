@@ -1303,7 +1303,7 @@ function LessonPlayerContent({
             aria-label="EKO home"
             className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <EkoLogo surface="light" imgClassName="h-6 w-auto sm:h-7" />
+            <EkoLogo surface="dark" imgClassName="h-6 w-auto sm:h-7" />
           </Link>
 
           <span className="hidden h-5 w-px bg-white/12 sm:block" aria-hidden="true" />

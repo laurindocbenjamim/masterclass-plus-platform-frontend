@@ -411,7 +411,7 @@ function DashboardPageContent({
             aria-label="EKO home"
             className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
+            <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
           </Link>
 
           <Link

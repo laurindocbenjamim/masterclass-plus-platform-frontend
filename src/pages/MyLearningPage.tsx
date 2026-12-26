@@ -339,7 +339,7 @@ export function MyLearningPage() {
             aria-label="EKO home"
             className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-85"
           >
-            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
+            <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
