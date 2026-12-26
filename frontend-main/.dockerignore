@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+coverage
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+cypress
+cypress.config.ts
+*.log
+npm-debug.log
+.DS_Store
+Platform pitch for dev teams.pdf
+Screenshot 2026-12-26 at 00.21.26.png
+prompt.md
