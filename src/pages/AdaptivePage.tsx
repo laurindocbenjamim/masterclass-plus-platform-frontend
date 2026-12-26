@@ -14,6 +14,7 @@ import {
   type SyllabusItemApi,
 } from '../services/platformApi';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { usePageSeo } from '../utils/seo';
 
 const badgeStyle: Record<string, string> = {
@@ -134,6 +135,10 @@ export function AdaptivePage() {
     <div className="min-h-screen bg-[#09090B] px-4 py-6 text-zinc-100 sm:px-8">
       <header className="mx-auto mb-6 flex max-w-[1100px] flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          <Link to="/" aria-label="EKO home" className="inline-flex items-center">
+            <EkoLogo surface="dark" imgClassName="h-6 w-auto sm:h-7" />
+          </Link>
+          <span className="text-zinc-700">|</span>
           <Link
             to={`/courses/${record.id}`}
             className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
