@@ -14,30 +14,30 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import bioHeroWallImg from '../assets/images/eko_bio_hero_wall_clean_1798162049558.jpg';
-import bioBloodReportImg from '../assets/images/eko_bio_blood_report_1798162050565.jpg';
-import bioCellsProteinsImg from '../assets/images/eko_bio_cells_proteins_1798161312067.jpg';
-import bioBrainScanImg from '../assets/images/eko_bio_brain_scan_1798161313033.jpg';
-import bioSemCellsImg from '../assets/images/eko_bio_sem_cells_1798162050098.jpg';
-import bioFlatlayPipelineImg from '../assets/images/eko_bio_flatlay_pipeline_1798161313340.jpg';
-import bioFlatlayMolecularImg from '../assets/images/eko_bio_flatlay_molecular_1798161313331.jpg';
+import bioHeroWallImg from '../../../assets/images/eko_bio_hero_wall_clean_1798162049558.jpg';
+import bioBloodReportImg from '../../../assets/images/eko_bio_blood_report_1798162050565.jpg';
+import bioCellsProteinsImg from '../../../assets/images/eko_bio_cells_proteins_1798161312067.jpg';
+import bioBrainScanImg from '../../../assets/images/eko_bio_brain_scan_1798161313033.jpg';
+import bioSemCellsImg from '../../../assets/images/eko_bio_sem_cells_1798162050098.jpg';
+import bioFlatlayPipelineImg from '../../../assets/images/eko_bio_flatlay_pipeline_1798161313340.jpg';
+import bioFlatlayMolecularImg from '../../../assets/images/eko_bio_flatlay_molecular_1798161313331.jpg';
 import {
   CornerReticle,
-  EkoWordmark,
+  KemetizWordmark,
   TrustedBrandLogos,
-} from '../components/EkoBrandMark';
-import { EkoHeroScanner, HERO_SCAN_ITEMS } from '../components/EkoHeroScanner';
-import { EkoSemSimulation } from '../components/EkoSemSimulation';
-import { EkoScrollReveal } from '../components/EkoScrollReveal';
-import { EkoAuthModal, EkoAuthMode } from '../components/EkoAuthModal';
+} from '../components/KemetizBrandMark';
+import { KemetizHeroScanner, HERO_SCAN_ITEMS } from '../components/KemetizHeroScanner';
+import { KemetizSemSimulation } from '../components/KemetizSemSimulation';
+import { KemetizScrollReveal } from '../components/KemetizScrollReveal';
+import { KemetizAuthModal, KemetizAuthMode } from '../components/KemetizAuthModal';
 import {
   detectInjectionAttempt,
   sanitizeSafeUrl,
   sanitizeText,
   validateEmail,
   validateName,
-} from '../utils/security';
-import { usePageSeo } from '../utils/seo';
+} from '../../../utils/security';
+import { usePageSeo } from '../../../utils/seo';
 
 
 const WORKFLOW_PROMPTS = [
@@ -85,11 +85,11 @@ const TESTIMONIALS = [
   },
 ];
 
-export function EkoPage() {
+export function KemetizPage() {
   usePageSeo({
-    title: 'eko+ — Your biological data, put to work.',
+    title: 'kemetiz — Your biological data, put to work.',
     description:
-      'Eko+ collects, ingests, and analyzes PDF medical reports, cellular and food profiles, and brain imaging signals.',
+      'Kemetiz collects, ingests, and analyzes PDF medical reports, cellular and food profiles, and brain imaging signals.',
     path: '/eko',
   });
 
@@ -101,7 +101,7 @@ export function EkoPage() {
   // Header scroll & modal state
   const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState<EkoAuthMode>('register');
+  const [authModalMode, setAuthModalMode] = useState<KemetizAuthMode>('register');
   const [infoModal, setInfoModal] = useState<'ekofile' | 'demo' | 'verify' | null>(null);
   const [verifyUrlInput, setVerifyUrlInput] = useState('');
   const [verifyError, setVerifyError] = useState('');
@@ -145,7 +145,7 @@ export function EkoPage() {
   const [selectedSlot, setSelectedSlot] = useState('Thu · 10:00 AM');
   const [demoBooked, setDemoBooked] = useState(false);
 
-  const openAuthModal = (mode: EkoAuthMode) => {
+  const openAuthModal = (mode: KemetizAuthMode) => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
   };
@@ -354,9 +354,9 @@ export function EkoPage() {
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="whitespace-nowrap shrink-0 text-[25px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#635BFF]"
-            aria-label="eko+ home"
+            aria-label="kemetiz home"
           >
-            <EkoWordmark />
+            <KemetizWordmark />
           </button>
 
           {/* Minimal center nav links */}
@@ -382,13 +382,6 @@ export function EkoPage() {
           <div className="flex items-center gap-5 shrink-0">
             <button
               type="button"
-              onClick={() => openAuthModal('login')}
-              className="hidden whitespace-nowrap text-[14px] font-medium text-[#16161A] transition-colors hover:text-[#635BFF] sm:inline-block"
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
               onClick={() => scrollToId('eko-contact')}
               className="whitespace-nowrap rounded-[6px] bg-[#0B0B0D] px-4 py-2 text-[13.5px] font-medium text-white transition-colors hover:bg-[#24242A]"
             >
@@ -407,7 +400,7 @@ export function EkoPage() {
       >
         {/* Full-width Studio Shelf Backdrop + GPU-Accelerated Optical Scanner */}
         <div className="relative mx-auto max-w-[1600px]">
-          <EkoHeroScanner
+          <KemetizHeroScanner
             heroImg={bioHeroWallImg}
             cellsPreviewImg={bioCellsProteinsImg}
             activeIdx={heroIdx}
@@ -428,7 +421,7 @@ export function EkoPage() {
                 </h1>
                 <p className="max-w-lg text-[15px] leading-relaxed text-[#3D3D47]">
                   From raw clinical blood analysis PDFs and scanning electron microscopy cell
-                  cultures to protein structures, food matrices, and brain signal processing — eko+
+                  cultures to protein structures, food matrices, and brain signal processing — kemetiz
                   unifies extraction, ingestion, and chemometric analysis in one reliable workflow.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-1 text-[12.5px] font-medium text-[#52525E]">
@@ -449,20 +442,13 @@ export function EkoPage() {
                     <span>Get Started</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal('login')}
-                    className="inline-flex items-center gap-1.5 rounded-[7px] border border-black/[0.14] bg-white/80 px-5 py-3 text-[14px] font-medium text-[#0B0B0D] backdrop-blur-sm transition-colors hover:border-[#5B52F0] hover:text-[#5B52F0]"
-                  >
-                    Sign in
-                  </button>
                 </div>
               </div>
 
               <div id="eko-hero-input" className="lg:col-span-5 lg:col-start-8">
                 <div className="rounded-[10px] border border-black/[0.06] bg-white/92 p-5 shadow-[0_18px_48px_rgba(12,12,18,0.08)] backdrop-blur-md">
                   <p className="text-[14.5px] leading-relaxed text-[#2C2C33]">
-                    <EkoWordmark capitalized className="text-[14.5px]" /> collects, ingests, and
+                    <KemetizWordmark capitalized className="text-[14.5px]" /> collects, ingests, and
                     analyzes PDF medical reports, cellular and food profiles, and brain signals.
                   </p>
 
@@ -537,7 +523,7 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-workflows" className="bg-[#0A0A0D] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto max-w-[1320px]">
-          <EkoScrollReveal>
+          <KemetizScrollReveal>
             <h2 className="font-eko-serif text-[clamp(2.4rem,4.6vw,4rem)] font-normal leading-[1.06] tracking-[-0.02em] text-white [text-wrap:balance]">
               Start with the data
               <br />
@@ -549,7 +535,7 @@ export function EkoPage() {
               <span>{currentPromptText}</span>
               <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[2px] bg-[#635BFF] eko-caret" />
             </div>
-          </EkoScrollReveal>
+          </KemetizScrollReveal>
 
           {/* 3 Interactive Problem Showcase Cards with single gliding reticle */}
           <div className="relative mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -849,7 +835,7 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-sem" className="border-t border-white/[0.06] bg-[#07080B] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto max-w-[1320px]">
-          <EkoScrollReveal className="mb-10 max-w-2xl">
+          <KemetizScrollReveal className="mb-10 max-w-2xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9A95FF]">
               Interactive microscopy simulation
             </p>
@@ -861,9 +847,9 @@ export function EkoPage() {
               magnification, watch the electron beam sweep across adherent mammalian cells, and
               inspect extracted diameter, area, and viability records.
             </p>
-          </EkoScrollReveal>
+          </KemetizScrollReveal>
 
-          <EkoSemSimulation semImage={bioSemCellsImg} />
+          <KemetizSemSimulation semImage={bioSemCellsImg} />
         </div>
       </section>
 
@@ -884,7 +870,7 @@ export function EkoPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
             {/* Fixed / Sticky Left Panel */}
             <div className="lg:col-span-4 lg:sticky lg:top-28">
-              <EkoScrollReveal>
+              <KemetizScrollReveal>
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5B52F0]">
                   Provided services
                 </p>
@@ -903,7 +889,7 @@ export function EkoPage() {
                   <span>Discuss a pipeline</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
-              </EkoScrollReveal>
+              </KemetizScrollReveal>
             </div>
 
             {/* Middle Column: 3 Core Service Cards */}
@@ -948,7 +934,7 @@ export function EkoPage() {
               ].map((service, idx) => {
                 const Icon = service.icon;
                 return (
-                  <EkoScrollReveal key={service.num} delayMs={idx * 90}>
+                  <KemetizScrollReveal key={service.num} delayMs={idx * 90}>
                     <article className="relative overflow-hidden rounded-[12px] border border-black/[0.08] bg-white/95 p-7 shadow-[0_18px_48px_rgba(12,12,18,0.06)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1">
                       <CornerReticle
                         colorClass="border-[#5B52F0]/45"
@@ -976,7 +962,7 @@ export function EkoPage() {
                         ))}
                       </ul>
                     </article>
-                  </EkoScrollReveal>
+                  </KemetizScrollReveal>
                 );
               })}
             </div>
@@ -1012,7 +998,7 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-file" className="bg-[#0A0A0D] px-5 py-20 text-white sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <EkoScrollReveal className="lg:col-span-5">
+          <KemetizScrollReveal className="lg:col-span-5">
             <h2 className="font-eko-serif text-[clamp(2.35rem,4.2vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.02em] text-white [text-wrap:balance]">
               Models reading your
               <br />
@@ -1037,7 +1023,7 @@ export function EkoPage() {
               <span>About the DataFile</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </EkoScrollReveal>
+          </KemetizScrollReveal>
 
           <div className="lg:col-span-7">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-[#ECEBE8]">
@@ -1058,13 +1044,11 @@ export function EkoPage() {
                 }`}
               />
 
-              {/* Signature floating .eko+ square badge */}
-              <div className="absolute right-4 top-4 flex h-[74px] w-[74px] items-center justify-center rounded-[12px] bg-[#5B52F0] shadow-[0_14px_30px_rgba(91,82,240,0.45)] sm:right-6 sm:top-6 sm:h-[84px] sm:w-[84px]">
-                <EkoWordmark
-                  prefixDot
+              {/* Signature floating two-color kemetiz badge */}
+              <div className="absolute right-4 top-4 flex items-center justify-center rounded-[12px] border border-white/15 bg-[#0A0A0D]/95 px-4 py-3 shadow-[0_14px_30px_rgba(10,10,13,0.45)] backdrop-blur-md sm:right-6 sm:top-6 sm:px-5 sm:py-3.5">
+                <KemetizWordmark
                   dark
-                  className="text-[21px] sm:text-[24px]"
-                  plusClassName="text-white"
+                  className="text-[20px] sm:text-[23px]"
                 />
               </div>
             </div>
@@ -1187,12 +1171,12 @@ export function EkoPage() {
       {/* ============================================================ */}
       <section id="eko-contact" className="bg-[#FAF9F7] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
         <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          <EkoScrollReveal className="lg:col-span-5 lg:pt-8">
+          <KemetizScrollReveal className="lg:col-span-5 lg:pt-8">
             <h2 className="font-eko-serif text-[clamp(2.4rem,4vw,3.4rem)] font-normal leading-[1.08] tracking-[-0.02em] text-[#0B0B0D]">
               Rather talk it through?
             </h2>
             <p className="mt-3 text-[15px] text-[#4E4E58]">
-              Tell <EkoWordmark capitalized className="text-[15px]" /> what data you collect, ingest,
+              Tell <KemetizWordmark capitalized className="text-[15px]" /> what data you collect, ingest,
               and analyze.
             </p>
             <button
@@ -1203,7 +1187,7 @@ export function EkoPage() {
               <span>Or book 30 minutes</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
-          </EkoScrollReveal>
+          </KemetizScrollReveal>
 
           <div className="lg:col-span-7">
             <div className="rounded-[12px] border border-black/[0.08] bg-white p-6 shadow-[0_14px_40px_rgba(12,12,18,0.05)] sm:p-8">
@@ -1214,7 +1198,7 @@ export function EkoPage() {
                   </div>
                   <h3 className="mt-4 font-eko-serif text-2xl text-[#0B0B0D]">Message received</h3>
                   <p className="mx-auto mt-2 max-w-md text-[14px] text-[#5B5B66]">
-                    Thank you for contacting <EkoWordmark capitalized className="text-[14px]" />. A
+                    Thank you for contacting <KemetizWordmark capitalized className="text-[14px]" />. A
                     data engineering specialist will follow up within one business day.
                   </p>
                   <button
@@ -1331,7 +1315,7 @@ export function EkoPage() {
                         onChange={(e) => setConsentChecked(e.target.checked)}
                         className="accent-[#0B0B0D]"
                       />
-                      <span>I agree to receive other communications from eko+.</span>
+                      <span>I agree to receive other communications from kemetiz.</span>
                     </label>
                     <p className="leading-relaxed">
                       You can unsubscribe at any time. By submitting this form, you allow us to
@@ -1393,7 +1377,7 @@ export function EkoPage() {
 
           <div className="mt-16 grid grid-cols-2 gap-10 border-t border-white/[0.08] pt-12 sm:grid-cols-4">
             <div>
-              <EkoWordmark dark className="text-[24px]" />
+              <KemetizWordmark dark className="text-[24px]" />
             </div>
 
             <div>
@@ -1446,7 +1430,7 @@ export function EkoPage() {
               <ul className="mt-3.5 space-y-2 text-[12.5px] text-[#9A9AA6]">
                 <li>
                   <button type="button" onClick={() => scrollToId('eko-file')} className="hover:text-white">
-                    About Eko+
+                    About Kemetiz
                   </button>
                 </li>
                 <li>
@@ -1495,7 +1479,7 @@ export function EkoPage() {
           </div>
 
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-[11.5px] text-zinc-500">
-            <span>© {new Date().getFullYear()} eko+. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} kemetiz. All rights reserved.</span>
             <Link to="/" className="transition-colors hover:text-zinc-300">
               Back to EKO
             </Link>
@@ -1506,7 +1490,7 @@ export function EkoPage() {
       {/* ============================================================ */}
       {/* INTERACTIVE MODALS (Auth / EkoFile / Verify / Demo)          */}
       {/* ============================================================ */}
-      <EkoAuthModal
+      <KemetizAuthModal
         open={authModalOpen}
         initialMode={authModalMode}
         previewImage={bioSemCellsImg}
@@ -1528,7 +1512,7 @@ export function EkoPage() {
           <div className="w-full max-w-md rounded-xl border border-black/[0.1] bg-white p-6 text-[#0B0B0D] shadow-2xl eko-pop-in">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <EkoWordmark capitalized className="text-[20px]" />
+                <KemetizWordmark capitalized className="text-[20px]" />
                 <h3 className="mt-1 font-eko-serif text-xl">
                   {infoModal === 'ekofile'
                     ? 'What is the DataFile?'

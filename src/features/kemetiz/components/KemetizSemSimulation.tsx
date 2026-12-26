@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Microscope, Play, RotateCcw, ScanLine } from 'lucide-react';
-import { CornerReticle } from './EkoBrandMark';
+import { CornerReticle } from './KemetizBrandMark';
 
 interface SemCellTarget {
   id: string;
@@ -77,11 +77,11 @@ const MAG_OPTIONS = [
 
 type SemPhase = 'observe' | 'scanning' | 'complete';
 
-interface EkoSemSimulationProps {
+interface KemetizSemSimulationProps {
   semImage: string;
 }
 
-export function EkoSemSimulation({ semImage }: EkoSemSimulationProps) {
+export function KemetizSemSimulation({ semImage }: KemetizSemSimulationProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const beamRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
