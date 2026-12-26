@@ -17,10 +17,14 @@ import {
   apiMe,
   apiRegister,
   apiToggleProgress,
+  apiUpdatePreferences,
   type ApiUserProfile,
+  type UserLanguage,
 } from '../services/platformApi';
 
 export type AuthProviderType = 'email' | 'google' | 'linkedin' | 'github' | 'apple' | 'sso';
+
+export const DEFAULT_CAREER_GOAL = 'Machine Learning Engineer';
 
 export interface AuthUser {
   id: string;
@@ -30,6 +34,8 @@ export interface AuthUser {
   role: string;
   provider: AuthProviderType;
   mfaEnabled: boolean;
+  language: UserLanguage;
+  careerGoal: string;
   memberSince: string;
 }
 
@@ -52,6 +58,10 @@ interface AuthContextValue {
   purchaseCourse: (courseId: string) => Promise<void>;
   toggleLessonComplete: (courseId: string, lessonIndex: number) => Promise<void>;
   refreshLearningState: () => Promise<void>;
+  updatePreferences: (payload: {
+    language?: UserLanguage;
+    career_goal?: string;
+  }) => Promise<AuthUser>;
   applySessionUser: (profile: ApiUserProfile) => AuthUser;
   logout: () => void;
 }
@@ -64,6 +74,10 @@ function normalizeProvider(raw: string): AuthProviderType {
   return 'email';
 }
 
+function normalizeLanguage(raw: unknown): UserLanguage {
+  return raw === 'pt' || raw === 'es' || raw === 'en' ? raw : 'en';
+}
+
 function mapApiProfile(profile: ApiUserProfile): AuthUser {
   return {
     id: profile.id,
@@ -73,6 +87,8 @@ function mapApiProfile(profile: ApiUserProfile): AuthUser {
     role: profile.role,
     provider: normalizeProvider(profile.provider),
     mfaEnabled: Boolean(profile.mfa_enabled),
+    language: normalizeLanguage(profile.preferences?.language),
+    careerGoal: profile.preferences?.career_goal || DEFAULT_CAREER_GOAL,
     memberSince: profile.memberSince,
   };
 }
@@ -259,6 +275,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refreshLearningState]
   );
 
+  const updatePreferences = useCallback(
+    async (payload: { language?: UserLanguage; career_goal?: string }): Promise<AuthUser> => {
+      if (!user) {
+        throw new Error('Authentication is required to save preferences.');
+      }
+      const preferences = await apiUpdatePreferences(payload);
+      const nextUser: AuthUser = {
+        ...user,
+        language: normalizeLanguage(preferences.language),
+        careerGoal: preferences.career_goal || DEFAULT_CAREER_GOAL,
+      };
+      setUser(nextUser);
+      return nextUser;
+    },
+    [user]
+  );
+
   const logout = useCallback(() => {
     setUser(null);
     clearLearningState();
@@ -278,6 +311,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       purchaseCourse,
       toggleLessonComplete,
       refreshLearningState,
+      updatePreferences,
       applySessionUser,
       logout,
     }),
@@ -293,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       purchaseCourse,
       toggleLessonComplete,
       refreshLearningState,
+      updatePreferences,
       applySessionUser,
       logout,
     ]

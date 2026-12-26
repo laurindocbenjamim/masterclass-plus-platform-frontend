@@ -45,6 +45,32 @@ export function ProfilePage() {
     };
   }, []);
 
+  const handleMfaToggle = async (checked: boolean) => {
+    if (saving) return;
+    const previous = mfaEnabled;
+    setMfaEnabled(checked);
+    setSaving(true);
+    setError('');
+    setSavedNotice('');
+    try {
+      const res = await apiUpdateProfile({ mfa_enabled: checked });
+      if (res.user) {
+        const updated = applySessionUser(res.user);
+        setMfaEnabled(updated.mfaEnabled);
+      }
+      setSavedNotice(
+        checked
+          ? 'Multi-factor authentication enabled and saved.'
+          : 'Multi-factor authentication disabled and saved.'
+      );
+    } catch (err) {
+      setMfaEnabled(previous);
+      setError(err instanceof Error ? err.message : 'Failed to save MFA preference.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const trimmed = name.trim();
@@ -150,6 +176,7 @@ export function ProfilePage() {
                   <label className="block text-xs font-medium text-zinc-300">Member Since</label>
                   <input
                     type="text"
+                    data-testid="profile-member-since"
                     value={user?.memberSince ?? ''}
                     disabled
                     className="mt-1.5 w-full rounded-lg border border-white/8 bg-[#0B0B0E]/60 px-3.5 py-2.5 text-sm text-zinc-400"
@@ -175,8 +202,9 @@ export function ProfilePage() {
                     type="checkbox"
                     data-testid="profile-mfa-toggle"
                     checked={mfaEnabled}
-                    onChange={(e) => setMfaEnabled(e.target.checked)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-amber-400"
+                    disabled={saving}
+                    onChange={(e) => void handleMfaToggle(e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-amber-400 disabled:opacity-60"
                   />
                 </label>
               </div>

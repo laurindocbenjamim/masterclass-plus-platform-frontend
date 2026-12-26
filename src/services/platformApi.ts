@@ -73,6 +73,13 @@ async function request<T>(
   return (body?.data !== undefined ? body.data : body) as T;
 }
 
+export type UserLanguage = 'en' | 'pt' | 'es';
+
+export interface UserPreferencesApi {
+  language: UserLanguage;
+  career_goal: string;
+}
+
 export interface ApiUserProfile {
   id: string;
   auth_subject: string;
@@ -82,6 +89,7 @@ export interface ApiUserProfile {
   role: string;
   provider: string;
   mfa_enabled?: boolean;
+  preferences?: UserPreferencesApi;
   memberSince: string;
 }
 
@@ -134,6 +142,20 @@ export async function apiUpdateProfile(payload: {
   mfa_enabled?: boolean;
 }): Promise<AuthSessionPayload> {
   return request<AuthSessionPayload>('/api/v1/auth/me', {
+    method: 'PATCH',
+    body: payload,
+  });
+}
+
+export async function apiGetPreferences(): Promise<UserPreferencesApi> {
+  return request<UserPreferencesApi>('/api/v1/auth/preferences');
+}
+
+export async function apiUpdatePreferences(payload: {
+  language?: UserLanguage;
+  career_goal?: string;
+}): Promise<UserPreferencesApi> {
+  return request<UserPreferencesApi>('/api/v1/auth/preferences', {
     method: 'PATCH',
     body: payload,
   });

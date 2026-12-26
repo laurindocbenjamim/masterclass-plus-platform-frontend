@@ -5,9 +5,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { Check } from 'lucide-react';
+import { useAuth } from './AuthContext';
 
 export type AppLanguage = 'en' | 'pt' | 'es';
 
@@ -1324,13 +1326,27 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<AppLanguage>('en');
+  const { user, updatePreferences } = useAuth();
+  const [language, setLanguageState] = useState<AppLanguage>(() =>
+    user?.language === 'pt' || user?.language === 'es' ? user.language : 'en'
+  );
   const [isLanguageModalOpen, setIsLanguageModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const previousUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
+
+  // Hydrate the language from the database-backed user profile on login/refresh.
+  useEffect(() => {
+    if (user?.language) {
+      setLanguageState(user.language);
+    } else if (!user && previousUserIdRef.current) {
+      setLanguageState('en');
+    }
+    previousUserIdRef.current = user?.id ?? null;
+  }, [user?.id, user?.language]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -1338,12 +1354,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [toastMessage]);
 
-  const setLanguage = useCallback((lang: AppLanguage) => {
-    if (lang === 'en' || lang === 'pt' || lang === 'es') {
+  const setLanguage = useCallback(
+    (lang: AppLanguage) => {
+      if (lang !== 'en' && lang !== 'pt' && lang !== 'es') return;
+      const previous = language;
       setLanguageState(lang);
       setToastMessage(TRANSLATIONS[lang].languageUpdated);
-    }
-  }, []);
+      if (!user) return;
+      void updatePreferences({ language: lang })
+        .then((updated) => {
+          if (updated.language !== lang) setLanguageState(updated.language);
+        })
+        .catch(() => {
+          setLanguageState(previous);
+          setToastMessage('Could not save your language preference. Please try again.');
+        });
+    },
+    [language, user, updatePreferences]
+  );
 
   const t = useCallback(
     (key: TranslationKey): string => TRANSLATIONS[language][key] ?? TRANSLATIONS.en[key],

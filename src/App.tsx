@@ -74,8 +74,8 @@ function NotFoundPage() {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <LanguageProvider>
         <CourseCatalogProvider>
           <SiteContentProvider>
             <ScrollToTopOnRouteChange />
@@ -104,7 +104,7 @@ export default function App() {
             <LanguageModal />
           </SiteContentProvider>
         </CourseCatalogProvider>
-      </AuthProvider>
-    </LanguageProvider>
+      </LanguageProvider>
+    </AuthProvider>
   );
 }

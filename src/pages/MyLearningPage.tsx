@@ -141,7 +141,7 @@ function IsometricHorizonIllustration() {
 
 export function MyLearningPage() {
   const navigate = useNavigate();
-  const { user, enrolledCourseIds, completedLessons, enrollCourse } = useAuth();
+  const { user, enrolledCourseIds, completedLessons, enrollCourse, updatePreferences } = useAuth();
   const { t, shortCode, openLanguageModal } = useLanguage();
   const {
     records: catalogRecords,
@@ -150,9 +150,13 @@ export function MyLearningPage() {
   } = useCourseCatalog();
 
   const [activeTab, setActiveTab] = useState<LearningTab>('in-progress');
-  const [careerGoal, setCareerGoal] = useState('Machine Learning Engineer');
+  const [careerGoal, setCareerGoal] = useState(
+    user?.careerGoal ?? 'Machine Learning Engineer'
+  );
   const [showGoalEditor, setShowGoalEditor] = useState(false);
-  const [goalInput, setGoalInput] = useState('Machine Learning Engineer');
+  const [goalInput, setGoalInput] = useState(
+    user?.careerGoal ?? 'Machine Learning Engineer'
+  );
   const [goalError, setGoalError] = useState('');
 
   const [headerSearch, setHeaderSearch] = useState('');
@@ -169,6 +173,12 @@ export function MyLearningPage() {
   // Pagination state
   const [pageSize, setPageSize] = useState(4);
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    if (!user?.careerGoal) return;
+    setCareerGoal(user.careerGoal);
+    setGoalInput(user.careerGoal);
+  }, [user?.careerGoal]);
 
   usePageSeo({
     title: 'My Learning — ClassHarmony (CH+)',
@@ -287,7 +297,7 @@ export function MyLearningPage() {
     }
   };
 
-  const handleSaveGoal = (event: FormEvent) => {
+  const handleSaveGoal = async (event: FormEvent) => {
     event.preventDefault();
     if (detectInjectionAttempt(goalInput)) {
       setGoalError('Unsafe markup or script characters were blocked.');
@@ -298,10 +308,18 @@ export function MyLearningPage() {
       setGoalError('Career goal must be at least 3 characters.');
       return;
     }
-    setCareerGoal(clean);
     setGoalError('');
-    setShowGoalEditor(false);
-    triggerToast(`Career goal updated to ${clean}.`);
+    try {
+      await updatePreferences({ career_goal: clean });
+      setCareerGoal(clean);
+      setGoalInput(clean);
+      setShowGoalEditor(false);
+      triggerToast(`Career goal updated to ${clean}.`);
+    } catch (error) {
+      setGoalError(
+        error instanceof Error ? error.message : 'Could not save your career goal.'
+      );
+    }
   };
 
   const handleHeaderSearch = (event: FormEvent) => {
@@ -481,6 +499,7 @@ export function MyLearningPage() {
                     setGoalError('');
                     setShowGoalEditor(true);
                   }}
+                  data-testid="career-goal-edit"
                   className="text-xs font-medium text-amber-400 hover:text-amber-300"
                 >
                   {t('editGoal')}
@@ -1008,6 +1027,7 @@ export function MyLearningPage() {
                 </label>
                 <input
                   id="career-goal-input"
+                  data-testid="career-goal-input"
                   type="text"
                   maxLength={60}
                   value={goalInput}
@@ -1040,6 +1060,7 @@ export function MyLearningPage() {
                 </button>
                 <button
                   type="submit"
+                  data-testid="career-goal-save"
                   className="rounded-full bg-white px-5 py-2 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
                 >
                   Save goal

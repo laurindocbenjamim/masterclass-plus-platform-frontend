@@ -74,6 +74,7 @@ export function LanguageModal() {
               <button
                 key={opt.code}
                 type="button"
+                data-testid={`language-option-${opt.code}`}
                 onClick={() => handleSelect(opt.code)}
                 aria-pressed={isActive}
                 className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${

@@ -46,19 +46,22 @@ describe('Frontend form validation, sanitization, and dynamic data', () => {
       .should('eq', 'ada@example.com');
   });
 
-  it('shows the real Google sign-in button and redirects through Kemetiz SSO', () => {
+  it('shows the real Google sign-in button and redirects through Kemetiz social auth', () => {
     cy.visit('/login');
     cy.get('[data-testid="auth-google-button"]')
       .should('be.visible')
-      .and('contain', 'Continue with Google');
+      .and('contain', 'Google');
+    cy.get('[data-testid="auth-microsoft-button"]')
+      .should('be.visible')
+      .and('contain', 'Microsoft');
     cy.request({
-      url: '/api/v1/auth/sso/login?next=/my-learning',
+      url: '/api/v1/auth/social/google/login?next=/my-learning',
       followRedirect: false,
     }).then((res) => {
       expect(res.status).to.eq(307);
-      expect(res.headers.location).to.include('https://dashman.kemetiz.com/login');
+      expect(res.headers.location).to.include('/api/v1/auth/social/google/login');
       expect(res.headers.location).to.include('redirect_to=');
-      expect(res.headers.location).to.include('api%2Fv1%2Fauth%2Fsso%2Fcallback');
+      expect(res.headers.location).to.include('api%2Fv1%2Fauth%2Fsocial%2Fcallback');
     });
   });
 
