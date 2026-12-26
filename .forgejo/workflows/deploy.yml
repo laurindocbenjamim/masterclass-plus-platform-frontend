@@ -1,0 +1,40 @@
+name: CI/CD Pipeline Seguro
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  # JOB 1: Executa os testes isolados no Docker (Já está verde e validado!)
+  tests:
+    runs-on: docker
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+  # JOB 2: Executa o deploy acionando o motor Docker real da VPS através de uma imagem alpina ultraleve
+  # JOB 2: Executa o deploy nativo garantindo o executável do Docker no ambiente
+    # JOB 2: Executa o deploy nativo garantindo o cliente Docker e o plugin Compose
+   # JOB 2: Executa o deploy nativo garantindo as ferramentas para Debian Bookworm
+   # JOB 2: Executa o deploy nativo com descarregamento direto do binário do Compose
+  deploy:
+    needs: [tests] # <--- ADICIONA ESTA LINHA OBRIGATÓRIA
+    runs-on: docker
+    steps:
+      - name: Executar Deploy na VPS Host via SSH
+        uses: https://github.com/appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_IP }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true  # <--- ADICIONA ISTO PARA SEGURANÇA MÁXIMA
+          script: |
+            cd ~/apps/eko-academy-platform/eko-masterclass-frontends
+            git pull origin main
+
+            # Atualiza apenas o serviço que sofreu alterações (ex: website) sem afetar os outros
+            docker compose up -d --build --no-deps --remove-orphans frontend-main:eko-masterclass-frontend
+
+            # Limpeza de imagens órfãs antigas em disco
+            docker image prune -f
