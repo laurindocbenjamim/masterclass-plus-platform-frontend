@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BrainSignalDiagram, CornerReticle } from './EkoBrandMark';
+import { BrainSignalDiagram, CornerReticle } from './KemetizBrandMark';
 
 export type HeroScanKey = 'pdf' | 'bio' | 'brain';
 
@@ -107,7 +107,7 @@ function easeInOutQuint(t: number): number {
   return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
 }
 
-interface EkoHeroScannerProps {
+interface KemetizHeroScannerProps {
   heroImg: string;
   cellsPreviewImg: string;
   activeIdx: number;
@@ -115,12 +115,12 @@ interface EkoHeroScannerProps {
   paused: boolean;
 }
 
-export function EkoHeroScanner({
+export function KemetizHeroScanner({
   heroImg,
   cellsPreviewImg,
   activeIdx,
   onSelectIdx,
-}: EkoHeroScannerProps) {
+}: KemetizHeroScannerProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const bgImgRef = useRef<HTMLImageElement>(null);
   const reticleRef = useRef<HTMLDivElement>(null);

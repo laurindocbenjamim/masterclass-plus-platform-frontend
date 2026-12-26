@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-interface EkoScrollRevealProps {
+interface KemetizScrollRevealProps {
   children: React.ReactNode;
   delayMs?: number;
   className?: string;
@@ -10,11 +10,11 @@ interface EkoScrollRevealProps {
  * Smooth GPU-composited scroll-reveal wrapper for text blocks and cards on /eko.
  * Uses IntersectionObserver once per element and honors prefers-reduced-motion.
  */
-export function EkoScrollReveal({
+export function KemetizScrollReveal({
   children,
   delayMs = 0,
   className = '',
-}: EkoScrollRevealProps) {
+}: KemetizScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 

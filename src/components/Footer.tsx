@@ -129,7 +129,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               </li>
               <li>
                 <Link to="/eko" className="transition-colors hover:text-white">
-                  eko
+                  kemetiz
                 </Link>
               </li>
             </ul>

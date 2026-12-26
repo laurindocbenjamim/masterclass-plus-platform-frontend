@@ -1,18 +1,18 @@
 import React, { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, Check, Eye, EyeOff, ShieldCheck, X } from 'lucide-react';
-import { EkoWordmark } from './EkoBrandMark';
+import { KemetizWordmark } from './KemetizBrandMark';
 import {
   detectInjectionAttempt,
   sanitizeText,
   validateEmail,
   validateName,
-} from '../utils/security';
+} from '../../../utils/security';
 
-export type EkoAuthMode = 'register' | 'login';
+export type KemetizAuthMode = 'register' | 'login';
 
-interface EkoAuthModalProps {
+interface KemetizAuthModalProps {
   open: boolean;
-  initialMode: EkoAuthMode;
+  initialMode: KemetizAuthMode;
   previewImage: string;
   onClose: () => void;
 }
@@ -25,13 +25,13 @@ const ROLE_OPTIONS = [
   'Student / Educator',
 ];
 
-export function EkoAuthModal({
+export function KemetizAuthModal({
   open,
   initialMode,
   previewImage,
   onClose,
-}: EkoAuthModalProps) {
-  const [mode, setMode] = useState<EkoAuthMode>(initialMode);
+}: KemetizAuthModalProps) {
+  const [mode, setMode] = useState<KemetizAuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
   const [organization, setOrganization] = useState('');
   const [role, setRole] = useState(ROLE_OPTIONS[0]);
@@ -70,7 +70,7 @@ export function EkoAuthModal({
 
   if (!open) return null;
 
-  const switchMode = (nextMode: EkoAuthMode) => {
+  const switchMode = (nextMode: KemetizAuthMode) => {
     setMode(nextMode);
     setError('');
     setSubmittedMessage('');
@@ -116,14 +116,14 @@ export function EkoAuthModal({
       }
       setError('');
       setSubmittedMessage(
-        `Registration preview ready for ${sanitizeText(fullName, 80)} (${emailCheck.value}). Workspace activation is handled by the Eko+ onboarding team.`
+        `Registration preview ready for ${sanitizeText(fullName, 80)} (${emailCheck.value}). Workspace activation is handled by the Kemetiz onboarding team.`
       );
       return;
     }
 
     setError('');
     setSubmittedMessage(
-      `Sign-in preview validated for ${emailCheck.value}. Connect an active Eko+ workspace account to open your live DataFiles.`
+      `Sign-in preview validated for ${emailCheck.value}. Connect an active Kemetiz workspace account to open your live DataFiles.`
     );
   };
 
@@ -176,7 +176,7 @@ export function EkoAuthModal({
           />
 
           <div className="relative z-10">
-            <EkoWordmark dark className="text-[26px]" />
+            <KemetizWordmark dark className="text-[26px]" />
             <h2
               id="eko-auth-modal-title"
               className="mt-7 font-eko-serif text-[clamp(1.85rem,2.8vw,2.45rem)] font-normal leading-[1.08] tracking-[-0.02em] text-white"
@@ -437,7 +437,7 @@ export function EkoAuthModal({
                     className="mt-0.5 h-4 w-4 rounded border-black/[0.2] accent-[#5B52F0]"
                   />
                   <span>
-                    I agree to the Eko+ Terms of Service and Privacy Policy for biological data
+                    I agree to the Kemetiz Terms of Service and Privacy Policy for biological data
                     processing previews.
                   </span>
                 </label>
@@ -469,12 +469,12 @@ export function EkoAuthModal({
                 type="submit"
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-[7px] bg-[#0B0B0D] px-5 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-[#23232A]"
               >
-                <span>{mode === 'register' ? 'Create Eko+ account' : 'Sign in to Eko+'}</span>
+                <span>{mode === 'register' ? 'Create Kemetiz account' : 'Sign in to Kemetiz'}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
 
               <p className="pt-1 text-center text-[13px] text-[#6A6A76]">
-                {mode === 'register' ? 'Already have an account? ' : 'New to Eko+? '}
+                {mode === 'register' ? 'Already have an account? ' : 'New to Kemetiz? '}
                 <button
                   type="button"
                   onClick={() => switchMode(mode === 'register' ? 'login' : 'register')}
