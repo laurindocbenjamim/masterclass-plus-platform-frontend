@@ -131,6 +131,28 @@ In development the Express/Vite server proxies `/api/courses`, `/api/advisor`, a
 builds served by FastAPI, requests are same-origin. Cypress tests use the running backend
 and dev server (`CYPRESS_CACHE_FOLDER` can point at a writable cache directory on macOS).
 
+
+## Docker
+
+Build and run the production container from this directory:
+
+```bash
+docker compose up -d --build
+```
+
+The frontend listens on host port `3000` by default (`EKO_FRONTEND_PORT` overrides it).
+Inside the container, the Express server proxies `/api/*` to `EKO_BACKEND_URL` — by default
+`http://host.docker.internal:8001`, the backend nginx host port. Point `EKO_BACKEND_URL` at a
+different backend URL if your deployment uses another port or hostname.
+
+Useful commands:
+
+```bash
+docker compose logs -f
+docker compose ps
+docker compose down
+```
+
 ---
 
 © 2026 EKO · **kemetizlab**. All rights reserved.
