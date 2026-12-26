@@ -1,6 +1,7 @@
 import { Search, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { EkoLogo } from './EkoLogo';
 
 interface FloatingChromeProps {
   onOpenSearch: () => void;
@@ -27,25 +28,25 @@ export const SOCIAL_LINKS = [
   {
     name: 'X',
     href: '#footer',
-    label: 'Follow ClassHarmony (CH+) on X',
+    label: 'Follow EKO on X',
     icon: 'x' as const,
   },
   {
     name: 'LinkedIn',
     href: '#footer',
-    label: 'Follow ClassHarmony (CH+) on LinkedIn',
+    label: 'Follow EKO on LinkedIn',
     icon: 'linkedin' as const,
   },
   {
     name: 'YouTube',
     href: '#footer',
-    label: 'Watch ClassHarmony (CH+) on YouTube',
+    label: 'Watch EKO on YouTube',
     icon: 'youtube' as const,
   },
   {
     name: 'Instagram',
     href: '#footer',
-    label: 'Follow ClassHarmony (CH+) on Instagram',
+    label: 'Follow EKO on Instagram',
     icon: 'instagram' as const,
   },
 ];
@@ -84,11 +85,10 @@ export function FloatingChrome({
         <button
           type="button"
           onClick={onScrollTop}
-          className="pointer-events-auto inline-flex items-center whitespace-nowrap rounded-lg px-2 py-1.5 font-display text-lg font-semibold tracking-tight text-white transition-opacity duration-200 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:text-xl"
-          aria-label="ClassHarmony (CH+) home"
+          className="pointer-events-auto inline-flex items-center whitespace-nowrap rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          aria-label="EKO home"
         >
-          <span>ClassHarmony</span>
-          <span className="ml-1 text-amber-400">(CH+)</span>
+          <EkoLogo surface="dark" imgClassName="h-7 w-auto sm:h-8" />
         </button>
 
         <div className="pointer-events-auto flex flex-col items-end gap-2.5 shrink-0">

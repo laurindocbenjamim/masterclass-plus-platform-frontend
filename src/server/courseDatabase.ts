@@ -590,7 +590,7 @@ export const STATIC_COURSE_DB: Record<string, DetailedCourseRecord> = COURSES.re
       acc[course.id] = {
         id: course.id,
         course,
-        partnerName: 'CLASSHARMONY (CH+)',
+        partnerName: 'EKO',
         partnerStyle: 'mono',
         categoryBreadcrumb: 'Information Technology',
         subcategoryBreadcrumb: 'Data Engineering & AI',
@@ -602,7 +602,7 @@ export const STATIC_COURSE_DB: Record<string, DetailedCourseRecord> = COURSES.re
         paceLabel: 'Learn at your own pace',
         trending: true,
         heroSubtitle:
-          'Prepare for a career as a Data Engineer. Build job-ready skills — and must-have AI skills — for an in-demand career. Earn a credential from ClassHarmony (CH+). No prior experience required.',
+          'Prepare for a career as a Data Engineer. Build job-ready skills — and must-have AI skills — for an in-demand career. Earn a credential from EKO. No prior experience required.',
         instructors: DATA_ENGINEERING_INSTRUCTORS,
         additionalInstructorsCount: 8,
         promoPriceYearly: '€171/year',
@@ -629,7 +629,7 @@ export const STATIC_COURSE_DB: Record<string, DetailedCourseRecord> = COURSES.re
         reviews: DATA_ENGINEERING_REVIEWS,
         advisor: {
           hireabilityAnswer:
-            'This 16-course ClassHarmony (CH+) Professional Certificate prepares you for entry-level Data Engineer and Analytics Engineer roles with hands-on SQL, Python, ETL, NoSQL, Spark, and Generative AI projects.',
+            'This 16-course EKO Professional Certificate prepares you for entry-level Data Engineer and Analytics Engineer roles with hands-on SQL, Python, ETL, NoSQL, Spark, and Generative AI projects.',
           alternativesAnswer:
             'Pair this certificate with Enterprise AI Systems & Production Architecture if you want deeper LLM serving and evaluation architecture after completing Course 15.',
           backgroundAnswer:
@@ -728,7 +728,7 @@ for (const seriesItem of DATA_ENGINEERING_SERIES) {
         accentHex: seriesItem.accentHex,
         syllabus: seriesItem.whatYouWillLearn,
       },
-      partnerName: 'CLASSHARMONY (CH+)',
+      partnerName: 'EKO',
       partnerStyle: 'mono',
       categoryBreadcrumb: 'Information Technology',
       subcategoryBreadcrumb: 'Big Data & Distributed Systems',
@@ -777,7 +777,7 @@ for (const seriesItem of DATA_ENGINEERING_SERIES) {
       reviews: DATA_ENGINEERING_REVIEWS,
       advisor: {
         hireabilityAnswer: `"${seriesItem.title}" builds hands-on Apache Spark and Hadoop skills used across modern distributed data engineering teams.`,
-        alternativesAnswer: `Complete this course inside the 16-course ClassHarmony (CH+) Data Engineering Professional Certificate.`,
+        alternativesAnswer: `Complete this course inside the 16-course EKO Data Engineering Professional Certificate.`,
         backgroundAnswer: `7 structured modules (${seriesItem.hours} hours). Every lesson unlocks sequentially only after the previous video lesson has been watched completely.`,
         careerTargetAnswers: {
           'Looking for my first job in this field':

@@ -37,6 +37,7 @@ import { CoursePreviewModal } from '../components/CoursePreviewModal';
 import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { Footer } from '../components/Footer';
+import { EkoLogo } from '../components/EkoLogo';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { sanitizeSearchQuery } from '../utils/security';
@@ -192,7 +193,7 @@ const ENRICHED_COURSES: CatalogEnrichedCourse[] = COURSES.map((course) => {
 const SPOTLIGHT_SLIDES = [
   {
     id: 'ai-engineering',
-    eyebrow: 'ClassHarmony (CH+)',
+    eyebrow: 'EKO',
     title: 'Master Enterprise AI & Production Systems',
     cta: 'Enroll Now',
     courseId: 'enterprise-ai-architecture',
@@ -286,9 +287,9 @@ export function CoursesPage() {
   }, []);
 
   usePageSeo({
-    title: 'All Courses — ClassHarmony (CH+)',
+    title: 'All Courses — EKO',
     description:
-      'Browse the complete ClassHarmony (CH+) catalog across Business, Tech, Design, Leadership, and Data & AI with advanced sidebar filtering.',
+      'Browse the complete EKO catalog across Business, Tech, Design, Leadership, and Data & AI with advanced sidebar filtering.',
     path: '/courses',
   });
 
@@ -703,10 +704,10 @@ export function CoursesPage() {
           <div className="flex items-center gap-6 shrink-0">
             <Link
               to="/"
-              className="inline-flex items-center whitespace-nowrap font-display text-lg font-semibold tracking-tight text-white"
+              className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-90"
+              aria-label="EKO home"
             >
-              <span>ClassHarmony</span>
-              <span className="ml-1 text-amber-400">(CH+)</span>
+              <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
             </Link>
 
             <nav className="hidden items-center gap-1 text-[13.5px] font-medium text-slate-300 lg:flex">

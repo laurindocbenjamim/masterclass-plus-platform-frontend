@@ -118,7 +118,7 @@ export async function askCourseAdvisor(
     } else if (prompt.includes('background') || prompt.includes('experience') || prompt.includes('beginner')) {
       answer = record.advisor.backgroundAnswer;
     } else if (prompt.includes('price') || prompt.includes('cost') || prompt.includes('free')) {
-      answer = `"${record.course.title}" includes a 7-day free trial via ClassHarmony (CH+) Plus (${record.promoPriceYearly}) or standalone full access for $${record.course.price} USD.`;
+      answer = `"${record.course.title}" includes a 7-day free trial via EKO Plus (${record.promoPriceYearly}) or standalone full access for $${record.course.price} USD.`;
     } else if (prompt.includes('tool') || prompt.includes('skill')) {
       answer = `You will practice hands-on tools including ${record.tools.slice(0, 4).join(', ')} alongside core skills like ${record.skills.slice(0, 3).join(', ')}.`;
     } else {

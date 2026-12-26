@@ -70,7 +70,7 @@ export function SearchModal({
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-16 backdrop-blur-md sm:pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Search ClassHarmony (CH+)"
+      aria-label="Search EKO"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

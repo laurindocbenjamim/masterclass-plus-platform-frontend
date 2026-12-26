@@ -31,6 +31,7 @@ import { CourseAdvisorSidebar } from '../components/CourseAdvisorSidebar';
 import { EditorialArtwork } from '../components/EditorialArtwork';
 import { AvatarPortrait } from '../components/AvatarPortrait';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
@@ -144,11 +145,11 @@ export function CourseDetailPage() {
 
   usePageSeo({
     title: record
-      ? `${record.course.title} — ClassHarmony (CH+)`
-      : 'Loading Course — ClassHarmony (CH+)',
+      ? `${record.course.title} — EKO`
+      : 'Loading Course — EKO',
     description: record
       ? record.heroSubtitle
-      : 'Explore practitioner-led masterclasses on ClassHarmony (CH+).',
+      : 'Explore practitioner-led masterclasses on EKO.',
     path: courseId ? `/courses/${courseId}` : '/courses',
     type: 'article',
     jsonLd: record
@@ -159,7 +160,7 @@ export function CourseDetailPage() {
           description: record.course.description,
           provider: {
             '@type': 'Organization',
-            name: `${record.partnerName} · ClassHarmony (CH+)`,
+            name: `${record.partnerName} · EKO`,
           },
           offers: {
             '@type': 'Offer',
@@ -193,7 +194,7 @@ export function CourseDetailPage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@classharmony-demo.com',
+    email: 'alex.morgan@eko-demo.com',
   };
 
   const isEnrolled = record ? enrolledCourseIds.includes(record.id) : false;
@@ -213,9 +214,8 @@ export function CourseDetailPage() {
     return (
       <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
-          <Link to="/" className="inline-flex items-center font-display text-xl font-semibold tracking-tight text-white">
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+          <Link to="/" aria-label="EKO home" className="inline-flex items-center">
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
           <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
         </header>
@@ -232,9 +232,8 @@ export function CourseDetailPage() {
   if (notFound || !record) {
     return (
       <div className="ch-light-theme flex min-h-screen flex-col items-center justify-center bg-[#FFFFFF] px-6 text-center text-slate-900">
-        <Link to="/" className="mb-8 inline-flex items-center font-display text-2xl font-semibold text-white">
-          <span>ClassHarmony</span>
-          <span className="ml-1 text-amber-400">(CH+)</span>
+        <Link to="/" aria-label="EKO home" className="mb-8 inline-flex items-center">
+          <EkoLogo surface="light" imgClassName="h-9 w-auto" />
         </Link>
         <h1 className="font-display text-3xl font-semibold text-white">Course not found</h1>
         <p className="mt-2 max-w-md text-sm text-zinc-400">
@@ -259,10 +258,10 @@ export function CourseDetailPage() {
         <div className="flex items-center gap-5 shrink-0">
           <Link
             to="/"
-            className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white transition-opacity hover:opacity-85"
+            aria-label="EKO home"
+            className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-85"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
@@ -366,7 +365,7 @@ export function CourseDetailPage() {
           <button
             type="button"
             onClick={() =>
-              triggerToast(`Enrolled in ${enrolledCourseIds.length} active ClassHarmony (CH+) programs.`)
+              triggerToast(`Enrolled in ${enrolledCourseIds.length} active EKO programs.`)
             }
             aria-label="Notifications"
             className="hidden h-9 w-9 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white sm:inline-flex"
@@ -552,7 +551,7 @@ export function CourseDetailPage() {
                 <p className="flex flex-wrap items-center gap-1.5">
                   <span>{t('includedWith')}</span>
                   <span className="font-display text-[13px] font-semibold text-white">
-                    ClassHarmony <span className="text-amber-400">(CH+)</span> Plus
+                    EKO Plus
                   </span>
                   <span aria-hidden="true">·</span>
                   <button

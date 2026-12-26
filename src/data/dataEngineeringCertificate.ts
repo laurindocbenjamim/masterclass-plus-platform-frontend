@@ -10,10 +10,10 @@ export const DATA_ENGINEERING_COURSE_ID = 'masterclass-data-engineering';
 
 export const DATA_ENGINEERING_BASE_COURSE: Course = {
   id: DATA_ENGINEERING_COURSE_ID,
-  title: 'ClassHarmony (CH+) Data Engineering Professional Certificate',
+  title: 'EKO Data Engineering Professional Certificate',
   category: 'Data & AI',
-  instructor: 'ClassHarmony (CH+) Data Labs Team',
-  instructorRole: 'Principal Data Engineering Faculty, ClassHarmony (CH+)',
+  instructor: 'EKO Data Labs Team',
+  instructorRole: 'Principal Data Engineering Faculty, EKO',
   duration: '6 months · 10 hrs/wk',
   lessons: 16,
   level: 'Foundation',
@@ -316,7 +316,7 @@ export const DATA_ENGINEERING_SERIES: CourseSeriesItem[] = [
     summary:
       'Design star and snowflake schemas, load enterprise data warehouses, run CUBE and ROLLUP aggregations, and maintain materialized query tables.',
     whatYouWillLearn: [
-      'Job-ready data warehousing skills in just 6 weeks, supported by practical experience and a ClassHarmony (CH+) credential.',
+      'Job-ready data warehousing skills in just 6 weeks, supported by practical experience and a EKO credential.',
       'Design and populate a data warehouse, and model and query data using CUBE, ROLLUP, and materialized views.',
       'Identify popular data analytics and business intelligence tools and vendors and create data visualizations using BI analytics suites.',
       'Design and load data into a data warehouse, write aggregation queries, create materialized query tables, and create an analytics dashboard.',
@@ -686,7 +686,7 @@ export const DATA_ENGINEERING_SERIES: CourseSeriesItem[] = [
     accentHex: '#F59E0B',
     motif: 'contour',
     summary:
-      'Build a standout portfolio, navigate SQL and architecture interview rounds, and present your ClassHarmony (CH+) capstone work with executive clarity.',
+      'Build a standout portfolio, navigate SQL and architecture interview rounds, and present your EKO capstone work with executive clarity.',
     whatYouWillLearn: [
       'Describe the role of a data engineer and some career path options as well as the prospective opportunities in the field.',
       'Explain how to build a foundation for a job search, including researching job listings, writing a resume, and making a portfolio of work.',
@@ -699,10 +699,10 @@ export const DATA_ENGINEERING_SERIES: CourseSeriesItem[] = [
 
 export const DATA_ENGINEERING_INSTRUCTORS: CourseInstructorRef[] = [
   {
-    name: 'ClassHarmony (CH+) Data Labs Team',
+    name: 'EKO Data Labs Team',
     role: 'Curriculum Architecture & Hands-On Labs',
     initials: 'ML',
-    organization: 'ClassHarmony (CH+)',
+    organization: 'EKO',
     coursesCount: 93,
     learnersLabel: '2,148,629 learners',
   },
@@ -710,7 +710,7 @@ export const DATA_ENGINEERING_INSTRUCTORS: CourseInstructorRef[] = [
     name: 'Henrik Lindholm',
     role: 'Chief Data Architect, Distributed Systems',
     initials: 'HL',
-    organization: 'ClassHarmony (CH+)',
+    organization: 'EKO',
     coursesCount: 10,
     learnersLabel: '871,874 learners',
   },
@@ -718,7 +718,7 @@ export const DATA_ENGINEERING_INSTRUCTORS: CourseInstructorRef[] = [
     name: 'Priya Subramanian',
     role: 'Principal Engineer, Spark & Lakehouse Platforms',
     initials: 'PS',
-    organization: 'ClassHarmony (CH+)',
+    organization: 'EKO',
     coursesCount: 37,
     learnersLabel: '2,682,727 learners',
   },
@@ -733,7 +733,7 @@ export const DATA_ENGINEERING_REVIEWS: CourseReviewRecord[] = [
     date: 'Dec 2026',
     title: 'Opened my eyes to modern data engineering',
     comment:
-      'The ClassHarmony (CH+) Data Engineering Professional Certificate opened my eyes to the wonderful world of data. It also gave me the basics to start doing some data projects on my own in order to remain competitive.',
+      'The EKO Data Engineering Professional Certificate opened my eyes to the wonderful world of data. It also gave me the basics to start doing some data projects on my own in order to remain competitive.',
   },
   {
     id: 'mde-r2',
@@ -771,7 +771,7 @@ export const DATA_ENGINEERING_OUTCOMES: CourseOutcomeMetric[] = [
   {
     label: 'Flexible pace',
     value: '6 months',
-    detail: 'at 10 hours a week, self-paced with a shareable ClassHarmony (CH+) Career Certificate.',
+    detail: 'at 10 hours a week, self-paced with a shareable EKO Career Certificate.',
   },
 ];
 

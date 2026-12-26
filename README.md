@@ -1,4 +1,4 @@
-# ClassHarmony (CH+)
+# EKO
 
 A dark-mode educational platform built by **kemetizlab** showcasing practitioner-led masterclasses across **Business**, **Tech**, **Design**, **Leadership**, and **Data & AI**.
 
@@ -208,4 +208,4 @@ npm run start    # Start production server (node server.ts)
 
 ---
 
-© 2026 ClassHarmony (CH+) · **kemetizlab**. All rights reserved.
+© 2026 EKO · **kemetizlab**. All rights reserved.

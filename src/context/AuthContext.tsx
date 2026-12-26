@@ -39,7 +39,7 @@ interface AuthContextValue {
 const DEFAULT_DEMO_USER: DemoUser = {
   id: 'usr_demo_01',
   name: 'Alex Morgan',
-  email: 'alex.morgan@classharmony-demo.com',
+  email: 'alex.morgan@eko-demo.com',
   initials: 'AM',
   role: 'Engineering Manager',
   provider: 'demo',

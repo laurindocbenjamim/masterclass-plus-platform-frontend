@@ -579,7 +579,7 @@ export function buildLabData(
   return {
     intro: `In this hands-on lab for "${moduleTitle}", you will walk through a realistic ${category.toLowerCase()} scenario inside the ${partner} practice environment.`,
     launchNote:
-      'Clicking on the "Launch App" button opens the guided checklist and interactive sandbox directly inside your player without leaving ClassHarmony (CH+).',
+      'Clicking on the "Launch App" button opens the guided checklist and interactive sandbox directly inside your player without leaving EKO.',
     appName: `${partner} Studio Lab`,
     steps: [
       `Load the starter baseline for "${lessonTitle}".`,

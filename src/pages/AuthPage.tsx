@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { EkoLogo } from '../components/EkoLogo';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useAuth, DemoUser } from '../context/AuthContext';
 import {
@@ -112,10 +113,10 @@ export function AuthPage({ mode }: AuthPageProps) {
     : '/dashboard';
 
   usePageSeo({
-    title: isRegister ? 'Create Account — ClassHarmony (CH+)' : 'Sign In — ClassHarmony (CH+)',
+    title: isRegister ? 'Create Account — EKO' : 'Sign In — EKO',
     description: isRegister
-      ? 'Register for ClassHarmony (CH+) to access summit-grade masterclasses in Business, Tech, Design, Leadership, and Data & AI.'
-      : 'Sign in to your ClassHarmony (CH+) account to continue your active courses and progress.',
+      ? 'Register for EKO to access summit-grade masterclasses in Business, Tech, Design, Leadership, and Data & AI.'
+      : 'Sign in to your EKO account to continue your active courses and progress.',
     path: isRegister ? '/register' : '/login',
   });
 
@@ -162,10 +163,10 @@ export function AuthPage({ mode }: AuthPageProps) {
       <header className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5 sm:px-8 lg:px-12">
         <Link
           to="/"
-          className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white hover:opacity-85 sm:text-xl"
+          className="inline-flex items-center transition-opacity hover:opacity-90"
+          aria-label="EKO home"
         >
-          <span>ClassHarmony</span>
-          <span className="ml-1 text-amber-400">(CH+)</span>
+          <EkoLogo surface="dark" imgClassName="h-7 w-auto sm:h-8" />
         </Link>
 
         <Link

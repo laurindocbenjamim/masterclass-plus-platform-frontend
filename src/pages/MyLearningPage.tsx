@@ -23,6 +23,7 @@ import { Footer } from '../components/Footer';
 import { ContactModal } from '../components/ContactModal';
 import { SearchModal } from '../components/SearchModal';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { detectInjectionAttempt, sanitizeSearchQuery, sanitizeText } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
@@ -172,9 +173,9 @@ export function MyLearningPage() {
   }, [user, loginDemoUser]);
 
   usePageSeo({
-    title: 'My Learning — ClassHarmony (CH+)',
+    title: 'My Learning — EKO',
     description:
-      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on ClassHarmony (CH+).',
+      'Track your in-progress courses, completed masterclasses, gained skills, certificates, and learning calendar on EKO.',
     path: '/my-learning',
     noIndex: true,
   });
@@ -182,7 +183,7 @@ export function MyLearningPage() {
   const activeUser = user ?? {
     name: 'Alex Morgan',
     initials: 'AM',
-    email: 'alex.morgan@classharmony-demo.com',
+    email: 'alex.morgan@eko-demo.com',
   };
 
   // Combine user's enrolled courses with catalog records so the feed feels populated like the screenshot
@@ -318,10 +319,10 @@ export function MyLearningPage() {
         <div className="flex items-center gap-5 shrink-0">
           <Link
             to="/"
-            className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white hover:opacity-85"
+            aria-label="EKO home"
+            className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-85"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">
@@ -724,7 +725,7 @@ export function MyLearningPage() {
                     </h2>
                     <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
                       Finish all modules inside any enrolled series to earn your verified
-                      ClassHarmony (CH+) certificate here.
+                      EKO certificate here.
                     </p>
                     <button
                       type="button"

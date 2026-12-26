@@ -1497,7 +1497,7 @@ export function EkoPage() {
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-[11.5px] text-zinc-500">
             <span>© {new Date().getFullYear()} eko+. All rights reserved.</span>
             <Link to="/" className="transition-colors hover:text-zinc-300">
-              Back to ClassHarmony (CH+)
+              Back to EKO
             </Link>
           </div>
         </div>
