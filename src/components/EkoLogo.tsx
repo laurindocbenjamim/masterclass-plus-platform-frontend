@@ -29,9 +29,10 @@ export function EkoLogo({
 
   const plusColor = surface === 'dark' ? 'text-[#7C75FF]' : 'text-[#5B52F0]';
   const dotColor = surface === 'dark' ? 'bg-[#7C75FF]' : 'bg-[#5B52F0]';
+  const borderColor = surface === 'dark' ? 'border-[#7C75FF]' : 'border-[#5B52F0]';
 
   return (
-    <span className={`inline-flex shrink-0 items-center leading-none pt-[0.22em] ${className}`}>
+    <span className={`inline-flex shrink-0 items-center rounded-xl border-2 ${borderColor} px-3 py-1.5 leading-none pt-[0.35em] ${className}`}>
       <EkoWordmark
         prefixDot
         dark={surface === 'dark'}
