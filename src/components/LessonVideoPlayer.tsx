@@ -1,4 +1,4 @@
-import { CheckCircle2, PlayCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import type { LessonVideoInfo } from '../types/content';
 
 interface LessonVideoPlayerProps {
@@ -9,8 +9,8 @@ interface LessonVideoPlayerProps {
 }
 
 /**
- * Bunny Stream embed player for lessons that have a registered external video.
- * The iframe is loaded directly from the provider URL stored in the backend.
+ * External video embed player for lessons that have a registered video.
+ * The iframe is loaded directly from the URL stored in the backend.
  */
 export function LessonVideoPlayer({
   video,
@@ -35,17 +35,7 @@ export function LessonVideoPlayer({
           className="absolute inset-0 h-full w-full border-0"
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-4 py-3">
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <PlayCircle className="h-4 w-4 text-amber-400" />
-          <span>
-            {video.provider === 'bunny' ? 'Bunny Stream' : video.provider}
-            <span className="mx-1.5 text-zinc-600">·</span>
-            <span className="font-mono text-[11px] text-zinc-500">
-              video_id: {video.video_id}
-            </span>
-          </span>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-white/[0.08] px-4 py-3">
         <button
           type="button"
           onClick={onComplete}

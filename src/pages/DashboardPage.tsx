@@ -403,7 +403,7 @@ function DashboardPageContent({
   return (
     <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
       {/* TOP BAR matching reference screenshots in dark obsidian/amber theme */}
-      <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/95 px-4 backdrop-blur-xl sm:px-6">
+      <header className="sticky top-0 z-40 flex h-[68px] items-center justify-between gap-4 border-b border-white/[0.08] bg-[#09090B]/90 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
           <Link
             to="/"

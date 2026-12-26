@@ -160,6 +160,8 @@ describe('Dynamic backend-backed course catalog', () => {
     cy.get('iframe[data-testid="lesson-video-player"]', { timeout: 20000 })
       .should('be.visible')
       .and('have.attr', 'src', playUrl);
+    cy.contains('Bunny Stream').should('not.exist');
+    cy.contains('video_id:').should('not.exist');
     cy.request({ url: playUrl, failOnStatusCode: false })
       .its('status')
       .should('eq', 200);
