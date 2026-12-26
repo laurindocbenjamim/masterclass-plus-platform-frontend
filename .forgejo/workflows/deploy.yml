@@ -32,8 +32,8 @@ jobs:
           script: |
             cd ~/apps/eko-academy-platform/eko-masterclass-frontends
             git -c http.sslVerify=false fetch origin
-            git checkout -B <tua-branch> origin/<tua-branch>
-            git -c http.sslVerify=false pull origin <tua-branch>
+            git checkout -B main origin/main
+            git -c http.sslVerify=false pull origin main
 
             cd frontend-main
             docker compose up -d --build --remove-orphans
