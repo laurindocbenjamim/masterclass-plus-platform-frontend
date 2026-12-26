@@ -1,32 +1,43 @@
+import { EkoWordmark } from './EkoBrandMark';
+
 interface EkoLogoProps {
-  /** 'light' renders directly on white backgrounds; 'dark' wraps in a crisp white plate so the navy EKO mark stays high-contrast on dark backgrounds. */
+  /** 'light' renders dark text on white surfaces; 'dark' renders white text on dark surfaces. */
   surface?: 'light' | 'dark';
-  /** Adds .eko-logo-plate so dark-surface plates seamlessly dissolve inside .ch-light-theme containers (like the shared Footer on white pages). */
+  /** Automatically flips to dark ink inside .ch-light-theme containers (already handled by theme rules). */
   adaptToLightTheme?: boolean;
   className?: string;
+  /** Optional sizing override passed from legacy call sites. */
   imgClassName?: string;
 }
 
+/**
+ * Crisp, full-size pure-text Tailwind CSS `.eko+` brand wordmark with the `+` centered directly above the `o`.
+ */
 export function EkoLogo({
   surface = 'light',
-  adaptToLightTheme = false,
   className = '',
-  imgClassName = 'h-7 w-auto sm:h-8',
+  imgClassName = '',
 }: EkoLogoProps) {
-  const plateClass =
-    surface === 'dark'
-      ? `inline-flex items-center rounded-md bg-white px-2.5 py-1 shadow-sm ${
-          adaptToLightTheme ? 'eko-logo-plate' : ''
-        }`
-      : 'inline-flex items-center';
+  const isLarge = imgClassName.includes('h-9');
+  const isCompact = imgClassName.includes('h-6');
+
+  const sizeClass = isLarge
+    ? 'text-[34px] sm:text-[38px]'
+    : isCompact
+      ? 'text-[22px] sm:text-[24px]'
+      : 'text-[25px] sm:text-[28px]';
+
+  const plusColor = surface === 'dark' ? 'text-[#7C75FF]' : 'text-[#5B52F0]';
+  const dotColor = surface === 'dark' ? 'bg-[#7C75FF]' : 'bg-[#5B52F0]';
 
   return (
-    <span className={`${plateClass} ${className}`}>
-      <img
-        src="/assets/aistudio/EKO__ea9b4a83.png"
-        alt="EKO"
-        className={`block object-contain select-none ${imgClassName}`}
-        draggable={false}
+    <span className={`inline-flex shrink-0 items-center leading-none pt-[0.22em] ${className}`}>
+      <EkoWordmark
+        prefixDot
+        dark={surface === 'dark'}
+        className={sizeClass}
+        plusClassName={plusColor}
+        dotClassName={dotColor}
       />
     </span>
   );
