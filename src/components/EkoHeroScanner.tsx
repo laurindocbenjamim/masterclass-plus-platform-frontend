@@ -64,9 +64,14 @@ interface ImgProjection {
 const IMAGE_ASPECT = 16 / 9;
 const ALIGN_X = 0.5;
 const ALIGN_Y = 0.25;
-const BG_SCALE = 1.1; // Extra bleed margin so slow vertical top-to-bottom pan never exposes edges
+const BG_SCALE = 1.16; // Extra bleed margin so diagonal top-left to bottom-right drift never exposes edges
 
-function computeScaledCoverProjection(cw: number, ch: number, driftY: number): ImgProjection {
+function computeScaledCoverProjection(
+  cw: number,
+  ch: number,
+  driftX: number,
+  driftY: number
+): ImgProjection {
   if (cw <= 0 || ch <= 0) {
     return { ox: 0, oy: 0, ow: 0, oh: 0, cw: 0, ch: 0 };
   }
@@ -80,10 +85,10 @@ function computeScaledCoverProjection(cw: number, ch: number, driftY: number): I
     oh = ch;
     ow = ch * IMAGE_ASPECT;
   }
-  // Account for centered CSS scale(BG_SCALE) + translate3d(0, driftY, 0)
+  // Account for centered CSS scale(BG_SCALE) + translate3d(driftX, driftY, 0)
   const scaledW = ow * BG_SCALE;
   const scaledH = oh * BG_SCALE;
-  const ox = (cw - scaledW) * ALIGN_X;
+  const ox = (cw - scaledW) * ALIGN_X + driftX;
   const oy = (ch - oh) * ALIGN_Y - (scaledH - oh) * 0.5 + driftY;
   return { ox, oy, ow: scaledW, oh: scaledH, cw, ch };
 }
@@ -216,16 +221,19 @@ export function EkoHeroScanner({
     const loop = (now: number) => {
       const { cw, ch } = sizeRef.current;
       if (cw > 0 && ch > 0) {
-        // Gentle slow top-to-bottom vertical drift (~22s full cycle, smooth sinusoidal ease)
+        // Faster smooth diagonal drift from top-left to bottom-right (~11s full cycle)
         const elapsedSec = (now - startTime) * 0.001;
-        const maxDriftPx = reducedRef.current ? 0 : Math.min(28, ch * 0.042);
-        const driftY = Math.sin(elapsedSec * ((Math.PI * 2) / 22) - Math.PI / 2) * maxDriftPx;
+        const phase = Math.sin(elapsedSec * ((Math.PI * 2) / 11) - Math.PI / 2);
+        const maxDriftX = reducedRef.current ? 0 : Math.min(48, cw * 0.045);
+        const maxDriftY = reducedRef.current ? 0 : Math.min(34, ch * 0.052);
+        const driftX = phase * maxDriftX;
+        const driftY = phase * maxDriftY;
 
         if (bgImgRef.current) {
-          bgImgRef.current.style.transform = `translate3d(0, ${driftY}px, 0) scale(${BG_SCALE})`;
+          bgImgRef.current.style.transform = `translate3d(${driftX}px, ${driftY}px, 0) scale(${BG_SCALE})`;
         }
 
-        const proj = computeScaledCoverProjection(cw, ch, driftY);
+        const proj = computeScaledCoverProjection(cw, ch, driftX, driftY);
 
         // Keep clickable hotspots locked to the drifting shelf objects
         HERO_SCAN_ITEMS.forEach((item, idx) => {

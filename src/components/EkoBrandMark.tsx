@@ -5,6 +5,7 @@ interface EkoWordmarkProps {
   capitalized?: boolean;
   className?: string;
   plusClassName?: string;
+  dotClassName?: string;
   dark?: boolean;
 }
 
@@ -16,6 +17,7 @@ export function EkoWordmark({
   capitalized = false,
   className = '',
   plusClassName = '',
+  dotClassName = '',
   dark = false,
 }: EkoWordmarkProps) {
   const lead = capitalized ? 'Ek' : 'ek';
@@ -26,7 +28,14 @@ export function EkoWordmark({
       } ${className}`}
       aria-label={prefixDot ? '.eko+' : capitalized ? 'Eko+' : 'eko+'}
     >
-      {prefixDot && <span className="mr-[0.04em]">.</span>}
+      {prefixDot && (
+        <span
+          aria-hidden="true"
+          className={`mr-[0.14em] inline-block h-[0.22em] w-[0.22em] shrink-0 rounded-full ${
+            dotClassName || 'bg-current'
+          }`}
+        />
+      )}
       <span>{lead}</span>
       <span className="relative inline-block">
         <span
