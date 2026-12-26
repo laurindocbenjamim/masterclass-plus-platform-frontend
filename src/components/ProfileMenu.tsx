@@ -6,12 +6,13 @@ import { useLanguage } from '../context/LanguageContext';
 interface ProfileMenuProps {
   initials: string;
   userName: string;
+  avatarUrl?: string | null;
   onNotify?: (message: string) => void;
 }
 
-export function ProfileMenu({ initials, userName, onNotify }: ProfileMenuProps) {
+export function ProfileMenu({ initials, userName, avatarUrl, onNotify }: ProfileMenuProps) {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const { t, openLanguageModal } = useLanguage();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -54,20 +55,37 @@ export function ProfileMenu({ initials, userName, onNotify }: ProfileMenuProps) 
         aria-expanded={isOpen}
         aria-label={`Open profile menu for ${userName}`}
         title={userName}
-        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+        data-testid="profile-menu-button"
+        className={`inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
           isOpen
             ? 'border-amber-400 bg-amber-400/25 text-white'
             : 'border-amber-400/40 bg-amber-400/15 text-amber-300 hover:bg-amber-400/25'
         }`}
       >
-        {initials.slice(0, 1)}
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={userName}
+            data-testid="profile-avatar-image"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span data-testid="profile-avatar-initials">{initials.slice(0, 2)}</span>
+        )}
       </button>
 
       {isOpen && (
         <div
           role="menu"
+          data-testid="profile-menu-popup"
           className="animate-modal-in absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-2xl border border-white/12 bg-[#111114] shadow-2xl shadow-black/60"
         >
+          <div className="border-b border-white/[0.08] px-5 py-3.5">
+            <p className="truncate text-sm font-semibold text-white">{userName}</p>
+            {user?.email && (
+              <p className="mt-0.5 truncate text-[11px] text-zinc-400">{user.email}</p>
+            )}
+          </div>
           <div className="py-2">
             <button
               type="button"

@@ -346,6 +346,7 @@ export function IndividualCoursePage() {
             <ProfileMenu
               initials={user.initials}
               userName={user.name}
+              avatarUrl={user.avatarUrl}
               onNotify={triggerToast}
             />
           ) : (

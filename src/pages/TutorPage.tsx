@@ -2,6 +2,8 @@ import { FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Bot, CheckCircle2, GraduationCap, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCourseCatalog } from '../context/CourseCatalogContext';
+import { useAuth } from '../context/AuthContext';
+import { ProfileMenu } from '../components/ProfileMenu';
 import {
   apiCheckout,
   apiEvaluateSubmission,
@@ -51,6 +53,7 @@ export function TutorPage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const { records, loading } = useCourseCatalog();
+  const { user } = useAuth();
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState<ChatLine[]>([]);
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
@@ -194,18 +197,23 @@ export function TutorPage() {
           <span className="text-zinc-700">|</span>
           <h1 className="font-display text-xl font-semibold text-white">AI Tutor &amp; Grading</h1>
         </div>
-        <select
-          value={record.id}
-          onChange={(event) => navigate(`/tutor/${event.target.value}`)}
-          className="rounded-lg border border-white/12 bg-[#111114] px-3 py-2 text-xs text-white"
-          aria-label="Select course"
-        >
-          {records.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.course.title}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-2">
+          <select
+            value={record.id}
+            onChange={(event) => navigate(`/tutor/${event.target.value}`)}
+            className="rounded-lg border border-white/12 bg-[#111114] px-3 py-2 text-xs text-white"
+            aria-label="Select course"
+          >
+            {records.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.course.title}
+              </option>
+            ))}
+          </select>
+          {user && (
+            <ProfileMenu initials={user.initials} userName={user.name} avatarUrl={user.avatarUrl} />
+          )}
+        </div>
       </header>
 
       <main className="mx-auto grid max-w-[1400px] grid-cols-1 gap-5 lg:grid-cols-2">

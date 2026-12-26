@@ -13,6 +13,7 @@ import {
   type DiagnosticQuestionApi,
   type SyllabusItemApi,
 } from '../services/platformApi';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { usePageSeo } from '../utils/seo';
 
 const badgeStyle: Record<string, string> = {
@@ -25,6 +26,7 @@ export function AdaptivePage() {
   const { courseId } = useParams();
   const navigate = useNavigate();
   const { records, loading } = useCourseCatalog();
+  const { user } = useAuth();
   const [questions, setQuestions] = useState<DiagnosticQuestionApi[]>([]);
   const [syllabus, setSyllabus] = useState<SyllabusItemApi[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -143,18 +145,23 @@ export function AdaptivePage() {
             <BrainCircuit className="h-5 w-5 text-amber-400" /> Adaptive Learning Path
           </h1>
         </div>
-        <select
-          value={record.id}
-          onChange={(event) => navigate(`/adaptive/${event.target.value}`)}
-          className="rounded-lg border border-white/12 bg-[#111114] px-3 py-2 text-xs text-white"
-          aria-label="Select course"
-        >
-          {records.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.course.title}
-            </option>
-          ))}
-        </select>
+        <div className="flex items-center gap-2">
+          <select
+            value={record.id}
+            onChange={(event) => navigate(`/adaptive/${event.target.value}`)}
+            className="rounded-lg border border-white/12 bg-[#111114] px-3 py-2 text-xs text-white"
+            aria-label="Select course"
+          >
+            {records.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.course.title}
+              </option>
+            ))}
+          </select>
+          {user && (
+            <ProfileMenu initials={user.initials} userName={user.name} avatarUrl={user.avatarUrl} />
+          )}
+        </div>
       </header>
 
       <main className="mx-auto max-w-[1100px] space-y-5">

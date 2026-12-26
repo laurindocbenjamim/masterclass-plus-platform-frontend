@@ -452,6 +452,7 @@ export function MyLearningPage() {
           <ProfileMenu
             initials={activeUser.initials}
             userName={activeUser.name}
+            avatarUrl={user?.avatarUrl}
             onNotify={triggerToast}
           />
         </div>

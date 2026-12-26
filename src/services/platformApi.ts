@@ -89,6 +89,7 @@ export interface ApiUserProfile {
   role: string;
   provider: string;
   mfa_enabled?: boolean;
+  avatarUrl?: string | null;
   preferences?: UserPreferencesApi;
   memberSince: string;
 }

@@ -34,6 +34,7 @@ export interface AuthUser {
   role: string;
   provider: AuthProviderType;
   mfaEnabled: boolean;
+  avatarUrl?: string | null;
   language: UserLanguage;
   careerGoal: string;
   memberSince: string;
@@ -87,6 +88,7 @@ function mapApiProfile(profile: ApiUserProfile): AuthUser {
     role: profile.role,
     provider: normalizeProvider(profile.provider),
     mfaEnabled: Boolean(profile.mfa_enabled),
+    avatarUrl: profile.avatarUrl ?? null,
     language: normalizeLanguage(profile.preferences?.language),
     careerGoal: profile.preferences?.career_goal || DEFAULT_CAREER_GOAL,
     memberSince: profile.memberSince,

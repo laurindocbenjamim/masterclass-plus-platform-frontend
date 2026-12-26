@@ -1,6 +1,8 @@
 import { Search, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import { ProfileMenu } from './ProfileMenu';
 
 interface FloatingChromeProps {
   onOpenSearch: () => void;
@@ -77,6 +79,7 @@ export function FloatingChrome({
   showLoginButton,
 }: FloatingChromeProps) {
   const { t } = useLanguage();
+  const { user } = useAuth();
   return (
     <>
       {/* Minimal floating top controls — no standard navigation bar */}
@@ -112,19 +115,28 @@ export function FloatingChrome({
             </button>
           </div>
 
-          {/* White Login button appears below Contact once hero Get Started scrolls away */}
-          <Link
-            to="/login"
-            tabIndex={showLoginButton ? 0 : -1}
-            aria-hidden={!showLoginButton}
-            className={`inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full bg-white px-5 text-sm font-semibold text-[#09090B] shadow-lg shadow-black/40 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
-              showLoginButton
-                ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none -translate-y-2 opacity-0'
-            }`}
-          >
-            {t('login')}
-          </Link>
+          {/* Profile avatar + popup when signed in; Login only for guests */}
+          {user ? (
+            <ProfileMenu
+              initials={user.initials}
+              userName={user.name}
+              avatarUrl={user.avatarUrl}
+            />
+          ) : (
+            <Link
+              to="/login"
+              data-testid="floating-login-button"
+              tabIndex={showLoginButton ? 0 : -1}
+              aria-hidden={!showLoginButton}
+              className={`inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full bg-white px-5 text-sm font-semibold text-[#09090B] shadow-lg shadow-black/40 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                showLoginButton
+                  ? 'pointer-events-auto translate-y-0 opacity-100'
+                  : 'pointer-events-none -translate-y-2 opacity-0'
+              }`}
+            >
+              {t('login')}
+            </Link>
+          )}
         </div>
       </div>
 

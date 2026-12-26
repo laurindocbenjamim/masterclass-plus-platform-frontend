@@ -8,6 +8,8 @@ import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { Footer } from '../components/Footer';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { useSiteContent } from '../context/SiteContentContext';
 import { sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
@@ -16,6 +18,7 @@ export function CoursesPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t, shortCode, openLanguageModal } = useLanguage();
+  const { user } = useAuth();
 
   const { siteContent } = useSiteContent();
   const categories = siteContent.courseCategories ?? (['All'] as CourseCategory[]);
@@ -91,12 +94,20 @@ export function CoursesPage() {
           >
             <Search className="h-4 w-4" />
           </button>
-          <Link
-            to="/login"
-            className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
-          >
-            {t('login')}
-          </Link>
+          {user ? (
+            <ProfileMenu
+              initials={user.initials}
+              userName={user.name}
+              avatarUrl={user.avatarUrl}
+            />
+          ) : (
+            <Link
+              to="/login"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4 text-xs font-semibold text-[#09090B] hover:bg-amber-400"
+            >
+              {t('login')}
+            </Link>
+          )}
         </div>
       </header>
 

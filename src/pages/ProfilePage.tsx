@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiMe, apiUpdateProfile } from '../services/platformApi';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { usePageSeo } from '../utils/seo';
 
 /** Authenticated learner profile page with editable user info and MFA (Email OTP) toggle. */
@@ -106,13 +107,18 @@ export function ProfilePage() {
           <span>ClassHarmony</span>
           <span className="ml-1 text-amber-400">(CH+)</span>
         </Link>
-        <Link
-          to="/dashboard"
-          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to dashboard</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to dashboard</span>
+          </Link>
+          {user && (
+            <ProfileMenu initials={user.initials} userName={user.name} avatarUrl={user.avatarUrl} />
+          )}
+        </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-5 py-12 sm:px-8">

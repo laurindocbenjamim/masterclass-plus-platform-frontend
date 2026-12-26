@@ -4,6 +4,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
 import { validateEmail } from '../utils/security';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   onOpenContact: () => void;
@@ -12,6 +13,7 @@ interface FooterProps {
 
 export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [email, setEmail] = useState('');
   const [errorText, setErrorText] = useState('');
   const [status, setStatus] = useState<'idle' | 'error' | 'subscribed'>('idle');
@@ -76,16 +78,26 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   {t('myLearning')}
                 </Link>
               </li>
-              <li>
-                <Link to="/login" className="transition-colors hover:text-white">
-                  {t('login')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/register" className="transition-colors hover:text-white">
-                  {t('register')}
-                </Link>
-              </li>
+              {user ? (
+                <li>
+                  <Link to="/profile" className="transition-colors hover:text-white">
+                    Profile &amp; MFA
+                  </Link>
+                </li>
+              ) : (
+                <>
+                  <li>
+                    <Link to="/login" className="transition-colors hover:text-white">
+                      {t('login')}
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/register" className="transition-colors hover:text-white">
+                      {t('register')}
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 

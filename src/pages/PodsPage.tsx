@@ -16,6 +16,7 @@ import {
   type PodProgressApi,
   type PodSummaryApi,
 } from '../services/platformApi';
+import { ProfileMenu } from '../components/ProfileMenu';
 import { usePageSeo } from '../utils/seo';
 
 function defaultTimezone(): string {
@@ -189,6 +190,11 @@ export function PodsPage() {
         <h1 className="inline-flex items-center gap-2 font-display text-xl font-semibold text-white">
           <Users className="h-5 w-5 text-amber-400" /> Study Pods
         </h1>
+        {user && (
+          <div className="ml-auto">
+            <ProfileMenu initials={user.initials} userName={user.name} avatarUrl={user.avatarUrl} />
+          </div>
+        )}
       </header>
 
       <main className="mx-auto grid max-w-[1200px] grid-cols-1 gap-5 lg:grid-cols-[380px_1fr]">
