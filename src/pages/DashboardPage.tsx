@@ -36,6 +36,7 @@ import {
 } from '../config/courseAccessRules';
 import { EditorialArtwork } from '../components/EditorialArtwork';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { detectInjectionAttempt, sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 import {
@@ -251,8 +252,8 @@ function DashboardPageContent({
   };
 
   usePageSeo({
-    title: `${record.course.title} — ClassHarmony (CH+)`,
-    description: `Active e-learning workspace for ${record.course.title} on ClassHarmony (CH+).`,
+    title: `${record.course.title} — EKO`,
+    description: `Active e-learning workspace for ${record.course.title} on EKO.`,
     path: courseId ? `/dashboard/${courseId}` : '/dashboard',
     noIndex: true,
   });
@@ -407,10 +408,10 @@ function DashboardPageContent({
         <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
           <Link
             to="/"
-            className="inline-flex shrink-0 items-center font-display text-xl font-semibold tracking-tight text-white"
+            aria-label="EKO home"
+            className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
 
           <Link
@@ -767,7 +768,7 @@ function DashboardPageContent({
                         <div className="hidden w-[210px] shrink-0 rotate-[1deg] rounded-xl border border-white/15 bg-[#09090B]/90 p-4 shadow-2xl shadow-black/60 sm:block">
                           <div className="flex items-center justify-between border-b border-white/10 pb-2">
                             <span className="font-display text-[10px] font-semibold text-white">
-                              ClassHarmony <span className="text-amber-400">(CH+)</span>
+                              EKO
                             </span>
                             <Award className="h-3.5 w-3.5 text-amber-400" />
                           </div>
@@ -1365,7 +1366,7 @@ function DashboardPageContent({
           <div className="w-full max-w-lg rounded-2xl border border-amber-400/35 bg-[#111114] p-7 shadow-2xl">
             <div className="flex items-start justify-between">
               <span className="font-display text-lg font-semibold text-white">
-                ClassHarmony <span className="text-amber-400">(CH+)</span>
+                EKO
               </span>
               <button
                 type="button"

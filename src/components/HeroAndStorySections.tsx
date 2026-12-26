@@ -342,7 +342,7 @@ export function HeroAndStorySections({
                     {t('aboutHeading')}
                   </h2>
                   <p className="mt-4 text-[15px] leading-relaxed text-zinc-300">
-                    ClassHarmony (CH+) brings together engineering leaders, design directors, founders,
+                    EKO brings together engineering leaders, design directors, founders,
                     and data architects directly from global technical summits. Every series strips
                     away filler to focus on real trade-offs, production architectures, and
                     repeatable execution.
@@ -450,7 +450,7 @@ export function HeroAndStorySections({
               Built for operators who outgrew generic courses.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-              ClassHarmony (CH+) brings together engineering leaders, design directors, founders, and data
+              EKO brings together engineering leaders, design directors, founders, and data
               architects directly from global technical summits. Every series focuses on real
               trade-offs and repeatable execution.
             </p>

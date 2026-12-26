@@ -52,7 +52,7 @@ export function TestimonialsSection() {
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
               Verified outcomes from engineering leaders, founders, designers, and executives who
-              applied ClassHarmony (CH+) playbooks inside their teams.
+              applied EKO playbooks inside their teams.
             </p>
           </div>
 

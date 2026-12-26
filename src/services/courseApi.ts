@@ -174,8 +174,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResponse
       data: null,
       error:
         error instanceof Error
-          ? `Unable to reach the ClassHarmony (CH+) backend: ${error.message}`
-          : 'Unable to reach the ClassHarmony (CH+) backend.',
+          ? `Unable to reach the EKO backend: ${error.message}`
+          : 'Unable to reach the EKO backend.',
       source: 'masterclass-backend',
       latencyMs: Math.max(1, Math.round(performance.now() - start)),
     };

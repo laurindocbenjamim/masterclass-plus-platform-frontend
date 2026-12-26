@@ -7,6 +7,7 @@ import { CoursePreviewModal } from '../components/CoursePreviewModal';
 import { SearchModal } from '../components/SearchModal';
 import { ContactModal } from '../components/ContactModal';
 import { Footer } from '../components/Footer';
+import { EkoLogo } from '../components/EkoLogo';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { ProfileMenu } from '../components/ProfileMenu';
@@ -41,9 +42,9 @@ export function CoursesPage() {
   }, [validatedCategory]);
 
   usePageSeo({
-    title: 'All Courses — ClassHarmony (CH+)',
+    title: 'All Courses — EKO',
     description:
-      'Browse the complete ClassHarmony (CH+) catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
+      'Browse the complete EKO catalog across Business, Tech, Design, Leadership, and Data & AI with transparent pricing and syllabi.',
     path: '/courses',
   });
 
@@ -61,10 +62,10 @@ export function CoursesPage() {
         <div className="flex items-center gap-5">
           <Link
             to="/"
-            className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white"
+            className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-90"
+            aria-label="EKO home"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
           </Link>
           <span className="hidden h-4 w-px bg-white/15 sm:block" aria-hidden="true" />
           <Link

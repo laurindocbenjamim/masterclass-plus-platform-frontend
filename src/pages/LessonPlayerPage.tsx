@@ -55,6 +55,7 @@ import {
   resolveCourseRules,
 } from '../config/courseAccessRules';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import {
   buildAllModuleGroups,
   formatTimeSec,
@@ -638,8 +639,8 @@ function LessonPlayerContent({
   };
 
   usePageSeo({
-    title: `${currentLesson.title} — ${record.course.title} | ClassHarmony (CH+)`,
-    description: `Study ${currentLesson.title} inside ${record.course.title} on ClassHarmony (CH+).`,
+    title: `${currentLesson.title} — ${record.course.title} | EKO`,
+    description: `Study ${currentLesson.title} inside ${record.course.title} on EKO.`,
     path: `/dashboard/${record.id}/module/${activeModuleIdx}/lesson/${currentLesson.id}`,
     noIndex: true,
   });
@@ -1299,10 +1300,10 @@ function LessonPlayerContent({
 
           <Link
             to="/"
-            className="inline-flex shrink-0 items-center font-display text-lg font-semibold tracking-tight text-white"
+            aria-label="EKO home"
+            className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="light" imgClassName="h-6 w-auto sm:h-7" />
           </Link>
 
           <span className="hidden h-5 w-px bg-white/12 sm:block" aria-hidden="true" />

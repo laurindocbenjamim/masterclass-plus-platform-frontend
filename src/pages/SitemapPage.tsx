@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { EkoLogo } from '../components/EkoLogo';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { useCourseCatalog } from '../context/CourseCatalogContext';
 import { usePageSeo } from '../utils/seo';
@@ -6,9 +7,9 @@ import { usePageSeo } from '../utils/seo';
 export function SitemapPage() {
   const { courses } = useCourseCatalog();
   usePageSeo({
-    title: 'Sitemap — ClassHarmony (CH+)',
+    title: 'Sitemap — EKO',
     description:
-      'Complete HTML and XML sitemap index for all ClassHarmony (CH+) pages, course catalogs, authentication routes, and SEO resources.',
+      'Complete HTML and XML sitemap index for all EKO pages, course catalogs, authentication routes, and SEO resources.',
     path: '/sitemap',
   });
 
@@ -27,10 +28,10 @@ export function SitemapPage() {
       <header className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5 sm:px-8 lg:px-12">
         <Link
           to="/"
-          className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white"
+          className="inline-flex items-center transition-opacity hover:opacity-90"
+          aria-label="EKO home"
         >
-          <span>ClassHarmony</span>
-          <span className="ml-1 text-amber-400">(CH+)</span>
+          <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
         </Link>
 
         <Link

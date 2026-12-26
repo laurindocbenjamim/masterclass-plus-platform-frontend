@@ -123,7 +123,7 @@ export function CourseAdvisorSidebar({
 
   return (
     <aside
-      aria-label="ClassHarmony (CH+) Course Advisor"
+      aria-label="EKO Course Advisor"
       className="flex h-full w-full flex-col border-t border-white/[0.08] bg-[#0C0C0F] text-zinc-100 lg:sticky lg:top-[68px] lg:h-[calc(100vh-68px)] lg:w-[340px] lg:shrink-0 lg:border-l lg:border-t-0 xl:w-[360px]"
     >
       {/* Top Advisor Bar */}

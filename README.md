@@ -1,4 +1,4 @@
-# ClassHarmony (CH+)
+# EKO
 
 A dark-mode educational platform built by **kemetizlab** showcasing practitioner-led masterclasses across **Business**, **Tech**, **Design**, **Leadership**, and **Data & AI**.
 
@@ -133,4 +133,4 @@ and dev server (`CYPRESS_CACHE_FOLDER` can point at a writable cache directory o
 
 ---
 
-© 2026 ClassHarmony (CH+) · **kemetizlab**. All rights reserved.
+© 2026 EKO · **kemetizlab**. All rights reserved.

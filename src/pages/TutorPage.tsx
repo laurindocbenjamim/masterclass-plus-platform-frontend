@@ -74,7 +74,7 @@ export function TutorPage() {
   );
 
   usePageSeo({
-    title: 'AI Tutor & Assignment Grading — ClassHarmony (CH+)',
+    title: 'AI Tutor & Assignment Grading — EKO',
     description:
       'Ask the course-scoped AI tutor, write assignment responses, and receive rubric-based feedback.',
     path: courseId ? `/tutor/${courseId}` : '/tutor',

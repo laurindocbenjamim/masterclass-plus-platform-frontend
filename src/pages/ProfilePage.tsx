@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiMe, apiUpdateProfile } from '../services/platformApi';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { usePageSeo } from '../utils/seo';
 
 /** Authenticated learner profile page with editable user info and MFA (Email OTP) toggle. */
@@ -18,8 +19,8 @@ export function ProfilePage() {
   const [savedNotice, setSavedNotice] = useState('');
 
   usePageSeo({
-    title: 'Profile & Security — ClassHarmony (CH+)',
-    description: 'Manage your ClassHarmony (CH+) profile details and Multi-Factor Authentication.',
+    title: 'Profile & Security — EKO',
+    description: 'Manage your EKO profile details and Multi-Factor Authentication.',
     path: '/profile',
   });
 
@@ -102,10 +103,10 @@ export function ProfilePage() {
       <header className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5 sm:px-8 lg:px-12">
         <Link
           to="/dashboard"
-          className="inline-flex items-center font-display text-lg font-semibold tracking-tight text-white hover:opacity-85 sm:text-xl"
+          className="inline-flex items-center transition-opacity hover:opacity-90"
+          aria-label="EKO home"
         >
-          <span>ClassHarmony</span>
-          <span className="ml-1 text-amber-400">(CH+)</span>
+          <EkoLogo surface="dark" imgClassName="h-7 w-auto sm:h-8" />
         </Link>
         <div className="flex items-center gap-3">
           <Link

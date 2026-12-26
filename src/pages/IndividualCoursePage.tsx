@@ -34,6 +34,7 @@ import { fetchCourseDetailById } from '../services/courseApi';
 import { CourseAdvisorSidebar } from '../components/CourseAdvisorSidebar';
 import { EditorialArtwork } from '../components/EditorialArtwork';
 import { ProfileMenu } from '../components/ProfileMenu';
+import { EkoLogo } from '../components/EkoLogo';
 import { sanitizeSearchQuery } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
 
@@ -149,8 +150,8 @@ export function IndividualCoursePage() {
   }, [topic, record]);
 
   usePageSeo({
-    title: topic ? `${topic.title} — ClassHarmony (CH+)` : 'Course — ClassHarmony (CH+)',
-    description: topic ? topic.summary : 'Individual course welcome page on ClassHarmony (CH+).',
+    title: topic ? `${topic.title} — EKO` : 'Course — EKO',
+    description: topic ? topic.summary : 'Individual course welcome page on EKO.',
     path:
       courseId && moduleId
         ? `/courses/${courseId}/module/${moduleId}`
@@ -196,8 +197,8 @@ export function IndividualCoursePage() {
     return (
       <div className="ch-light-theme min-h-screen bg-[#FFFFFF] text-slate-900">
         <header className="flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#09090B] px-6">
-          <Link to="/" className="font-display text-xl font-semibold text-white">
-            ClassHarmony <span className="ml-0.5 text-amber-400">(CH+)</span>
+          <Link to="/" aria-label="EKO home" className="inline-flex items-center">
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
           <div className="h-9 w-9 animate-pulse rounded-full bg-white/10" />
         </header>
@@ -238,10 +239,10 @@ export function IndividualCoursePage() {
         <div className="flex shrink-0 items-center gap-5">
           <Link
             to="/"
-            className="inline-flex items-center whitespace-nowrap font-display text-xl font-semibold tracking-tight text-white"
+            aria-label="EKO home"
+            className="inline-flex items-center whitespace-nowrap transition-opacity hover:opacity-85"
           >
-            <span>ClassHarmony</span>
-            <span className="ml-1 text-amber-400">(CH+)</span>
+            <EkoLogo surface="light" imgClassName="h-7 w-auto" />
           </Link>
 
           <nav className="hidden items-center gap-5 text-[13.5px] font-medium text-zinc-300 md:flex">

@@ -26,18 +26,18 @@ export function HomePage() {
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
 
   usePageSeo({
-    title: 'ClassHarmony (CH+) — Learn From Industry Leaders',
+    title: 'EKO — Learn From Industry Leaders',
     description:
       'A modern dark-mode educational platform offering practitioner-led masterclasses in business, technology, design, leadership, and data & AI.',
     path: '/',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'EducationalOrganization',
-      name: 'ClassHarmony (CH+)',
-      alternateName: 'ClassHarmony (CH+) by kemetizlab',
+      name: 'EKO',
+      alternateName: 'EKO by kemetizlab',
       description:
         'Practitioner-led masterclasses across business, technology, design, leadership, and data & AI.',
-      url: typeof window !== 'undefined' ? window.location.origin : 'https://classharmony.kemetizlab.com',
+      url: typeof window !== 'undefined' ? window.location.origin : 'https://eko.kemetizlab.com',
     },
   });
 
