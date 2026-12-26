@@ -31,10 +31,16 @@ jobs:
           script_stop: true  # <--- ADICIONA ISTO PARA SEGURANÇA MÁXIMA
           script: |
             cd ~/apps/eko-academy-platform/eko-masterclass-frontends
-            git pull origin main
+            git -c http.sslVerify=false fetch origin
+            git checkout -B <tua-branch> origin/<tua-branch>
+            git -c http.sslVerify=false pull origin <tua-branch>
+
+            cd frontend-main
+            docker compose up -d --build --remove-orphans
+            docker image prune -f
 
             # Atualiza apenas o serviço que sofreu alterações (ex: website) sem afetar os outros
-            docker compose up -d --build --no-deps --remove-orphans frontend-main:eko-masterclass-frontend
+            #docker compose up -d --build --no-deps --remove-orphans frontend-main:eko-masterclass-frontend
 
             # Limpeza de imagens órfãs antigas em disco
-            docker image prune -f
+            #docker image prune -f
