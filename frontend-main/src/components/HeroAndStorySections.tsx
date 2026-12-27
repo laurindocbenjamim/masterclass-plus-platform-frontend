@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { SOCIAL_LINKS, SocialGlyph } from './FloatingChrome';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,6 +10,53 @@ interface HeroAndStorySectionsProps {
   onExploreCourses: () => void;
   onVideoVisibilityChange: (isVisible: boolean) => void;
   onGetStartedVisibilityChange: (isVisible: boolean) => void;
+}
+
+function PhraseWords({
+  text,
+  seed,
+  exiting = false,
+}: {
+  text: string;
+  seed: number;
+  exiting?: boolean;
+}) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((word, index) => {
+        const angle = ((seed * 47 + index * 137.508) % 360) * (Math.PI / 180);
+        const distance = 90 + ((index * 29 + seed * 13) % 80);
+        const spreadX = `${Math.round(Math.cos(angle) * distance * 1.15)}px`;
+        const spreadY = `${Math.round(Math.sin(angle) * distance * 0.75 - 18)}px`;
+        const rotation = `${Math.round(((index * 53 + seed * 31) % 48) - 24)}deg`;
+        const scale = exiting ? 0.82 + ((index * 7 + seed) % 5) * 0.04 : undefined;
+        const delay = exiting
+          ? `${index * 26}ms`
+          : `${60 + index * 55}ms`;
+        const style = {
+          '--hero-wx': spreadX,
+          '--hero-wy': spreadY,
+          '--hero-wr': rotation,
+          '--hero-ws': scale,
+          animationDelay: delay,
+        } as CSSProperties;
+        return (
+          <Fragment key={`${seed}-${index}`}>
+            <span
+              className={`hero-word ${
+                exiting ? 'hero-word-scatter' : 'hero-word-enter'
+              }`}
+              style={style}
+            >
+              {word}
+            </span>
+            {index < words.length - 1 ? ' ' : null}
+          </Fragment>
+        );
+      })}
+    </>
+  );
 }
 
 export function HeroAndStorySections({
@@ -256,7 +304,7 @@ export function HeroAndStorySections({
                 <div
                   key={`exit-${exitingPhraseIdx}`}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-1 animate-hero-phrase-out"
+                  className="pointer-events-none absolute inset-x-0 top-1"
                 >
                   <div className="mb-4 flex items-center gap-3 opacity-55">
                     <span className="inline-block h-[2px] w-6 bg-amber-400/50" />
@@ -265,17 +313,16 @@ export function HeroAndStorySections({
                     </span>
                   </div>
                   <p className="font-display text-[clamp(2.35rem,5.2vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-current [text-wrap:balance]">
-                    {heroPhrases[exitingPhraseIdx].text}
+                    <PhraseWords
+                      text={heroPhrases[exitingPhraseIdx].text}
+                      seed={exitingPhraseIdx}
+                      exiting
+                    />
                   </p>
                 </div>
               )}
 
-              <div
-                key={`active-${activePhraseIdx}`}
-                className={`relative ${
-                  prefersReducedMotion ? '' : 'animate-hero-phrase-in'
-                }`}
-              >
+              <div key={`active-${activePhraseIdx}`} className="relative">
                 <div className="mb-4 flex items-center gap-3">
                   <span className="inline-block h-[2px] w-6 bg-amber-400" aria-hidden="true" />
                   <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-amber-300">
@@ -283,7 +330,10 @@ export function HeroAndStorySections({
                   </span>
                 </div>
                 <h1 className="font-display text-[clamp(2.35rem,5.2vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
-                  {heroPhrases[activePhraseIdx].text}
+                  <PhraseWords
+                    text={heroPhrases[activePhraseIdx].text}
+                    seed={activePhraseIdx}
+                  />
                 </h1>
               </div>
             </div>
