@@ -64,8 +64,8 @@ export function AuthPage({ mode }: AuthPageProps) {
   const rawNext = searchParams.get('next') ?? searchParams.get('redirect');
   const nextPath =
     rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
-      ? sanitizeSafeUrl(rawNext, '/dashboard')
-      : '/dashboard';
+      ? sanitizeSafeUrl(rawNext, '/courses')
+      : '/courses';
 
   usePageSeo({
     title: isRegister ? 'Create Account — EKO' : 'Sign In — EKO',

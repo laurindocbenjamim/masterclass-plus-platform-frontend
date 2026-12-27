@@ -32,7 +32,7 @@ describe('Frontend form validation, sanitization, and dynamic data', () => {
     cy.get('#auth-password').type('password123');
     cy.get('#auth-confirm-password').type('password123');
     cy.get('[data-testid="auth-submit-button"]').click();
-    cy.url().should('include', '/dashboard');
+    cy.url().should('include', '/courses');
   });
 
   it('logs in with the registered email and password against the backend', () => {
@@ -40,7 +40,7 @@ describe('Frontend form validation, sanitization, and dynamic data', () => {
     cy.get('[data-testid="auth-email-input"]').type('ada@example.com');
     cy.get('#auth-password').type('password123');
     cy.get('[data-testid="auth-submit-button"]').click();
-    cy.url().should('include', '/dashboard');
+    cy.url().should('include', '/courses');
     cy.request('/api/v1/auth/me')
       .its('body.user.email')
       .should('eq', 'ada@example.com');
