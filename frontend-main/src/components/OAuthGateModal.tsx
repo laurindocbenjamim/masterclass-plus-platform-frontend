@@ -1,19 +1,8 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, CheckCircle2, Lock, ShieldCheck, X } from 'lucide-react';
 import { EkoLogo } from './EkoLogo';
-import { sanitizeSafeUrl } from '../utils/security';
-
-const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(
-  /\/+$/,
-  ''
-);
-
-function buildSocialLoginUrl(provider: 'google' | 'microsoft', redirectTarget: string): string {
-  // Only keep internal frontend paths as the post-login destination.
-  const sanitized = sanitizeSafeUrl(redirectTarget, '/');
-  const next = sanitized.startsWith('/') && !sanitized.startsWith('//') ? sanitized : '/';
-  return `${API_BASE}/api/v1/auth/social/${provider}/login?next=${encodeURIComponent(next)}`;
-}
+import { getSocialLoginUrl, type SocialAuthProvider } from '../utils/socialAuth';
 
 interface OAuthGateModalProps {
   isOpen: boolean;
@@ -66,7 +55,7 @@ export function OAuthGateModal({
   redirectTarget,
   onClose,
 }: OAuthGateModalProps) {
-  const [signingInProvider, setSigningInProvider] = useState<'google' | 'microsoft' | null>(null);
+  const [signingInProvider, setSigningInProvider] = useState<SocialAuthProvider | null>(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -85,18 +74,20 @@ export function OAuthGateModal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  const handleOAuth = (provider: 'google' | 'microsoft') => {
+  const handleOAuth = (provider: SocialAuthProvider) => {
     setSigningInProvider(provider);
     // Send the browser through the real Kemetiz SSO backend; it redirects
     // back to redirectTarget (including query params) after authentication.
-    window.location.assign(buildSocialLoginUrl(provider, redirectTarget));
+    window.location.assign(getSocialLoginUrl(provider, redirectTarget));
   };
 
-  return (
+  // Portal to body so section stacking contexts (e.g. landing services section)
+  // cannot render the dialog behind later page content.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/75 px-4 py-6 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#09090B]/75 px-4 py-6 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="oauth-gate-title"
@@ -143,6 +134,7 @@ export function OAuthGateModal({
               disabled={signingInProvider !== null}
               onClick={() => handleOAuth('google')}
               data-testid="oauth-gate-google"
+              data-login-url={getSocialLoginUrl('google', redirectTarget)}
               className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
             >
               <GoogleIcon />
@@ -161,6 +153,7 @@ export function OAuthGateModal({
               disabled={signingInProvider !== null}
               onClick={() => handleOAuth('microsoft')}
               data-testid="oauth-gate-microsoft"
+              data-login-url={getSocialLoginUrl('microsoft', redirectTarget)}
               className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
             >
               <MicrosoftIcon />
@@ -189,6 +182,7 @@ export function OAuthGateModal({
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -11,6 +11,7 @@ import {
   validatePassword,
 } from '../utils/security';
 import { usePageSeo } from '../utils/seo';
+import { getSocialLoginUrl, type SocialAuthProvider } from '../utils/socialAuth';
 
 interface AuthPageProps {
   mode: 'login' | 'register';
@@ -44,11 +45,6 @@ function MicrosoftIcon() {
     </svg>
   );
 }
-
-const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '').replace(
-  /\/+$/,
-  ''
-);
 
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate();
@@ -122,10 +118,8 @@ export function AuthPage({ mode }: AuthPageProps) {
   const isMfaStep = searchParams.get('mfa') === '1';
   const mfaEmail = searchParams.get('email') ?? '';
 
-  const handleSocialLogin = (provider: 'google' | 'microsoft') => {
-    window.location.assign(
-      `${API_BASE}/api/v1/auth/social/${provider}/login?next=${encodeURIComponent(nextPath)}`
-    );
+  const handleSocialLogin = (provider: SocialAuthProvider) => {
+    window.location.assign(getSocialLoginUrl(provider, nextPath));
   };
 
   return (

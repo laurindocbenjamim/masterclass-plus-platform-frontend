@@ -31,12 +31,40 @@ describe('Landing services, mentoring, and bootcamps', () => {
     cy.get('#services').contains('button', 'Request').click();
     cy.get('[data-testid="oauth-gate-google"]', { timeout: 5000 })
       .should('be.visible')
-      .and('contain', 'Continue with Google');
+      .and('contain', 'Continue with Google')
+      .and(
+        'have.attr',
+        'data-login-url',
+        '/api/v1/auth/social/google/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+      );
     cy.get('[data-testid="oauth-gate-microsoft"]')
       .should('be.visible')
-      .and('contain', 'Continue with Microsoft');
+      .and('contain', 'Continue with Microsoft')
+      .and(
+        'have.attr',
+        'data-login-url',
+        '/api/v1/auth/social/microsoft/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+      );
     cy.contains('Redirect after login:').should('be.visible');
     cy.contains('/mentoring/request?format=1on1').should('be.visible');
+  });
+
+  it('uses the real Kemetiz OAuth endpoint when the request gate continues with Google', () => {
+    cy.clearCookies();
+    cy.intercept('GET', '**/api/site-content').as('siteContent');
+    cy.intercept('GET', '**/api/v1/auth/social/google/login*', (req) => {
+      expect(req.url).to.include(
+        '/api/v1/auth/social/google/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+      );
+      req.reply({ statusCode: 307, headers: { location: '/login' } });
+    }).as('socialLogin');
+    cy.visit('/');
+    cy.wait('@siteContent', { timeout: 20000 });
+
+    cy.get('#services').contains('button', 'Request').click();
+    cy.get('[data-testid="oauth-gate-google"]').click();
+    cy.wait('@socialLogin');
+    cy.location('pathname').should('eq', '/login');
   });
 
   it('lets guests browse mentoring and bootcamp catalogs without signing in', () => {
