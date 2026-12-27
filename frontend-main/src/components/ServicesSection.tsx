@@ -22,7 +22,9 @@ export function ServicesSection({ onRequestMentoring: _unused }: ServicesSection
   const { user } = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  const mentoringRequestPath = '/mentoring/request?format=1on1';
+  // Request from the landing card sends the visitor to the mentoring catalog
+  // after authentication; the request form itself is reached from there.
+  const mentoringRequestPath = '/mentoring';
 
   const handleRequestClick = () => {
     if (user) {

@@ -35,7 +35,7 @@ describe('Landing services, mentoring, and bootcamps', () => {
       .and(
         'have.attr',
         'data-login-url',
-        '/api/v1/auth/social/google/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+        '/api/v1/auth/social/google/login?next=%2Fmentoring'
       );
     cy.get('[data-testid="oauth-gate-microsoft"]')
       .should('be.visible')
@@ -43,10 +43,10 @@ describe('Landing services, mentoring, and bootcamps', () => {
       .and(
         'have.attr',
         'data-login-url',
-        '/api/v1/auth/social/microsoft/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+        '/api/v1/auth/social/microsoft/login?next=%2Fmentoring'
       );
     cy.contains('Redirect after login:').should('be.visible');
-    cy.contains('/mentoring/request?format=1on1').should('be.visible');
+    cy.contains('/mentoring').should('be.visible');
   });
 
   it('uses the real Kemetiz OAuth endpoint when the request gate continues with Google', () => {
@@ -54,7 +54,7 @@ describe('Landing services, mentoring, and bootcamps', () => {
     cy.intercept('GET', '**/api/site-content').as('siteContent');
     cy.intercept('GET', '**/api/v1/auth/social/google/login*', (req) => {
       expect(req.url).to.include(
-        '/api/v1/auth/social/google/login?next=%2Fmentoring%2Frequest%3Fformat%3D1on1'
+        '/api/v1/auth/social/google/login?next=%2Fmentoring'
       );
       req.reply({ statusCode: 307, headers: { location: '/login' } });
     }).as('socialLogin');
