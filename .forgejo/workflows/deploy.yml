@@ -3,7 +3,7 @@ name: CI/CD Pipeline Seguro
 on:
   push:
     branches:
-      - main
+      - dev
 
 jobs:
   # JOB 1: Executa os testes isolados no Docker (Já está verde e validado!)
@@ -32,8 +32,8 @@ jobs:
           script: |
             cd ~/apps/eko-academy-platform/eko-masterclass-frontends
             git -c http.sslVerify=false fetch origin
-            git checkout -B main origin/main
-            git -c http.sslVerify=false pull origin main
+            git checkout -B dev origin/dev
+            git -c http.sslVerify=false pull origin dev
 
             cd frontend-main
             docker compose up -d --build --remove-orphans
