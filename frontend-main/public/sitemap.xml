@@ -1,82 +1,134 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://classharmony.kemetizlab.com/</loc>
+    <loc>https://eko.kemetizlab.com/</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses</loc>
+    <loc>https://eko.kemetizlab.com/kemetiz</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/eko</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/courses</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/my-learning</loc>
+    <loc>https://eko.kemetizlab.com/mentoring</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/bootcamp</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/my-learning</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/login</loc>
+    <loc>https://eko.kemetizlab.com/login</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/register</loc>
+    <loc>https://eko.kemetizlab.com/register</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/sitemap</loc>
+    <loc>https://eko.kemetizlab.com/sitemap</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/enterprise-ai-architecture</loc>
+    <loc>https://eko.kemetizlab.com/courses/enterprise-ai-architecture</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/strategic-capital-allocation</loc>
+    <loc>https://eko.kemetizlab.com/courses/strategic-capital-allocation</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/distributed-systems-mastery</loc>
+    <loc>https://eko.kemetizlab.com/courses/distributed-systems-mastery</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/editorial-product-design</loc>
+    <loc>https://eko.kemetizlab.com/courses/editorial-product-design</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/executive-decision-making</loc>
+    <loc>https://eko.kemetizlab.com/courses/executive-decision-making</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/applied-data-storytelling</loc>
+    <loc>https://eko.kemetizlab.com/courses/applied-data-storytelling</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/global-go-to-market</loc>
+    <loc>https://eko.kemetizlab.com/courses/global-go-to-market</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/frontend-motion-engineering</loc>
+    <loc>https://eko.kemetizlab.com/courses/frontend-motion-engineering</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/brand-direction-craft</loc>
+    <loc>https://eko.kemetizlab.com/courses/brand-direction-craft</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://classharmony.kemetizlab.com/courses/engineering-org-leadership</loc>
+    <loc>https://eko.kemetizlab.com/courses/engineering-org-leadership</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/courses/masterclass-data-engineering</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://eko.kemetizlab.com/courses/business-plan-development-v1</loc>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

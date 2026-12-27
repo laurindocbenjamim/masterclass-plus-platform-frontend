@@ -22,7 +22,14 @@ import {
   type UserLanguage,
 } from '../services/platformApi';
 
-export type AuthProviderType = 'email' | 'google' | 'linkedin' | 'github' | 'apple' | 'sso';
+export type AuthProviderType =
+  | 'email'
+  | 'google'
+  | 'microsoft'
+  | 'linkedin'
+  | 'github'
+  | 'apple'
+  | 'sso';
 
 export const DEFAULT_CAREER_GOAL = 'Machine Learning Engineer';
 
@@ -68,7 +75,7 @@ interface AuthContextValue {
 }
 
 function normalizeProvider(raw: string): AuthProviderType {
-  if (raw === 'email' || raw === 'google' || raw === 'linkedin' || raw === 'github' || raw === 'apple') {
+  if (raw === 'email' || raw === 'google' || raw === 'microsoft' || raw === 'linkedin' || raw === 'github' || raw === 'apple') {
     return raw;
   }
   if (raw === 'kemetiz-sso' || raw === 'sso') return 'sso';

@@ -4,6 +4,7 @@ import { Course, CourseCategory } from '../data/platformData';
 import { FloatingChrome } from '../components/FloatingChrome';
 import { HeroAndStorySections } from '../components/HeroAndStorySections';
 import { CoursesSection } from '../components/CoursesSection';
+import { ServicesSection } from '../components/ServicesSection';
 import { TopCoursesSection } from '../components/TopCoursesSection';
 import { TeamSection } from '../components/TeamSection';
 import { TestimonialsSection } from '../components/TestimonialsSection';
@@ -128,6 +129,8 @@ export function HomePage() {
           onOpenCourse={handleOpenCoursePage}
           onStartCourse={handleStartCourse}
         />
+
+        <ServicesSection onRequestMentoring={(subject) => openContact(subject)} />
 
         <TopCoursesSection onOpenCourse={handleOpenCoursePage} />
 

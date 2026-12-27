@@ -7,14 +7,18 @@ import { usePageSeo } from '../utils/seo';
 export function SitemapPage() {
   const { courses } = useCourseCatalog();
   usePageSeo({
-    title: 'Sitemap — EKO',
+    title: 'Sitemap — .eko+',
     description:
-      'Complete HTML and XML sitemap index for all EKO pages, course catalogs, authentication routes, and SEO resources.',
+      'Complete HTML and XML sitemap index for .eko+ courses, mentoring, bootcamps, kemetiz biological data platform, authentication routes, and SEO resources.',
     path: '/sitemap',
   });
 
   const primaryRoutes = [
-    { path: '/', label: 'Home & Landing Experience' },
+    { path: '/', label: '.eko+ Home & Landing Experience' },
+    { path: '/mentoring', label: '1-on-1 Mentoring — Mentors & Pricing' },
+    { path: '/bootcamp', label: 'Live Bootcamps — Cohorts & Syllabus' },
+    { path: '/kemetiz', label: 'kemetiz — Biological Data & Chemometrics' },
+    { path: '/eko', label: 'kemetiz (Alias Route)' },
     { path: '/courses', label: 'All Courses Catalog' },
     { path: '/my-learning', label: 'My Learning Hub' },
     { path: '/login', label: 'Member Login' },
@@ -29,7 +33,7 @@ export function SitemapPage() {
         <Link
           to="/"
           className="inline-flex items-center transition-opacity hover:opacity-90"
-          aria-label="EKO home"
+          aria-label=".eko+ home"
         >
           <EkoLogo surface="dark" imgClassName="h-7 w-auto" />
         </Link>

@@ -87,10 +87,145 @@ const TESTIMONIALS = [
 
 export function KemetizPage() {
   usePageSeo({
-    title: 'kemetiz — Your biological data, put to work.',
+    title: 'kemetiz — Biological Data Extraction & Chemometrics',
     description:
-      'Kemetiz collects, ingests, and analyzes PDF medical reports, cellular and food profiles, and brain imaging signals.',
-    path: '/eko',
+      'Extract clinical blood analysis PDFs, analyze SEM cell cultures, run chemometric modeling, and process MRI/EEG signals in one traceable DataFile. Try kemetiz today.',
+    path: '/kemetiz',
+    siteName: 'kemetiz',
+    author: 'kemetiz',
+    keywords: [
+      'kemetiz',
+      'biological data extraction',
+      'clinical blood analysis PDF OCR',
+      'SEM cell culture analysis',
+      'chemometric data processing',
+      'PCA PLS-DA modeling',
+      'MRI EEG signal processing',
+      'biotech data pipeline',
+      'scientific DataFile',
+      'laboratory data automation',
+    ],
+    image: bioSemCellsImg,
+    imageAlt:
+      'kemetiz simulated scanning electron microscopy view of adherent mammalian cells with contour analysis',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Organization',
+          '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          name: 'kemetiz',
+          alternateName: 'kemetizlab',
+          url: 'https://eko.kemetizlab.com/kemetiz',
+          description:
+            'Scientific data engineering platform unifying biotech data extraction, microscopy morphometry, chemometric modeling, and neural signal processing.',
+        },
+        {
+          '@type': 'WebSite',
+          '@id': 'https://eko.kemetizlab.com/kemetiz#website',
+          name: 'kemetiz',
+          url: 'https://eko.kemetizlab.com/kemetiz',
+          inLanguage: 'en-US',
+          publisher: {
+            '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          },
+        },
+        {
+          '@type': 'SoftwareApplication',
+          name: 'kemetiz DataFile Platform',
+          applicationCategory: 'ScientificApplication',
+          operatingSystem: 'Web',
+          url: 'https://eko.kemetizlab.com/kemetiz',
+          description:
+            'Collects, ingests, and analyzes PDF medical reports, SEM cell culture imagery, protein and food matrices, chemometric spectra, and brain imaging signals.',
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+            description: 'Free walkthrough and sample ingestion preview',
+          },
+          publisher: {
+            '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          },
+        },
+        {
+          '@type': 'Service',
+          name: 'Biotech Data Extraction',
+          serviceType: 'Clinical & Laboratory Data Extraction',
+          provider: {
+            '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          },
+          description:
+            'Convert scanned clinical blood analysis PDFs, ELISA plates, pathology dossiers, HPLC sheets, and SEM micrographs into audit-ready tables.',
+        },
+        {
+          '@type': 'Service',
+          name: 'Data Analysis and Processing',
+          serviceType: 'Multi-Modal Biological Data Analysis',
+          provider: {
+            '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          },
+          description:
+            'Clean, normalize, and analyze multi-modal datasets across cellular assays, nutrition records, and neural MRI/EEG time-series signals.',
+        },
+        {
+          '@type': 'Service',
+          name: 'Chemometric Data Processing and Analysis',
+          serviceType: 'Multivariate Spectral & Chemical Modeling',
+          provider: {
+            '@id': 'https://eko.kemetizlab.com/kemetiz#organization',
+          },
+          description:
+            'Calibrated PCA, PLS-DA, and multivariate regression across FTIR, Raman, and NIR spectra for food, protein, and biotech samples.',
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: 'https://eko.kemetizlab.com/',
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'kemetiz',
+              item: 'https://eko.kemetizlab.com/kemetiz',
+            },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How does kemetiz extract data from clinical blood analysis PDFs?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'kemetiz parses tabular bloodwork reports and clinical dossiers into range-checked JSON and CSV records linked directly back to source PDF pages.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What scientific modalities are supported inside a kemetiz DataFile?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'A single DataFile unifies medical PDFs, SEM cell culture micrographs, folded protein and food bioactive profiles, chemometric spectra, and MRI/EEG neural signals.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Which chemometric models does kemetiz provide?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'kemetiz supports spectral preprocessing, baseline correction, peak deconvolution, PCA, PLS-DA, and multivariate regression calibration for FTIR, Raman, and NIR datasets.',
+              },
+            },
+          ],
+        },
+      ],
+    },
   });
 
   // Ensure light overscroll background on /eko without mutating app theme globally
@@ -375,6 +510,14 @@ export function KemetizPage() {
               className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
             >
               SEM Lab
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToId('kemetiz-about')}
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#635BFF]"
+            >
+              About
             </button>
           </nav>
 
@@ -1167,6 +1310,209 @@ export function KemetizPage() {
       </section>
 
       {/* ============================================================ */}
+      {/* 6B. ABOUT KEMETIZ — FIXED LEFT PANEL + SCROLLING MIDDLE BODY */}
+      {/* ============================================================ */}
+      <section
+        id="kemetiz-about"
+        aria-labelledby="kemetiz-about-heading"
+        className="relative border-b border-black/[0.06] bg-[#FFFFFF] text-[#0B0B0D]"
+      >
+        {/* Subtle fixed architectural hairline backdrop visible while scrolling */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sticky top-0 z-0 h-screen w-full -mb-[100vh] bg-[radial-gradient(circle_at_82%_20%,rgba(91,82,240,0.06),transparent_40%),linear-gradient(to_right,rgba(11,11,13,0.028)_1px,transparent_1px),linear-gradient(to_bottom,rgba(11,11,13,0.028)_1px,transparent_1px)] bg-[size:100%_100%,56px_56px,56px_56px]"
+        />
+
+        <div className="relative z-10 mx-auto max-w-[1380px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+            {/* Fixed / Sticky Left Panel */}
+            <div className="lg:col-span-4 lg:sticky lg:top-28">
+              <KemetizScrollReveal>
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5B52F0]">
+                  About kemetiz
+                </p>
+                <h2
+                  id="kemetiz-about-heading"
+                  className="mt-3 font-eko-serif text-[clamp(2.25rem,4vw,3.35rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[#0B0B0D] [text-wrap:balance]"
+                >
+                  Scientific truth deserves traceable pipelines.
+                </h2>
+                <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#4A4A55]">
+                  Built for clinical diagnostics labs, biotech R&amp;D teams, and computational
+                  researchers who need every extracted value tied directly back to its source
+                  artifact.
+                </p>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('register')}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#0B0B0D] px-4 py-2.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#5B52F0]"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollToId('eko-contact')}
+                    className="inline-flex items-center gap-1.5 rounded-[6px] border border-black/[0.12] bg-white px-4 py-2.5 text-[13.5px] font-medium text-[#0B0B0D] transition-colors hover:border-[#5B52F0] hover:text-[#5B52F0]"
+                  >
+                    <span>Talk with our team</span>
+                  </button>
+                </div>
+              </KemetizScrollReveal>
+            </div>
+
+            {/* Scrolling Middle Body Content */}
+            <div className="lg:col-span-5 space-y-10">
+              <KemetizScrollReveal>
+                <div className="rounded-[12px] border border-black/[0.08] bg-[#FAF9F7] p-7 sm:p-8">
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#5B52F0]">
+                    Our Mission
+                  </p>
+                  <h3 className="mt-3 font-eko-serif text-[26px] leading-[1.2] text-[#0B0B0D]">
+                    One verified layer from bench instrument to structured discovery.
+                  </h3>
+                  <p className="mt-4 text-[14.5px] leading-[1.7] text-[#45454E]">
+                    Modern laboratories generate rich biological evidence across incompatible
+                    formats: scanned bloodwork PDFs, scanning electron micrographs, protein fold
+                    files, food composition spreadsheets, and raw neural recordings. Critical
+                    relationships disappear when teams manually copy values between tools.
+                  </p>
+                  <p className="mt-4 text-[14.5px] leading-[1.7] text-[#45454E]">
+                    <KemetizWordmark capitalized className="text-[14.5px]" /> removes that friction
+                    by unifying automated extraction, quantitative microscopy, chemometric modeling,
+                    and provenance tracking inside one reproducible record—the DataFile.
+                  </p>
+                </div>
+              </KemetizScrollReveal>
+
+              {/* Editorial Typographic Key Metrics */}
+              <KemetizScrollReveal delayMs={60}>
+                <div className="grid grid-cols-2 gap-6 border-y border-black/[0.08] py-8 sm:gap-8">
+                  <div>
+                    <p className="font-eko-serif text-[clamp(2rem,3vw,2.65rem)] leading-none text-[#0B0B0D] tabular-nums">
+                      4
+                    </p>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6A6A76]">
+                      Unified modalities
+                    </p>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#52525E]">
+                      PDF labs, SEM cells, chemometrics, and MRI/EEG signals.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-eko-serif text-[clamp(2rem,3vw,2.65rem)] leading-none text-[#5B52F0] tabular-nums">
+                      99.6%
+                    </p>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6A6A76]">
+                      Extraction precision
+                    </p>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#52525E]">
+                      Unit-checked biomarker rows verified against reference ranges.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-eko-serif text-[clamp(2rem,3vw,2.65rem)] leading-none text-[#0B0B0D] tabular-nums">
+                      116
+                    </p>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6A6A76]">
+                      Cortical ROIs mapped
+                    </p>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#52525E]">
+                      Region-level segmentation paired with filtered EEG bands.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-eko-serif text-[clamp(2rem,3vw,2.65rem)] leading-none text-[#0B0B0D] tabular-nums">
+                      100%
+                    </p>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#6A6A76]">
+                      Source traceability
+                    </p>
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-[#52525E]">
+                      Every output links back to its original page, frame, or spectrum.
+                    </p>
+                  </div>
+                </div>
+              </KemetizScrollReveal>
+
+              {/* 3 Core Principles / Pillars */}
+              {[
+                {
+                  index: '01',
+                  label: 'Verifiable Ingestion',
+                  title: 'No silent approximations or unlinked tables.',
+                  body: 'Whether parsing a multi-page CBC dossier or indexing an assay plate, every numeric entry retains its original bounding coordinate, unit label, and confidence score so reviewers can audit results in seconds.',
+                },
+                {
+                  index: '02',
+                  label: 'Quantitative Microscopy & Chemometrics',
+                  title: 'Built for physics-aware modeling, not generic summaries.',
+                  body: 'From SEM contour morphometry to baseline-corrected FTIR, Raman, and NIR spectra, kemetiz combines calibrated statistical methods (PCA, PLS-DA, multivariate regression) with clean visual inspection.',
+                },
+                {
+                  index: '03',
+                  label: 'Traceable Research Outputs',
+                  title: 'Export cleanly to regulatory dossiers and downstream ML.',
+                  body: 'Teams ship structured JSON and CSV datasets with complete processing lineage—eliminating manual spreadsheet rebuilds between discovery, validation, and clinical review.',
+                },
+              ].map((pillar, idx) => (
+                <KemetizScrollReveal key={pillar.index} delayMs={idx * 70}>
+                  <article className="relative overflow-hidden rounded-[12px] border border-black/[0.08] bg-white p-7 shadow-[0_14px_38px_rgba(12,12,18,0.04)] transition-colors hover:border-[#5B52F0]/40">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="font-mono text-[11px] font-semibold tracking-[0.12em] text-[#5B52F0]">
+                        PRINCIPLE {pillar.index}
+                      </span>
+                      <span className="text-[12px] font-medium text-[#6A6A76]">
+                        {pillar.label}
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 font-eko-serif text-[23px] leading-[1.2] text-[#0B0B0D]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-3 text-[14px] leading-[1.7] text-[#4A4A55]">
+                      {pillar.body}
+                    </p>
+                  </article>
+                </KemetizScrollReveal>
+              ))}
+            </div>
+
+            {/* Sticky Right Outline Rail (keeps content centered in the middle column) */}
+            <aside className="hidden lg:col-span-3 lg:sticky lg:top-28 lg:block">
+              <div className="border-t border-black/[0.12] pt-5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A7A86]">
+                  Who we serve
+                </p>
+                <ul className="mt-4 space-y-3 text-[13px] text-[#4A4A55]">
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">01</span>
+                    <span>Clinical diagnostics labs</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">02</span>
+                    <span>Biotech &amp; cell culture R&amp;D</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">03</span>
+                    <span>Food science &amp; spectroscopy</span>
+                  </li>
+                  <li className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#5B52F0]">04</span>
+                    <span>Computational neuroscience</span>
+                  </li>
+                </ul>
+                <div className="mt-8 border-t border-black/[0.08] pt-5 text-[12.5px] leading-relaxed text-[#6A6A76]">
+                  Part of the <span className="font-medium text-[#0B0B0D]">kemetizlab</span>{' '}
+                  scientific engineering ecosystem.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
       {/* 7. CONTACT SPLIT FORM: "Rather talk it through?"             */}
       {/* ============================================================ */}
       <section id="eko-contact" className="bg-[#FAF9F7] px-5 py-24 sm:px-8 lg:px-12 lg:py-28">
@@ -1429,8 +1775,8 @@ export function KemetizPage() {
               <h3 className="text-[12.5px] font-semibold text-white">Company</h3>
               <ul className="mt-3.5 space-y-2 text-[12.5px] text-[#9A9AA6]">
                 <li>
-                  <button type="button" onClick={() => scrollToId('eko-file')} className="hover:text-white">
-                    About Kemetiz
+                  <button type="button" onClick={() => scrollToId('kemetiz-about')} className="hover:text-white">
+                    About kemetiz
                   </button>
                 </li>
                 <li>
@@ -1481,7 +1827,7 @@ export function KemetizPage() {
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.06] pt-6 text-[11.5px] text-zinc-500">
             <span>© {new Date().getFullYear()} kemetiz. All rights reserved.</span>
             <Link to="/" className="transition-colors hover:text-zinc-300">
-              Back to EKO
+              Back to .eko+
             </Link>
           </div>
         </div>

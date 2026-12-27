@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
+Allow: /kemetiz
+Allow: /eko
+Allow: /courses
+Allow: /mentoring
+Allow: /bootcamp
+Disallow: /mentoring/request
 Disallow: /dashboard
 
-Sitemap: https://classharmony.kemetizlab.com/sitemap.xml
+Sitemap: https://eko.kemetizlab.com/sitemap.xml

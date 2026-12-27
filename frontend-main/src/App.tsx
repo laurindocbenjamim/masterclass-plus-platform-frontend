@@ -8,6 +8,9 @@ import { LanguageModal } from './components/LanguageModal';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { CoursesPage } from './pages/CoursesPage';
+import { MentoringPage } from './pages/MentoringPage';
+import { BootcampPage } from './pages/BootcampPage';
+import { MentoringRequestPage } from './pages/MentoringRequestPage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
 import { IndividualCoursePage } from './pages/IndividualCoursePage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -84,6 +87,9 @@ export default function App() {
               <Route path="/login" element={<AuthPage mode="login" />} />
               <Route path="/register" element={<AuthPage mode="register" />} />
               <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/mentoring" element={<MentoringPage />} />
+              <Route path="/bootcamp" element={<BootcampPage />} />
+              <Route path="/mentoring/request" element={<MentoringRequestPage />} />
               <Route path="/courses/:courseId" element={<CourseDetailPage />} />
               <Route path="/courses/:courseId/module/:moduleId" element={<IndividualCoursePage />} />
               <Route path="/my-learning" element={<RequireAuth><MyLearningPage /></RequireAuth>} />

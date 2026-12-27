@@ -17,15 +17,76 @@ export function HeroAndStorySections({
   onVideoVisibilityChange,
   onGetStartedVisibilityChange,
 }: HeroAndStorySectionsProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { siteContent } = useSiteContent();
   const heroSlides = siteContent.heroSlides;
   const heroVideoGifUrl = siteContent.heroVideoGifUrl;
   const [activeSlide, setActiveSlide] = useState(0);
+  const [activePhraseIdx, setActivePhraseIdx] = useState(0);
+  const [exitingPhraseIdx, setExitingPhraseIdx] = useState<number | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [storyProgress, setStoryProgress] = useState(0);
   const [gifFailed, setGifFailed] = useState(false);
 
+  const heroPhrases =
+    language === 'pt'
+      ? [
+          {
+            eyebrow: 'Masterclasses',
+            text: t('heroTitle'),
+          },
+          {
+            eyebrow: 'Mentoria 1-a-1',
+            text: 'Acelere sua carreira com mentoria direta de especialistas.',
+          },
+          {
+            eyebrow: 'Bootcamps ao Vivo',
+            text: 'Entregue projetos reais em bootcamps intensivos ao vivo.',
+          },
+          {
+            eyebrow: 'Laboratórios Práticos',
+            text: 'Transforme conhecimento em impacto mensurável em semanas.',
+          },
+        ]
+      : language === 'es'
+        ? [
+            {
+              eyebrow: 'Masterclasses',
+              text: t('heroTitle'),
+            },
+            {
+              eyebrow: 'Mentoría 1 a 1',
+              text: 'Impulsa tu carrera con mentoría directa de expertos activos.',
+            },
+            {
+              eyebrow: 'Bootcamps en Vivo',
+              text: 'Construye proyectos reales en bootcamps intensivos en vivo.',
+            },
+            {
+              eyebrow: 'Laboratorios Prácticos',
+              text: 'Convierte tus ideas en habilidades de impacto en semanas.',
+            },
+          ]
+        : [
+            {
+              eyebrow: 'Masterclasses',
+              text: t('heroTitle'),
+            },
+            {
+              eyebrow: '1-on-1 Mentoring',
+              text: 'Accelerate your career with direct practitioner mentoring.',
+            },
+            {
+              eyebrow: 'Live Bootcamps',
+              text: 'Ship production-grade work inside intensive live bootcamps.',
+            },
+            {
+              eyebrow: 'Applied Labs',
+              text: 'Turn bold ideas into measurable skills, faster than ever.',
+            },
+          ];
+
+  const activePhraseIdxRef = useRef(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const stickyStoryRef = useRef<HTMLDivElement>(null);
   const getStartedRef = useRef<HTMLButtonElement>(null);
@@ -46,6 +107,38 @@ export function HeroAndStorySections({
     }, 5500);
     return () => window.clearInterval(timer);
   }, [prefersReducedMotion, heroSlides.length]);
+
+  const exitClearTimerRef = useRef<number | null>(null);
+
+  const transitionToPhrase = (nextIdx: number) => {
+    const prev = activePhraseIdxRef.current;
+    if (prev === nextIdx) return;
+    activePhraseIdxRef.current = nextIdx;
+    setExitingPhraseIdx(prev);
+    setActivePhraseIdx(nextIdx);
+    if (exitClearTimerRef.current) window.clearTimeout(exitClearTimerRef.current);
+    exitClearTimerRef.current = window.setTimeout(() => {
+      setExitingPhraseIdx(null);
+    }, 820);
+  };
+
+  // Alternate welcome headline across core services (enter left -> exit top)
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+    const timer = window.setTimeout(() => {
+      const next = (activePhraseIdxRef.current + 1) % 4;
+      transitionToPhrase(next);
+    }, 4000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [activePhraseIdx, prefersReducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (exitClearTimerRef.current) window.clearTimeout(exitClearTimerRef.current);
+    };
+  }, []);
 
   // Smooth compositor-only scroll progress for About Us -> Our Vision transition
   useEffect(() => {
@@ -158,9 +251,68 @@ export function HeroAndStorySections({
       >
         <div className="mx-auto w-full max-w-[1320px]">
           <div className="max-w-2xl">
-            <h1 className="font-display text-[clamp(2.5rem,5.4vw,4.5rem)] font-semibold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
-              {t('heroTitle')}
-            </h1>
+            <div className="relative min-h-[188px] overflow-hidden py-1 sm:min-h-[222px] lg:min-h-[262px]">
+              {exitingPhraseIdx !== null && exitingPhraseIdx !== activePhraseIdx && (
+                <div
+                  key={`exit-${exitingPhraseIdx}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1 animate-hero-phrase-out"
+                >
+                  <div className="mb-4 flex items-center gap-3 opacity-55">
+                    <span className="inline-block h-[2px] w-6 bg-amber-400/50" />
+                    <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-amber-300/60">
+                      {heroPhrases[exitingPhraseIdx].eyebrow}
+                    </span>
+                  </div>
+                  <p className="font-display text-[clamp(2.35rem,5.2vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-current [text-wrap:balance]">
+                    {heroPhrases[exitingPhraseIdx].text}
+                  </p>
+                </div>
+              )}
+
+              <div
+                key={`active-${activePhraseIdx}`}
+                className={`relative ${
+                  prefersReducedMotion ? '' : 'animate-hero-phrase-in'
+                }`}
+              >
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="inline-block h-[2px] w-6 bg-amber-400" aria-hidden="true" />
+                  <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-amber-300">
+                    {heroPhrases[activePhraseIdx].eyebrow}
+                  </span>
+                </div>
+                <h1 className="font-display text-[clamp(2.35rem,5.2vw,4.35rem)] font-semibold leading-[1.06] tracking-tight text-white [text-wrap:balance]">
+                  {heroPhrases[activePhraseIdx].text}
+                </h1>
+              </div>
+            </div>
+
+            {/* Subtle phrase selector dots for instant preview */}
+            <div
+              className="mt-3 flex items-center gap-2"
+              role="tablist"
+              aria-label="Featured services"
+            >
+              {heroPhrases.map((phrase, idx) => {
+                const isActive = idx === activePhraseIdx;
+                return (
+                  <button
+                    key={phrase.eyebrow}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={phrase.eyebrow}
+                    onClick={() => transitionToPhrase(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                      isActive
+                        ? 'w-7 bg-amber-400'
+                        : 'w-2 bg-white/25 hover:bg-white/50'
+                    }`}
+                  />
+                );
+              })}
+            </div>
 
             {/* Dynamic 3-bullet benefit slideshow */}
             <div className="mt-8 border-t border-white/15 pt-6">
