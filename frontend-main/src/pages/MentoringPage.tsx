@@ -32,6 +32,9 @@ export function MentoringPage() {
     initialTrackParam && SERVICE_TRACKS.includes(initialTrackParam)
       ? initialTrackParam
       : 'All';
+  const currentPageUrl = `/mentoring${
+    searchParams.toString() ? `?${searchParams.toString()}` : ''
+  }`;
 
   const [gateState, setGateState] = useState<{
     open: boolean;
@@ -140,7 +143,7 @@ export function MentoringPage() {
         onOpenSignIn={() =>
           setGateState({
             open: true,
-            redirectTarget: '/mentoring',
+            redirectTarget: currentPageUrl,
             title: 'Sign in to .eko+',
           })
         }

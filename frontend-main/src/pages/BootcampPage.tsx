@@ -28,6 +28,9 @@ export function BootcampPage() {
   const initialTrack = searchParams.get('track') as ServiceTrack | null;
   const activeTrack: ServiceTrack =
     initialTrack && SERVICE_TRACKS.includes(initialTrack) ? initialTrack : 'All';
+  const currentPageUrl = `/bootcamp${
+    searchParams.toString() ? `?${searchParams.toString()}` : ''
+  }`;
 
   const [gateState, setGateState] = useState<{
     open: boolean;
@@ -97,7 +100,7 @@ export function BootcampPage() {
         onOpenSignIn={() =>
           setGateState({
             open: true,
-            redirectTarget: '/bootcamp',
+            redirectTarget: currentPageUrl,
             title: 'Sign in to .eko+',
           })
         }

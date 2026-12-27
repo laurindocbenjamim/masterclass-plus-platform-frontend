@@ -61,7 +61,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [formError, setFormError] = useState('');
 
   const isRegister = mode === 'register';
-  const rawNext = searchParams.get('next');
+  const rawNext = searchParams.get('next') ?? searchParams.get('redirect');
   const nextPath =
     rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
       ? sanitizeSafeUrl(rawNext, '/dashboard')
