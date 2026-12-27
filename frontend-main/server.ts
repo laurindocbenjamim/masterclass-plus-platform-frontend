@@ -14,6 +14,7 @@ const BACKEND_URL = (process.env.BACKEND_URL ?? 'http://127.0.0.1:8000').replace
 // Routes served by the FastAPI backend. They are proxied in the dev/Express
 // server so the browser can keep calling same-origin `/api/...` URLs.
 const BACKEND_PROXY_PREFIXES = [
+  '/api/health',
   '/api/courses',
   '/api/advisor',
   '/api/site-content',

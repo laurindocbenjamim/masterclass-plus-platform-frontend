@@ -47,6 +47,10 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       // Forward dynamic catalog/content/advisor requests to the FastAPI backend.
       proxy: {
+        '/api/health': {
+          target: process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
+          changeOrigin: true,
+        },
         '/api/courses': {
           target: process.env.BACKEND_URL ?? 'http://127.0.0.1:8000',
           changeOrigin: true,

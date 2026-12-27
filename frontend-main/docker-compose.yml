@@ -10,8 +10,9 @@ services:
       PORT: "3000"
       # The Express server proxies /api/* to the backend internally so the
       # browser keeps same-origin cookies/CSRF. By default it reaches the
-      # backend nginx published on the Docker host at port 8001.
-      BACKEND_URL: "${EKO_BACKEND_URL:-http://host.docker.internal:8001}"
+      # backend nginx published on the Docker host at port 8009 (the backend
+      # .env sets EKO_BACKEND_PORT=8009; port 8001 is used by another service).
+      BACKEND_URL: "${EKO_BACKEND_URL:-${BACKEND_URL:-http://host.docker.internal:8009}}"
       DISABLE_HMR: "true"
     extra_hosts:
       - "host.docker.internal:host-gateway"
