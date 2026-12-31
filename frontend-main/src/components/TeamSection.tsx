@@ -55,8 +55,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
               {t('meetTeam')}
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-              Practitioners, summit speakers, and faculty leads actively directing engineering,
-              design, finance, and AI teams around the world.
+              Meet the practitioners who teach, mentor, and review real work on .eko+.
             </p>
           </div>
 
@@ -70,7 +69,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
                 type="button"
                 onClick={() => scrollByCards(-1)}
                 aria-label="Previous team member"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -78,7 +77,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
                 type="button"
                 onClick={() => scrollByCards(1)}
                 aria-label="Next team member"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -112,11 +111,15 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
                   <img
                     src={member.photoUrl}
                     alt={`Studio portrait of ${member.name}, ${member.role}`}
+                    width={640}
+                    height={640}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedPhotos((prev) => ({ ...prev, [member.id]: true }))
                     }
-                    className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+                    className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-slate-100 font-display text-3xl font-semibold text-slate-500">
@@ -133,7 +136,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
               </div>
 
               <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-medium text-amber-700">{member.role}</p>
+                <p className="text-xs font-medium text-[#5B52F0]">{member.role}</p>
                 <h3 className="mt-1.5 font-display text-xl font-semibold tracking-tight text-slate-950">
                   {member.name}
                 </h3>
@@ -147,7 +150,7 @@ export function TeamSection({ onSelectInstructor }: TeamSectionProps) {
                   <button
                     type="button"
                     onClick={() => onSelectInstructor(member.name)}
-                    className="font-semibold text-slate-900 transition-colors hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    className="font-semibold text-slate-900 transition-colors hover:text-[#5B52F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
                   >
                     View courses
                   </button>

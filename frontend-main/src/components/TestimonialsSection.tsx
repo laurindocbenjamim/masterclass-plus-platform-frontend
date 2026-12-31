@@ -51,8 +51,7 @@ export function TestimonialsSection() {
               {t('testimonials')}
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-zinc-400">
-              Verified outcomes from engineering leaders, founders, designers, and executives who
-              applied EKO playbooks inside their teams.
+              Real results from learners and teams who applied .eko+ courses in their work.
             </p>
           </div>
 
@@ -66,7 +65,7 @@ export function TestimonialsSection() {
                 type="button"
                 onClick={() => scrollByCards(-1)}
                 aria-label="Previous testimonial"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#141418] text-zinc-200 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#141418] text-zinc-200 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -74,7 +73,7 @@ export function TestimonialsSection() {
                 type="button"
                 onClick={() => scrollByCards(1)}
                 aria-label="Next testimonial"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#141418] text-zinc-200 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#141418] text-zinc-200 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -121,7 +120,7 @@ export function TestimonialsSection() {
                   “{item.quote}”
                 </blockquote>
 
-                <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs font-medium text-amber-400">
+                <p className="mt-5 border-t border-white/[0.08] pt-4 text-xs font-medium text-[#B9B5FF]">
                   {item.outcome}
                 </p>
               </div>

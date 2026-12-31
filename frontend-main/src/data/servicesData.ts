@@ -4,8 +4,8 @@ import clairePhoto from '../assets/images/team_claire_dubois_1797808892777.jpg';
 import kenjiPhoto from '../assets/images/team_kenji_takahashi_1797808893452.jpg';
 import amaraPhoto from '../assets/images/team_amara_okafor_1797808894879.jpg';
 import sofiaPhoto from '../assets/images/team_sofia_mendoza_1797808895748.jpg';
-import mentoringHeroImg from '../assets/images/eko_mentoring_session_1798331927228.jpg';
-import bootcampHeroImg from '../assets/images/eko_bootcamp_cohort_1798331927216.jpg';
+import mentoringHeroImg from '../assets/images/eko_mentoring_session_1798331927228.webp';
+import bootcampHeroImg from '../assets/images/eko_bootcamp_cohort_1798331927216.webp';
 
 export type ServiceTrack =
   | 'All'

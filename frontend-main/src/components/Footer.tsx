@@ -44,7 +44,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
             <Link
               to="/"
               className="inline-flex items-center transition-opacity hover:opacity-90"
-              aria-label="EKO home"
+              aria-label=".eko+ home"
             >
               <EkoLogo surface="dark" adaptToLightTheme imgClassName="h-8 w-auto" />
             </Link>
@@ -57,7 +57,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                   key={item.name}
                   href={item.href}
                   aria-label={item.label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#111114] text-zinc-400 transition-colors duration-200 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#111114] text-zinc-400 transition-colors duration-200 hover:border-white/30 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
                 >
                   <SocialGlyph type={item.icon} className="h-3.5 w-3.5" />
                 </a>
@@ -155,7 +155,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
               {t('footerNewsletterDesc')}
             </p>
             <form onSubmit={handleSubscribe} noValidate className="mt-5">
-              <div className="flex items-center gap-2 rounded-full border border-white/12 bg-[#111114] p-1.5 pl-4 focus-within:border-amber-400">
+              <div className="flex items-center gap-2 rounded-full border border-white/12 bg-[#111114] p-1.5 pl-4 focus-within:border-[#7C75FF]">
                 <label htmlFor="newsletter-email" className="sr-only">
                   Email address
                 </label>
@@ -177,7 +177,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                 <button
                   type="submit"
                   aria-label="Subscribe to newsletter"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#09090B] transition-colors duration-200 hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#09090B] transition-colors duration-200 hover:bg-[#7C75FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
                 >
                   {status === 'subscribed' ? (
                     <Check className="h-4 w-4" />
@@ -190,7 +190,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
                 <p className="mt-2 pl-2 text-xs text-rose-400">{errorText}</p>
               )}
               {status === 'subscribed' && (
-                <p className="mt-2 pl-2 text-xs text-amber-400">
+                <p className="mt-2 pl-2 text-xs text-[#B9B5FF]">
                   {t('footerSubscribed')}
                 </p>
               )}
@@ -200,7 +200,7 @@ export function Footer({ onOpenContact, onOpenSearch }: FooterProps) {
 
         {/* Bottom Copyright Row */}
         <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} EKO · kemetizlab. {t('footerRights')}</p>
+          <p>© {new Date().getFullYear()} .eko+ · kemetizlab. {t('footerRights')}</p>
           <div className="flex items-center gap-6">
             <Link to="/sitemap" className="transition-colors hover:text-zinc-300">
               {t('footerSitemap')}

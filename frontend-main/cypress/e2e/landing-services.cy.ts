@@ -1,25 +1,15 @@
-describe('Landing services, mentoring, and bootcamps', () => {
-  it('shows the rotating welcome headlines and the new services section', () => {
+describe('Landing clarity, services, mentoring, and bootcamps', () => {
+  it('shows a clear welcome, an overview and the new services section', () => {
     cy.intercept('GET', '**/api/courses?*').as('courses');
     cy.intercept('GET', '**/api/site-content').as('siteContent');
     cy.visit('/');
     cy.wait('@siteContent', { timeout: 20000 });
     cy.wait('@courses', { timeout: 20000 });
 
-    cy.contains('Go beyond self-paced learning with real momentum.').should('be.visible');
-    cy.contains('Matched 1-on-1 pairing').should('be.visible');
-
-    cy.get('[role="tab"][aria-label="Live Bootcamps"]').click();
-    cy.contains('Ship production-grade work inside intensive live bootcamps.').should(
-      'be.visible'
-    );
-
-    cy.get('#services a[href="/mentoring"]')
-      .should('contain', 'Know more')
-      .and('be.visible');
-    cy.get('#services a[href="/bootcamp"]')
-      .should('contain', 'Know more')
-      .and('be.visible');
+    cy.contains('Learn practical skills from people doing the work.').should('be.visible');
+    cy.contains('Courses, mentoring and bootcamps — in one place.').should('exist');
+    cy.contains('Go further with a mentor or a live cohort.').should('exist');
+    cy.contains('Matched 1-on-1 pairing').should('exist');
   });
 
   it('gates the mentoring request action behind the real social OAuth gate', () => {

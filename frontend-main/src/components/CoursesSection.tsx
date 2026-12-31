@@ -63,7 +63,7 @@ export function CoursesSection({
                     type="button"
                     onClick={() => onSelectCategory(category)}
                     aria-pressed={isActive}
-                    className={`group flex items-center justify-between border-b border-slate-200 py-3.5 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    className={`group flex items-center justify-between border-b border-slate-200 py-3.5 text-left text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0] ${
                       isActive
                         ? 'font-semibold text-slate-950'
                         : 'text-slate-500 hover:text-slate-900'
@@ -73,7 +73,7 @@ export function CoursesSection({
                       <span
                         className={`h-[2px] transition-all duration-200 ${
                           isActive
-                            ? 'w-4 bg-amber-500'
+                            ? 'w-4 bg-[#5B52F0]'
                             : 'w-0 bg-slate-300 group-hover:w-2.5'
                         }`}
                         aria-hidden="true"
@@ -82,7 +82,7 @@ export function CoursesSection({
                     </span>
                     <span
                       className={`font-mono text-xs tabular-nums ${
-                        isActive ? 'text-amber-600' : 'text-slate-400'
+                        isActive ? 'text-[#5B52F0]' : 'text-slate-400'
                       }`}
                     >
                       {String(countForCategory(category)).padStart(2, '0')}
@@ -142,14 +142,14 @@ export function CoursesSection({
                   <button
                     type="button"
                     onClick={() => onSelectCategory('All')}
-                    className="text-xs font-medium text-amber-700 transition-colors hover:text-amber-600"
+                    className="text-xs font-medium text-[#5B52F0] transition-colors hover:text-[#4940D8]"
                   >
                     {t('showAll')}
                   </button>
                 )}
                 <Link
                   to="/courses"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-500 hover:text-[#09090B]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#5B52F0] hover:text-white"
                 >
                   <span>{t('allCourses')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -159,7 +159,7 @@ export function CoursesSection({
 
             {loading && (
               <div
-                className="rounded-xl border border-white/[0.08] bg-[#111114] p-10 text-center text-sm text-zinc-400"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-10 text-center text-sm text-slate-600"
                 data-testid="catalog-loading"
               >
                 Loading courses from the backend…
@@ -168,14 +168,14 @@ export function CoursesSection({
 
             {!loading && error && (
               <div
-                className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-10 text-center"
+                className="rounded-xl border border-rose-200 bg-rose-50 p-10 text-center"
                 data-testid="catalog-error"
               >
-                <p className="text-sm text-rose-300">{error}</p>
+                <p className="text-sm text-rose-700">{error}</p>
                 <button
                   type="button"
                   onClick={() => void reload()}
-                  className="mt-4 rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-amber-400/50 hover:text-amber-300"
+                  className="mt-4 rounded-full border border-white/15 px-4 py-1.5 text-xs text-zinc-200 hover:border-[#7C75FF]/50 hover:text-[#B9B5FF]"
                 >
                   Retry
                 </button>
@@ -190,8 +190,7 @@ export function CoursesSection({
                 <article
                   key={course.id}
                   data-testid={`course-card-${course.id}`}
-                  style={{ animationDelay: `${Math.min(idx, 6) * 40}ms` }}
-                  className="animate-card-in group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.07)]"
+                  className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_28px_rgba(15,23,42,0.07)]"
                 >
                   <div
                     onClick={() => onOpenCourse(course)}
@@ -203,7 +202,7 @@ export function CoursesSection({
                         onOpenCourse(course);
                       }
                     }}
-                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500"
+                    className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5B52F0]"
                   >
                     <EditorialArtwork
                       motif={course.motif}
@@ -229,11 +228,11 @@ export function CoursesSection({
                       </span>
                     </div>
 
-                    <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-slate-950 transition-colors duration-200 group-hover:text-amber-700">
+                    <h3 className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight text-slate-950 transition-colors duration-200 group-hover:text-[#5B52F0]">
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course)}
-                        className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
                       >
                         {course.title}
                       </button>
@@ -265,7 +264,7 @@ export function CoursesSection({
                         <button
                           type="button"
                           onClick={() => onOpenCourse(course)}
-                          className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-slate-50 px-3.5 text-xs font-medium text-slate-800 transition-colors duration-150 hover:border-slate-300 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
                         >
                           <span>{t('syllabus')}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -273,7 +272,7 @@ export function CoursesSection({
                         <button
                           type="button"
                           onClick={() => onStartCourse(course)}
-                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#09090B] px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-amber-500 hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#09090B] px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#5B52F0] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B52F0]"
                         >
                           <span>{t('startNow')}</span>
                           <ArrowRight className="h-3.5 w-3.5" />

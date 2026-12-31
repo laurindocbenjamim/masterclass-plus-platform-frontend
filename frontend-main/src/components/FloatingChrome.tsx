@@ -30,25 +30,25 @@ export const SOCIAL_LINKS = [
   {
     name: 'X',
     href: '#footer',
-    label: 'Follow EKO on X',
+    label: 'Follow .eko+ on X',
     icon: 'x' as const,
   },
   {
     name: 'LinkedIn',
     href: '#footer',
-    label: 'Follow EKO on LinkedIn',
+    label: 'Follow .eko+ on LinkedIn',
     icon: 'linkedin' as const,
   },
   {
     name: 'YouTube',
     href: '#footer',
-    label: 'Watch EKO on YouTube',
+    label: 'Watch .eko+ on YouTube',
     icon: 'youtube' as const,
   },
   {
     name: 'Instagram',
     href: '#footer',
-    label: 'Follow EKO on Instagram',
+    label: 'Follow .eko+ on Instagram',
     icon: 'instagram' as const,
   },
 ];
@@ -88,8 +88,8 @@ export function FloatingChrome({
         <button
           type="button"
           onClick={onScrollTop}
-          className="pointer-events-auto inline-flex items-center whitespace-nowrap rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-          aria-label="EKO home"
+          className="pointer-events-auto inline-flex items-center whitespace-nowrap rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
+          aria-label=".eko+ home"
         >
           <EkoLogo surface="dark" imgClassName="h-7 w-auto sm:h-8" />
         </button>
@@ -100,7 +100,7 @@ export function FloatingChrome({
               type="button"
               data-testid="open-search-button"
               onClick={onOpenSearch}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/60 text-zinc-200 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#09090B]/60 text-zinc-200 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
               aria-label="Search courses and instructors"
               title="Search (⌘K)"
             >
@@ -109,7 +109,7 @@ export function FloatingChrome({
             <button
               type="button"
               onClick={onOpenContact}
-              className="inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full border border-white/15 bg-[#09090B]/60 px-5 text-sm font-medium text-white backdrop-blur-xl transition-all duration-200 hover:border-white/35 hover:bg-white hover:text-[#09090B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
             >
               {t('contact')}
             </button>
@@ -128,7 +128,7 @@ export function FloatingChrome({
               data-testid="floating-login-button"
               tabIndex={showLoginButton ? 0 : -1}
               aria-hidden={!showLoginButton}
-              className={`inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full bg-white px-5 text-sm font-semibold text-[#09090B] shadow-lg shadow-black/40 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+              className={`inline-flex h-10 items-center justify-center whitespace-nowrap shrink-0 rounded-full bg-white px-5 text-sm font-semibold text-[#09090B] shadow-lg shadow-black/40 transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#7C75FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF] ${
                 showLoginButton
                   ? 'pointer-events-auto translate-y-0 opacity-100'
                   : 'pointer-events-none -translate-y-2 opacity-0'
@@ -154,7 +154,7 @@ export function FloatingChrome({
             key={item.name}
             href={item.href}
             aria-label={item.label}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#09090B]/55 text-zinc-300 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-[#09090B]/55 text-zinc-300 backdrop-blur-xl transition-all duration-200 hover:border-white/30 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C75FF]"
           >
             <SocialGlyph type={item.icon} className="h-3.5 w-3.5" />
           </a>

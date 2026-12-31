@@ -5,7 +5,6 @@ import { FloatingChrome } from '../components/FloatingChrome';
 import { HeroAndStorySections } from '../components/HeroAndStorySections';
 import { CoursesSection } from '../components/CoursesSection';
 import { ServicesSection } from '../components/ServicesSection';
-import { TopCoursesSection } from '../components/TopCoursesSection';
 import { TeamSection } from '../components/TeamSection';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { SearchModal } from '../components/SearchModal';
@@ -27,17 +26,17 @@ export function HomePage() {
   const [activeCourse, setActiveCourse] = useState<Course | null>(null);
 
   usePageSeo({
-    title: 'EKO — Learn From Industry Leaders',
+    title: '.eko+ — Practical Courses, Mentoring & Bootcamps',
     description:
-      'A modern dark-mode educational platform offering practitioner-led masterclasses in business, technology, design, leadership, and data & AI.',
+      'Learn practical skills from industry practitioners through focused courses, 1:1 mentoring, and live bootcamps in Data & AI, Engineering, Design, Business and Leadership.',
     path: '/',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'EducationalOrganization',
-      name: 'EKO',
-      alternateName: 'EKO by kemetizlab',
+      name: '.eko+',
+      alternateName: '.eko+ by kemetizlab',
       description:
-        'Practitioner-led masterclasses across business, technology, design, leadership, and data & AI.',
+        'Practitioner-led courses, 1:1 mentoring, and live bootcamps in Data & AI, Engineering, Design, Business and Leadership.',
       url: typeof window !== 'undefined' ? window.location.origin : 'https://eko.kemetizlab.com',
     },
   });
@@ -131,8 +130,6 @@ export function HomePage() {
         />
 
         <ServicesSection onRequestMentoring={(subject) => openContact(subject)} />
-
-        <TopCoursesSection onOpenCourse={handleOpenCoursePage} />
 
         <TeamSection
           onSelectInstructor={(instructorName) => openSearch(instructorName)}
